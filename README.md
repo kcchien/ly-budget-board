@@ -108,7 +108,7 @@ npx wrangler pages dev public --local
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
 
-[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `main` 或 `beta` 後執行檢查與測試。只有 `main` 會發布正式站與更新排程，並在異常與恢復時通知 Discord。`beta` 只發布預覽網站，沿用正式站的公開資料，不另跑排程。
+[GitHub Actions](.github/workflows/deploy.yml) 對合併請求及推送到 `main` 或 `beta` 的變更執行 Gitleaks 掃描與測試。合併請求不會觸發部署。只有 `main` 會發布正式站與更新排程，並在異常與恢復時通知 Discord。`beta` 只發布預覽網站，沿用正式站的公開資料，不另跑排程。
 
 自行部署時，請換成自己的 Pages 專案名稱、儲存空間與站台網址（含 [預覽站資料來源](wrangler.toml) 和[部署備份](scripts/build-agenda.mjs)），並設定 GitHub Secrets 的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。正式站排程使用 `DISCORD_WEBHOOK_URL` 秘密設定，勿把網址寫入倉庫。本機測試不需憑證。
 

@@ -23,11 +23,10 @@ test('新聞只收台北當日及前六天，來源各取一次，單一失效�
       <title><![CDATA[公視 & 政治]]></title><id>https://news.pts.org.tw/article/999</id>
       <updated>2026-12-18T17:00:00Z</updated></entry></feed>`)
     if (url.includes('ltn.com.tw')) return new Response('temporarily unavailable', {status:503})
-    if (url.includes('newtalk.tw')) throw Error('連線中斷')
     return new Response('<html>暫停服務</html>')
   }, now)
   assert.equal(result.at, now.toISOString())
-  assert.equal(seen.length, 5)
+  assert.equal(seen.length, 3)
   assert.equal(new Set(seen).size, seen.length)
   assert.deepEqual(result.sources.filter(x => x.ok).map(x => x.name), ['中央通訊社','公視新聞網'])
   assert.deepEqual(result.articles, [
@@ -45,13 +44,16 @@ test('新聞連結限原站文章並去重，不傳回圖片、作者、內文�
     ${item.replace('.tw/', '.tw.evil.example/')}
     ${item.replace('.tw/', '.tw@evil.example/')}
     ${item.replace('.aspx','.aspx?redirect=untrusted')}
+    ${cna(110,date).replace('</item>', '<source url="https://example.org">其他來源</source></item>')}
+    ${cna(111,date).replace('</item>', '<description><![CDATA[本文轉載自其他媒體]]></description></item>')}
+    ${cna(112,date).replace('</item>', '<author>合作供稿</author></item>')}
     ${cna(105,date,'&lt;img src=x&gt;')}
     ${cna(106,date,'<![CDATA[<script>]]>')}
-    <item><title>標題</title><link><![CDATA[https://www.ettoday.net/news/20261218/9001.htm]]></link>
+    <item><title>標題</title><link><![CDATA[https://unreviewed.example/news/20261218/9001.htm]]></link>
     <pubDate>${date}</pubDate><author>測試</author><description>測試</description></item>
   </rss>`
   const result = await collectNews(async () => new Response(xml), now)
-  assert.deepEqual(result.articles.map(x=>x.name),['中央通訊社','ETtoday新聞雲'])
+  assert.deepEqual(result.articles.map(x=>x.name),['中央通訊社'])
   assert.equal(JSON.stringify(result.articles).includes('測試'),false)
 })
 

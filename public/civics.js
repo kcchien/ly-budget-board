@@ -76,7 +76,7 @@ const lessons = [
       <dl class="news-amounts">
         <div><dt>約 458.6 億元</dt><dd>個人提案・馬文君說她原本建議凍結的金額。</dd></div>
         <div><dt>約 214.5 億元</dt><dd>首輪審查・12 月 4 日報導引述她說的首輪合計。</dd></div>
-        <div><dt>約 215.8 億元</dt><dd>委員會初審・${link('12 月 14 日報導', 'https://tw.news.yahoo.com/國防部116年度預算完成初審-凍結215-8億-減列1-8億-105017788.html')}列出的公開部分合計。</dd></div>
+        <div><dt>約 215.8 億元</dt><dd>委員會初審・${link('12 月 14 日報導', 'https://news.ltn.com.tw/news/politics/breakingnews/5672641')}列出的公開部分合計。</dd></div>
       </dl>後兩筆涵蓋多件提案，不能拿來推算這位立委的提案最後通過多少。`,
     source: ['中央社報導原文', 'https://www.cna.com.tw/news/aipl/202612040124.aspx'],
     example: ['比較各方說法和初審結果', '#party/defense'],

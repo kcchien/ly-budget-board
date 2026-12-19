@@ -22,15 +22,28 @@ function showUpdateTime() {
   } else target.textContent=healthUnavailable?'議事資料更新時間未確認':'查詢議事資料更新時間…'
 }
 
+// 同一分頁往返首頁和更新紀錄時，合併進行中的請求並短暫沿用結果。
+let healthRequest, healthUntil=0, comparison
+function readHealth() {
+  if (Date.now()>=healthUntil) {
+    healthUntil=Date.now()+60000
+    comparison=null
+    healthRequest=fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})
+      .then(r=>{
+        if (!r.ok) throw Error()
+        return r.json()
+      })
+  }
+  return healthRequest
+}
+
 async function loadHealth() {
   const box=$('#health')
   const banner=$('#outage')
   const visible=location.hash==='#health'
   if (visible) box.innerHTML='<p role="status">正在核對更新紀錄…</p>'
   try {
-    const response=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})
-    if (!response.ok) throw Error()
-    const {current:c,issues,next,history:log,previous,retry,attemptedAt}=await response.json()
+    const {current:c,issues,next,history:log,previous,retry,attemptedAt}=await readHealth()
     published=c?.at
     healthUnavailable=!published
     showUpdateTime()
@@ -38,7 +51,7 @@ async function loadHealth() {
     banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
     if (!visible) return
     const heading=warning?'請留意資料時間':c?.verified?'網站內容與發布版本相符':'等待比對網站與發布版本'
-    box.innerHTML=`<div class="line"><a href="#home">← 回首頁</a><button id="recheck">重新查詢</button></div>
+    box.innerHTML=`<div class="line"><a href="#home">← 回首頁</a></div>
       <div class="report-head ${warning?'warn':''}">${stamp(warning?'notice':'vote')}<div><h2>${heading}</h2>
         ${issues.map(x=>'<p>'+esc(x)+'</p>').join('')}
         <p>這裡檢查資料有沒有完整上線。想知道法案有沒有通過，還要查院會議事錄。</p></div></div>
@@ -64,7 +77,6 @@ async function loadHealth() {
       <h2>最近的更新紀錄</h2>
       <div class="audit-log">${log.map(e=>`<div><time>${localStamp(e.at)}</time><b>${esc(e.event)}</b><span>${esc(e.detail)}</span></div>`).join('')||'尚無紀錄。'}</div>
       <p>${link('核對方法與限制',docs+'#health')}</p>`
-    $('#recheck').onclick=loadHealth
     if (!c) return
     async function differences(extra,page=0) {
       const list=$('#diffList')
@@ -73,9 +85,11 @@ async function loadHealth() {
       list.tabIndex=0
       list.textContent='正在讀取兩邊的紀錄…'
       try {
-        const r=await fetch('/api/status',{signal:AbortSignal.timeout(10000)})
-        if (r.headers.get('X-Snapshot')!==c.id) throw Error()
-        const data=await r.json()
+        comparison ??= fetch('/api/status',{signal:AbortSignal.timeout(10000)}).then(r=>{
+          if (!r.ok || r.headers.get('X-Snapshot')!==c.id) throw Error()
+          return r.json()
+        })
+        const data=await comparison
         if (buttons[Number(extra)].getAttribute('aria-pressed')!=='true') return
         const rows=data.check.differences.filter(x=>x.extra===extra)
         const size=10
@@ -97,7 +111,7 @@ async function loadHealth() {
           else if (history.state?.focus) restoreFront(box)
         }
         show(page*size<rows.length?page:0,false)
-      } catch { list.textContent='無法讀到同一版本，請重新查詢。' }
+      } catch { list.textContent='無法讀到同一版本，請一分鐘後再回來。' }
     }
     $('#diff').onclick=()=>{history.replaceState(null,'');differences(false)}
     $('#extra').onclick=()=>{history.replaceState(null,'');differences(true)}
@@ -108,8 +122,7 @@ async function loadHealth() {
     showUpdateTime()
     banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'
     if (visible) {
-      box.innerHTML='<p>暫時查不到更新狀態。</p><button id="recheck">重新查詢</button>'
-      $('#recheck').onclick=loadHealth
+      box.innerHTML='<p>暫時查不到更新狀態，請一分鐘後再回來。</p>'
     }
   }
 }

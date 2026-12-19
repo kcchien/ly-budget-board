@@ -32,3 +32,25 @@ test('案件網址唯一，送審檔與公布證據分開', () => {
     assert.ok(bill.dates.some(([day,label]) => day === date && label === '總統公布'))
   }
 })
+
+test('真實案例逐案對到來源文件、頁碼和凍結金額', () => {
+  require('../public/cases.js')
+  const source = require('node:fs').readFileSync('SOURCES.md', 'utf8')
+  const cases = window.budgetCases
+  assert.equal(new Set(cases.map(c => c.slug)).size, cases.length)
+  assert.deepEqual(Object.fromEntries(cases.map(c => [c.bill, c.amount])), {
+    '311110241590000': '150 萬元',
+    '311110237870000': '6,000 萬元',
+    '321110239300000': '300 萬元',
+    '321110239330000': '200 萬元',
+    '311110236150000': '8,840 萬 1 千元',
+  })
+  for (const c of cases) {
+    const row = source.split('\n').find(line => line.includes('#case/' + c.slug + ')'))
+    assert.ok(row?.includes(c.bill) && row.includes(c.pdf + '#page=' + c.issuePage))
+    assert.ok(c.replyPage >= c.issuePage && c.issuePage > 0)
+    assert.ok(c.condition && c.outcome && c.follow)
+    if (c.minutes) assert.ok(source.includes(c.minutes + '.pdf#page=' + c.page))
+    if (c.record) assert.ok(source.includes(c.record))
+  }
+})

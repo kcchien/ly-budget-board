@@ -117,3 +117,30 @@ JS
 ```
 
 本次輸出為 `案號數 10 與 Beta 不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
+
+<a id="practice"></a>
+
+## 「換你審預算」的題目從哪裡來？
+
+這五案是 115 年度中央政府總預算的教學選樣。2026 年 12 月 19 日，AI 從[立法院資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)第 11 屆第 6 會期的案名找出「凍結」，再循議案編號查閱關係文書與審議進度。選入條件是有可公開查閱的決議、機關答覆、具體金額與可供討論的生活問題。這會偏向已有書面回應的案件。五案都曾凍結，不能拿來估算刪凍比例或比較政黨。
+
+| 練習 | 機關函及附件（PDF 檔案頁碼） | 委員會紀錄與證據範圍 |
+| --- | --- | --- |
+| [人行道](https://beta.ly-budget-board.pages.dev/#case/walk) | [內政部第 1、3、4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=3)列業務費原編 6,500 萬元、法定 6,330 萬 1 千元。凍結 150 萬元不能從法定數再扣一次。 | [議案 311110241590000](https://ppg.ly.gov.tw/ppg/bills/311110241590000/details)及[處理情形一覽表第 6 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154002128/1154002128_0_0.pdf#page=1)確認得以動支，無法證明某處已完工。 |
+| [大學招生](https://beta.ly-budget-board.pages.dev/#case/college) | [教育部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00188.pdf#page=3)列新增決議（二）及教育部對招生制度的說明。 | [議案 311110237870000](https://ppg.ly.gov.tw/ppg/bills/311110237870000/details)。不能由報告內容倒推個別提案人動機。 |
+| [偏鄉醫師](https://beta.ly-budget-board.pages.dev/#case/doctor) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00155.pdf#page=2)決議（十）。114 年留任率用 34 除以 42，執行率則是經費指標。 | [議案 321110239300000](https://ppg.ly.gov.tw/ppg/bills/321110239300000/details)。[公報第 3 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=3)討論事項三第 7 案。 |
+| [榮家整建](https://beta.ly-budget-board.pages.dev/#case/care) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00158.pdf#page=2)決議（十三）。全案經費和岡山榮家走廊的經費分列，分組提案不重複加總。 | [議案 321110239330000](https://ppg.ly.gov.tw/ppg/bills/321110239330000/details)。[公報第 4 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=4)討論事項三第 9 案。 |
+| [軍服供應](https://beta.ly-budget-board.pages.dev/#case/uniform) | [國防部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00126.pdf#page=3)決議（三十四），陸軍引述提案並列出貨數。135,348 除以 136,496 約為 99.16%。 | [議案 311110236150000](https://ppg.ly.gov.tw/ppg/bills/311110236150000/details)。出貨率不能推算各站每個品項的供貨率。[委員會附件第 4 頁第 27 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154100825/1154100825_0_0.pdf#page=4)列定額服裝費凍結 10%，金額採陸軍報告所列，不以年度服裝點數經費回推。 |
+
+大學招生案可查[教育及文化委員會公報（Word，約 25 MB）](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/work/115/89/LCIDC01_1158902_00002.doc)或[公報 PDF](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/89/LCIDC01_1158902_00001.pdf)。本次核對 Word 版，搜尋「推動及改進大學招生制度」對到第四案，再查「第4案准予動支」。
+
+軍服案在不同文件的序號不同，請以決議（三十四）和國防部文號 1151610605 核對。[11 月 4 日公報第 13 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/87/LCIDC01_1158701_00001.pdf#page=13)列在討論事項第 7 案，[第 111 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/87/LCIDC01_1158701_00001.pdf#page=111)記錄同意動支的範圍包含第 1 至 43 案。
+
+退輔會兩案的處理結果見[立法院公報第 115 卷第 90 期第三冊第 65 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=65)。討論事項三共 12 案，委員會均同意動支、提報院會。若文件載入較慢或頁碼定位失效，從議案頁選「關係文書 PDF」或對應會議的「相關公報」，對照上表頁碼。
+
+### 哪些是 AI 的判斷？
+
+- **原件**記載決議與機關說法。提案人姓名只有在附件明載時才引用，收文者與副本收件人不足以證明提案身分。機關自述的執行成效仍須另找獨立證據。
+- **AI 編輯**負責挑選、白話摘要、題目、四個選項與延伸追問，沒有獨立人工審稿。這些選項用來練習，未必是當時正式表決的選項。為了比較不同觀點，讀者在選擇前會看到決議後才提出的機關報告。
+- **讀者**決定什麼理由足以支持刪凍。選項沒有分數、政治傾向分析或群眾統計。可略過或改選，選擇只影響當頁顯示，不寫入儲存空間或送往伺服器。
+- **程式**從[固定案例資料](public/cases.js)讀取內容，由[教學頁](public/learn.js)的 `caseLesson` 顯示。每個選項配一個預先寫好的反思問題，揭曉的決議、資料與案件追問均相同。沒有即時模型推論。議事排程不改寫案例，更新須重新查閱原件、修改案例與本表，經測試後部署。

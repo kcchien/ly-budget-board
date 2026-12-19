@@ -65,6 +65,10 @@ function results() {
       if (card.textContent.replace(/\s/g, '').includes(q) || terms.some(t => q.includes(t)))
         matches.push(`<a class="row" href="#party/${id}">政黨脈絡・${card.querySelector('h3').textContent} ↗</a>`)
     }
+    for (const c of caseList) {
+      if ([c.name, c.title, c.tag, c.use, c.issue, c.bill].some(t => t.includes(q)) || q.includes(c.name))
+        matches.push(`<a class="row" href="#case/${c.slug}">真實案例・${c.title}</a>`)
+    }
     B.bills
       .filter((b) => matchesBill(b, q))
       .forEach((b) => matches.push(`<button data-bill="${b.slug}">預算案・${b.title}</button>`))
@@ -133,6 +137,73 @@ function quiz(index) {
       }),
   )
 }
+const caseList = window.budgetCases
+function caseLesson(slug) {
+  const item = caseList.find(c => c.slug === slug) || caseList[0]
+  const index = caseList.indexOf(item)
+  const next = caseList[(index + 1) % caseList.length]
+  const pdf = item.pdf
+  const record = item.record || (item.minutes && 'https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/' + item.minutes + '.pdf#page=' + item.page)
+  const choices = ['照原案通過', '凍結一部分，要求說明', '減少編列金額', '資料不足，先不決定']
+  main.innerHTML = `<article class="hearing">
+    <a class="back" href="#home">← 回首頁</a>
+    <div class="case-tabs" aria-label="切換真實案例">${caseList.map(c =>
+      `<a href="#case/${c.slug}" ${c === item ? 'aria-current="page"' : ''}>${c.name}</a>`).join('')}</div>
+    <div class="case-heading"><b>真實預算練習　0${index + 1} / 0${caseList.length}</b>　115 年度・${item.tag}</div>
+    <h1>${item.title}</h1>
+    <p>${item.use}</p>
+    <details class="how"><summary>AI 做了什麼？誰來判斷？</summary>
+      <p>AI 從立法院文件選案、摘要和擬題，未經獨立人工審稿。下方是白話轉述，原件可點頁碼查閱。先看雙方說法，是為了練習判斷。機關報告實際上在決議之後才提出。</p>
+      <p>五案都選自有書面報告的凍結案，不能代表所有預算。網站不會即時用 AI 評分或儲存你的選擇。${link('選案與查證方法', docs + '#practice')}</p>
+    </details>
+    <div class="case-voices">
+      <div><h2>審查時問了什麼？</h2><p>${item.issue}</p>${link('決議摘要第 ' + item.issuePage + ' 頁', pdf + '#page=' + item.issuePage)}</div>
+      <div><h2>機關後來怎麼答？</h2><p>${item.reply}</p>${link('機關報告第 ' + item.replyPage + ' 頁', pdf + '#page=' + item.replyPage)}</div>
+    </div>
+    <section id="vote"><h2 tabindex="-1">如果是你，這筆錢該怎麼審？</h2>
+    <p>AI 整理原件並設計選項。你來判斷，不計分、不記名，選完就能對照決議。</p>
+    <details><summary>照列、凍結、減列，差在哪？</summary>
+      <p>照列是保留原金額。凍結是先保留這筆錢，等符合條件再用。減列是把金額減少。也可以先不下結論。</p>
+    </details>
+    <div class="vote-options">${choices.map(label => `<button aria-pressed="false">${label}</button>`).join('')}</div>
+    <button class="skip">不選，直接看決議 ↓</button></section>
+    <section id="decisionResult" hidden>
+      <p id="yourChoice"></p><p id="reflection"></p><h2 tabindex="-1">立法院決定凍結 ${item.amount}</h2>
+      <p>這筆錢仍在預算裡，符合條件後才能用。${item.condition}</p>
+      <h3>後來呢？</h3>
+      <p>${item.date}機關發函送出報告。${item.outcome}</p>
+      <p class="note">查到 2026 年 12 月 19 日。未核實個別支出或最終成效。</p>
+      <div class="case-links">${link('函文與完整報告', pdf)}
+      ${link('立法院審議進度', 'https://ppg.ly.gov.tw/ppg/bills/' + item.bill + '/details')}
+      ${record ? link(record.endsWith('.doc') ? '委員會處理結果（Word，約 25 MB）' : '委員會處理結果（PDF）', record) : ''}</div>
+      <div class="box"><b>換你追問・AI 出題</b><p>${item.follow}</p></div>
+      <div class="actions"><button id="revise">回去改選 ↑</button><a href="#case/${next.slug}">下一案・${next.name} →</a></div>
+      <p><a href="#board/115-general">回看 115 年度總預算</a></p>
+    </section></article>`
+  const options = $$('.vote-options button')
+  const result = $('#decisionResult')
+  $('#vote').onclick = e => {
+    const chosen = e.target.closest('button')
+    if (!chosen) return
+    options.forEach(b => b.setAttribute('aria-pressed', b === chosen))
+    $('#yourChoice').textContent = options.includes(chosen) ? '你的選擇　' + chosen.textContent : '直接看決議'
+    $('#reflection').textContent = [
+      '如果保留全部金額，你會用什麼方式追蹤成效？',
+      '如果先凍結，你會要求機關交出什麼證據才放行？',
+      '如果直接減少預算，你會先確認哪些服務可能受影響？',
+      '還缺哪一份證據，會讓你改變決定？',
+    ][options.indexOf(chosen)] || ''
+    result.hidden = false
+    $('#decisionResult h2').focus({preventScroll:true})
+    result.scrollIntoView({block:'start'})
+  }
+  $('#revise').onclick = () => {
+    result.hidden = true
+    $('#vote h2').focus({preventScroll:true})
+    $('#vote').scrollIntoView({block:'start'})
+  }
+}
+
 function home() {
   main.innerHTML = `<div class="hero">
  <div class="mast"><span>立法院預算案看板</span><i></i><span>公民小教室</span></div>
@@ -141,6 +212,7 @@ function home() {
  <form class="search"><input id="q" aria-label="搜尋生活議題、預算案或立委" type="search" maxlength="200" placeholder="搜議題、預算、立委"><button>搜尋 ↗</button></form>
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
  <img src="street.svg" alt="" class="street"></div>
+ <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，該不該刪？</b><span>挑戰 5 個真實案例 →</span></a>
  <div class="road"><div><b>116 年度總預算</b><small>${B.asOf} 整理</small></div>
  <ol aria-label="總預算審議流程"><li>提出</li><li aria-current="step">委員會審查中</li><li>彙整協商</li><li>三讀</li><li>公布</li></ol>
  <a href="#board">查看預算案 →</a></div>
@@ -508,8 +580,8 @@ function route() {
   const [name, part] = location.hash.slice(1).split('/')
   const pages = $$('[data-page]')
   const page = pages.find((p) => p.dataset.page === name)
-  const k = page || Object.hasOwn(topics, name) || name === 'game' ? name : 'home'
-  const group = { party: 'committees', act: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
+  const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' ? name : 'home'
+  const group = { party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
   $$('nav a').forEach((a) => {
     a.removeAttribute('aria-current')
     if (a.hash === '#' + group) a.setAttribute('aria-current', 'page')
@@ -521,6 +593,7 @@ function route() {
   scrollTo(0, 0)
   if (!page) {
     if (k === 'home') home()
+    else if (k === 'case') caseLesson(part)
     else if (k === 'game') {
       if (game) draw()
       else start()
@@ -547,7 +620,7 @@ function route() {
     scrollTo(0, position)
     target.focus({ preventScroll: true })
     previous = ''
-  } else if (!part && location.hash && k !== 'game') {
+  } else if ((!part || k === 'case') && location.hash && k !== 'game') {
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
   }

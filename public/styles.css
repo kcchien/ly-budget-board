@@ -1237,3 +1237,59 @@ h1:focus {
 #copied {
   overflow-wrap: anywhere;
 }
+
+.case-start, .case-tabs, .case-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.case-start {
+  margin: 18px 0;
+  padding: 15px 3%;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  border-left: 9px solid var(--orange);
+}
+.case-start b { font-size: 1.45rem; }
+.case-start span:last-child { margin-left: auto; color: #ff924e; }
+.case-start:hover { color: #ff924e; }
+.case-tabs { gap: 6px; }
+.case-tabs a {
+  padding: 8px 12px;
+  border: 1px solid;
+  text-decoration: none;
+}
+.case-tabs [aria-current], .vote-options [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.case-heading {
+  margin: 26px 0 12px;
+  border-bottom: 2px solid;
+}
+.case-heading b {
+  background: var(--orange);
+  display: inline-block;
+  padding: 3px 10px;
+}
+.hearing h1 { font-size: clamp(1.9rem, 5vw, 3rem); }
+.case-voices, .vote-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+}
+.case-voices { margin: 22px 0; }
+.case-voices > div {
+  border-top: 5px solid var(--ink);
+  padding: 1em;
+  background: #f1ede5;
+}
+.case-voices > div:last-child { border-color: var(--orange); }
+.case-voices h2 { font-size: 1.2rem; margin: 0; }
+.case-voices a, .case-links a { color: var(--rust); }
+.vote-options button { border: 2px solid var(--ink); }
+.skip { text-decoration: underline; background: none; border: none; }
+#decisionResult { border-top: 5px solid var(--ink); padding: 14px 0; }
+#yourChoice { background: var(--orange); display: inline-block; padding: 4px 12px; font-weight: 800; }

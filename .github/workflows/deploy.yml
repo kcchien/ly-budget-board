@@ -11,6 +11,7 @@ jobs:
         run: |
           node --check public/app.js
           node --check public/learn.js
+          node --check public/cases.js
           node --check public/data.js
           node --test
       - name: Deploy Pages

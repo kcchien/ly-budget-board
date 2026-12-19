@@ -198,6 +198,7 @@ function billDrawer(b) {
 <p class="note">看板與下列摘要整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '多張卡片共用此案號，官方狀態無法分辨個別項目。' : ''}</p>
 <p>${b.summary}</p><h3>關鍵日期</h3><ul class="list">${b.dates.map((d) => `<li><b>${d[0]}</b> ${d[1]}</li>`).join('')}${b.deadline ? `<li><b>${b.deadline}</b> 法定完成期限</li>` : ''}</ul>
 <p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
+${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個真實案例，換你審審看 →</a></p>' : ''}
 <h3>自己核對</h3>
 <p>${link('立法院議案 ' + b.billNo, 'https://ppg.ly.gov.tw/ppg/bills/' + b.billNo + '/details')}</p>
 ${b.slug === '116-general' ? '<p>' + link('主計總處・歲入歲出第 1 頁', totals) + '</p>' : ''}

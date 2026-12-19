@@ -18,6 +18,10 @@
 
 點選預算卡後，可複製本案網址。例見 [116 年度總預算](https://beta.ly-budget-board.pages.dev/#board/116-general)及[國防預算爭議](https://beta.ly-budget-board.pages.dev/#party/defense)。檢查其他版本時，請先對照提交紀錄與各來源的發布時間。
 
+## 換你審預算
+
+[走進五個真實案例](https://beta.ly-budget-board.pages.dev/#case/walk)，比較決議理由與事後的機關答覆，先試著做選擇，再查委員會如何處理。AI 協助選案、摘要和出題，尚無獨立人工審稿。讀者的判斷不計分，也不會上傳。[逐案原件、頁碼及選案限制](SOURCES.md#practice) · [案例資料](public/cases.js)
+
 ## 讀一則消息，先問三個問題
 
 1. **說的是哪筆錢？** 記下年度、機關、計畫、單位及原編或審定版本。以[夜班獎勵](https://beta.ly-budget-board.pages.dev/#health)為例，院方自訂津貼與政府計畫可能出現在同一張薪資單。
@@ -56,7 +60,7 @@ npx wrangler pages dev public --local
 
 用「租補」確認能展開兩個年度的公告。用「校舍」依序切換原編、併案、部分解凍，應看到 10 億、9 億、9 億，最後仍凍結 1.5 億。若要核對外部資料，用[唯讀重算範例](SOURCES.md#replay)。
 
-`beta` 分支推送後，該分支的流程檢查三支前端腳本語法並部署預覽站，跳過正式排程。正式站使用 `main`，推送會發布 Pages 與排程。部署依賴 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。部署前以 `node --test` 檢查已核對的資料與連結格式，原件內容仍須另查。
+`beta` 分支推送後，該分支的流程檢查四支前端腳本語法並部署預覽站，跳過正式排程。正式站使用 `main`，推送會發布 Pages 與排程。部署依賴 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。部署前以 `node --test` 檢查已核對的資料與連結格式，原件內容仍須另查。
 
 ## 使用者資料
 

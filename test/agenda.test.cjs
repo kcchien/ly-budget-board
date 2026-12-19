@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs')
 const {runInNewContext} = require('node:vm')
 const events = {addEventListener(){}}
 const api = runInNewContext(['data','flow','agenda'].map(f => readFileSync('public/'+f+'.js','utf8')).join('\n') +
-  '\n;({prepareIssues, budgetTiming, workRole, flowTimeline, board:window.BOARD})',
+  '\n;({prepareIssues, reviewContacts, budgetTiming, workRole, flowTimeline, board:window.BOARD})',
   {window:{}, document:events, $:()=>events, esc:String})
 
 test('重新抓取全屆，同號不重算，保留沒會期的法律案與多委員會紀錄', async () => {
@@ -50,4 +50,12 @@ test('同一會次多日不當成多次表決，預排分開標示', () => {
   const s = api.flowTimeline([{日期:['2026-12-18','2026-12-22'],狀態:'排入院會'}],'2026-12-19')
   assert.equal(s.match(/<li/g).length,1)
   assert.match(s,/預排 2026\/12\/22/)
+})
+
+test('交審委員會召委須同會期，不依提案人黨籍或本人所在委員會推測', () => {
+  const a = {session:6, status:'交付審查', units:['司法及法制、教育及文化兩委員會']}
+  const teams = api.reviewContacts(a, api.board.committees)
+  assert.deepEqual(Array.from(teams,c=>c.slug),['education-culture','judiciary'])
+  assert.equal(api.reviewContacts({...a,session:5},api.board.committees).length,0)
+  assert.equal(api.reviewContacts({...a,status:'交付查照'},api.board.committees).length,0)
 })

@@ -50,12 +50,28 @@ button.issue:hover:not(:disabled) { background:#fff8ed; border-color:var(--ink);
 }
 @media(max-width:640px) {
   #lanes { grid-template-columns:1fr }
-  .agenda-tools, .agenda-line {display:grid;grid-template-columns:1fr 1fr;gap:.4em}
-  .agenda-tools button, #issueCount { grid-column:1/-1 }
-  #signals button { padding:.55rem; gap:.4rem; font-size:.93rem }
+  .agenda-line { display:grid; grid-template-columns:1fr 1fr; gap:.4em }
+  #issueCount { grid-column:1/-1 }
+  #signals button { padding:.45rem .65rem; gap:.4rem; font-size:.93rem }
   #signals b {font-size:1.33rem}
   #signals .seal {display:none}
   #issueCount {margin-left:0}
   .who { grid-template-columns:5em 1fr }
   .issue-title { -webkit-line-clamp:4 }
+}
+.issue-leads { display:flex; align-items:center; flex-wrap:wrap; gap:.25em; font-size:.94rem }
+.issue-leads .member-name { gap:.18em; margin:0 }
+.issue-leads .dot { width:.68rem; height:.68rem }
+.issue .member-name { white-space:normal; max-width:100% }
+.issue .dot { flex-shrink:0 }
+.issue-contacts { margin-top:1.2rem; border-top:2px solid; padding-top:.75rem }
+.issue-contacts>b {display:block; margin-bottom:.6em}
+@media(max-width:640px) {
+  [data-page=agenda] h1 { font-size:1.75rem; margin:0 }
+  [data-page=agenda] h1:after { display:none }
+  .budget-link { padding:.35em .55em; font-size:.94rem }
+  #agendaInfo { margin:.5rem 0 }
+  #signals { margin:.6rem 0 }
+  .agenda-tools button { grid-column:auto; padding:.35rem .6rem }
+  #signals button>span:last-child {display:flex; width:100%; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap: .3rem}
 }

@@ -355,7 +355,7 @@ function committeeDrawer(c) {
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
 <p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b>（${v[1]}）</span>`).join('')}</div>
-<p>${c.money}</p><div><h3>審查進度（${B.asOf} 整理）</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
+<p>${c.money}</p><div><h3>116 年總預算審查進度（${B.asOf} 整理）</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
 ${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；進度來源：中央社、自由時報等公開報導與IVOD會議預報，查證日2026-12-19。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
@@ -365,8 +365,8 @@ function memberDrawer(name, slug) {
   const m = (MEMBERS[slug] || []).find((x) => x.name === name)
   if (!m) return
   const conv = c.conveners.some((v) => v[0] === name)
-  openDrawer(`${backToBill()} <button data-committee="${c.slug}">← 回${c.short}委員會</button><h2 id="drawerTitle">${memberName(name, m.party)}${ccwBadge(name)}</h2>
- <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>委員會：</b>${c.name}</li><li><b>第 11 屆第 6 會期召委：</b>${conv ? '是' : '否'}</li>
+  openDrawer(`${backToBill()} <button data-committee="${c.slug}">查看本人所屬的${c.short}委員會</button><h2 id="drawerTitle">${memberName(name, m.party)}${ccwBadge(name)}</h2>
+ <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>本人所屬委員會：</b>${c.name}</li><li><b>第 11 屆第 6 會期召委：</b>${conv ? '是' : '否'}</li>
  <li><b>公督盟${B.ccw.session}評鑑：</b>${B.ccw.excellent.includes(name) ? '優秀立委' : B.ccw.watch.includes(name) ? '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
  <p class="note">名單來源：立法院議事系統。</p><p><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109" target="_blank" rel="noopener">查立委資料與聯絡方式</a>　<a href="${ratings}" target="_blank" rel="noopener">公督盟第 5 會期原圖</a></p>`)
 }

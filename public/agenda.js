@@ -34,7 +34,9 @@ function prepareIssues(data, board) {
   const budgets = new Map(board.bills.filter(b => b.slug.endsWith('-general') && b.deadline).map(b => [b.billNo,b]))
   const ages = new Map()
   for (const a of data.rows) {
-    ;[a.lane, a.next] = procedure(a.status)
+    const [lane, next] = procedure(a.status)
+    a.lane = lane
+    a.next = next
     a.timing = budgetTiming(budgets.get(a.id), board.asOf)
     a.late = a.status.includes('逾審查期限') || a.timing?.days > 0
     a.future = !!a.date && a.date > asOf
@@ -45,7 +47,7 @@ function prepareIssues(data, board) {
       ages.get(a.group).push(a.age)
     }
     a.search = [a.title,a.id,a.type,a.org,...a.proposers,...a.units,a.latest,a.room,a.status,
-      a.type === '法律案' ? '法案' : '',a.type.includes('算') ? '預算' : ''].join(' ').replace(/\s/g,'').toLowerCase()
+      a.type === '法律案' ? '法案' : '',a.type.includes('算') ? '預算' : '',...reviewContacts(a,board.committees).flatMap(c => c.conveners.map(([name])=>name))].join(' ').replace(/\s/g,'').toLowerCase()
   }
   const medians = new Map()
   for (const [key, values] of ages) {
@@ -56,18 +58,18 @@ function prepareIssues(data, board) {
   return {asOf, rows:data.rows, medians}
 }
 const signals = [
-  ['全部案號','building',() => true,'一張卡代表一個案號。點卡片看誰負責、會議時間與原文。'],
+  ['全部案號','building',() => true,'點卡片查分工、會議與原文。'],
   ['有預排日期','notice',a => a.future,'資料列出未來日期，實際是否開會、作了什麼決定，要看會後紀錄。'],
-  ['距紀錄 ≥ 90 天','talk',a => a.age >= 90,'只列排案或審查中的案號。90 天是方便追查的篩選條件，並非法定期限。'],
+  ['距紀錄滿 90 天','talk',a => a.age >= 90,'只列排案或審查中的案號。90 天是方便追查的篩選條件，並非法定期限。'],
   ['有逾期紀錄','scale',a => a.late,'含已結束的審查。依來源的「逾審查期限」或已核對的總預算期限，不推定誰造成延誤。'],
 ]
-let agenda, agendaLoading, signal = 0, issueLimit = 4
+let agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
 function issueTime(a) {
   if (a.timing) return '公務預算・' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
   if (a.late) return '曾逾審查期限・審查已結束'
   if (!a.date) return '日期待查'
   if (a.future) return '預排 ' + a.date
-  if (a.age !== null) return '距紀錄 ' + a.age + ' 天'
+  if (a.age !== null) return '距上次紀錄 ' + a.age + ' 天'
   return '紀錄 ' + a.date
 }
 function decidingBody(a) {
@@ -91,6 +93,19 @@ function issueOrg(a) {
   if (!member) return esc(a.org)
   return memberName(member.name, member.party) + esc(a.org.slice(4 + member.name.length))
 }
+// 只對上同會期且議程點名的委員會，不以提案人的所屬委員會代替。
+function reviewContacts(a, committees) {
+  if (a.session !== 6 || a.status !== '交付審查') return []
+  const names = a.units.flatMap(unit => unit.replace(/[兩二三四五六七八]?委員會$/, '').split('、'))
+  return committees.filter(c => names.includes(c.name.replace(/委員會$/, '')))
+}
+function contactList(a) {
+  const teams = reviewContacts(a, B.committees)
+  if (!teams.length) return ''
+  return `<div class="issue-contacts"><b>誰排審？第 6 會期召委</b>
+    ${teams.map(c => `<div>${esc(c.name)}<div class="flow-items">${c.conveners.map(([name])=>flowPerson(name)).join('')}</div></div>`).join('')}
+    <p class="note">召委輪流主持、安排議程。名單不能證明當天由誰主持，也不能用來判斷誰造成延誤。</p></div>`
+}
 function workRole(a) {
   if (a.status.includes('協商')) return ['協商','各黨團代表']
   if (/退回程序|程序緩列/.test(a.status)) return ['排案','程序委員會']
@@ -102,16 +117,17 @@ function workRole(a) {
 function issueCard(a) {
   const [role, unit] = workRole(a)
   const median = agenda.medians.get(a.group)
-  const compare = median && a.age !== null ? '同類同進度的中位數 ' + median.days + ' 天' : ''
+  const compare = median && a.age !== null ? '同類同進度案件，距上次紀錄的中位數為 ' + median.days + ' 天' : ''
   return `<button class="issue" data-issue="${a.id}">
     <span class="issue-kind">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></span>
     <b class="issue-title">${esc(a.title)}</b>
     <span class="issue-status">${esc(a.status)}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
     <span class="issue-role"><small>${role}</small><span>${esc(unit)}</span></span>
-    ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>議決</small>立法院院會</span>' : ''}
+    ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>拍板</small>立法院院會</span>' : ''}
+    ${reviewContacts(a,B.committees).map(c => `<span class="issue-leads"><small>${c.short}召委</small> ${c.conveners.map(([name,p])=>memberName(name,p)).join(' ')}</span>`).join('')}
     <span class="issue-clock ${a.late ? 'late' : a.future ? 'planned' : ''}">${issueTime(a)}
-      ${a.room ? `<small>${a.age !== null ? esc(a.date) + '・' : ''}${esc(a.room)}</small>` : ''}
+      ${(a.room || a.age !== null) ? `<small>${[a.age !== null || a.timing || a.late ? a.date : '',a.room].filter(Boolean).map(esc).join('・')}</small>` : ''}
       ${compare ? `<small>${compare}</small>` : ''}</span>
     <span class="issue-step">${a.next}</span>
   </button>`
@@ -132,14 +148,14 @@ function renderIssues() {
   })
   const shown = matches.filter(signals[signal][2])
   const key = order === 'new' ? 'start' : 'date'
+  const rank = a => !a[key] ? 2 : a[key] > agenda.asOf ? 1 : 0
   shown.sort((a,b) => {
     if (order === 'old') return (b.age ?? -1) - (a.age ?? -1)
-    const rank = a => !a[key] ? 2 : a[key] > agenda.asOf ? 1 : 0
     const d = rank(a) - rank(b)
     return d || (a[key] === b[key] ? 0 : (a[key] > b[key] ? -1 : 1) * (rank(a) === 1 ? -1 : 1))
   })
   $('#issueCount').textContent = '符合 ' + shown.length.toLocaleString() + ' 個案號'
-  $('#timeHelp').textContent = signals[signal][3] + ' 距紀錄天數不等於延誤。'
+  $('#timeHelp').textContent = signals[signal][3] + ' 天數長不一定是延誤。'
   const columns = lanes.map(([title,icon,hint],i) => {
     const items = shown.filter(a => a.lane === i)
     if (!items.length) return ''
@@ -172,10 +188,13 @@ function initIssues(data, warning) {
     renderIssues()
   }
   $('#issueReset').onclick = () => { resetIssues(); renderIssues() }
-  $('#desk').oninput = () => {issueLimit = 4; renderIssues()}
+  const filter = () => {issueLimit = 4; renderIssues()}
+  $('#findIssue').oninput = filter
+  for (const select of $$('#desk select')) select.onchange = filter
   $('#lanes').onclick = e => {
     const id = e.target.closest('[data-issue]')?.dataset.issue
     if (id) {
+      issueOrigin = {id, top:scrollY}
       history.replaceState(null,'','#agenda/'+id)
       issueDrawer(id)
     }
@@ -207,6 +226,7 @@ async function loadAgenda() {
 async function showAgenda(part) {
   if (!agenda) await (agendaLoading ||= loadAgenda())
   if (!agenda || location.hash.split('/')[0] !== '#agenda' || part !== location.hash.split('/')[1]) return
+  if (!/^\d{15}$/.test(part)) issueOrigin = null
   if (part?.startsWith('search?')) {
     resetIssues()
     $('#findIssue').value = new URLSearchParams(part.slice(7)).get('q') || ''
@@ -253,6 +273,7 @@ function issueDrawer(id) {
     <div class="actions"><button data-watch="${esc(watch)}"></button><button id="copyIssue">複製本案網址</button></div>
     <div id="issueCopied" role="status"></div>
     ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title} →</a>`).join('') : ''}
+    ${contactList(a)}
     <div id="issueFlow"></div>
     <p class="note">清單擷取於 ${agenda.asOf}，個案另向 LYAPI 查詢，兩者可能有時間差。黨籍依第 11 屆第 6 會期名單。提案與主持會議都不代表個人能決定進度。</p>`)
   $('#copyIssue').onclick = async () => {
@@ -269,6 +290,17 @@ document.addEventListener('click', e => {
   if (e.target.closest('#backIssue')) issueDrawer(location.hash.split('/')[1])
 })
 $('#drawer').addEventListener('close', () => {
-  if (!$('#drawer').open && /^#agenda\/\d{15}$/.test(location.hash))
-    history.replaceState(null,'','#agenda')
+  if ($('#drawer').open || !/^#agenda\/\d{15}$/.test(location.hash)) return
+  const id = location.hash.split('/')[1]
+  history.replaceState(null,'','#agenda')
+  const origin = issueOrigin && $(`[data-issue="${issueOrigin.id}"]`)
+  if (origin) {
+    scrollTo(0,issueOrigin.top)
+    origin.focus({preventScroll:true})
+  } else {
+    const card = $(`[data-issue="${id}"]`) || $('#findIssue')
+    card.focus({preventScroll:true})
+    card.scrollIntoView({block:'nearest'})
+  }
+  issueOrigin = null
 })

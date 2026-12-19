@@ -275,3 +275,8 @@
 }
 .mast a { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 }
 .mast a:hover { color: var(--ink) }
+.news-amounts { background: var(--paper); margin: .75em 0; padding: 0 .8em }
+.news-amounts > div { display: flex; flex-wrap: wrap; gap: .25em 1em; padding: .6em 0 }
+.news-amounts > div + div { border-top: 1px dashed var(--rule) }
+.news-amounts dt { flex: 0 1 8em; font-weight: 800; color: #a3330a }
+.news-amounts dd { margin: 0; flex: 1 1 18em }

@@ -4,13 +4,13 @@ const lessons = [
     id: 'work', name: '誰管錢？', label: '模擬情境・校舍漏水',
     title: '教室漏水，誰出錢、誰來修？',
     lead: '下雨了，教室又得擺水桶。假設中央政府想補助全國學校修屋頂，這筆錢要經過誰？',
-    terms: '立法院 行政院 編列 質詢 立法 預算 立委',
+    terms: '立法院 行政院 編列 質詢 立法 法案 法律案 修法 預算 立委',
     cards: [
       ['先列出要花的錢', '行政院', '教育部先估算補助要花多少錢。行政院把各部會明年的收支計畫整理成一份清單，也就是「中央政府總預算案」。'],
       ['問清楚再做決定', '立法院', '行政院把清單送到立法院。113 位立法委員（立委）負責訂法律、審預算，也能要求官員回答問題，叫做「質詢」。例如，漏水最嚴重的學校能先修嗎？'],
-      ['把屋頂修好', '地方政府與學校', '在這個例子裡，學校先報修、申請補助。補助核定後，由地方或學校找廠商施工，再檢查有沒有修好。'],
+      ['把屋頂修好', '地方政府與學校', '學校修屋頂也可以用自己的經費。這次學校申請中央補助，核定後由地方或學校找廠商施工，再檢查有沒有修好。'],
     ],
-    note: '學校修屋頂也可能用自己的經費。立法院審的是中央補助計畫，不會逐間教室表決。',
+    note: '同樣談校舍安全，提議修法規定學校多久要檢查一次，是「法律案」。明年中央要編多少錢補助修繕，是「預算案」。',
     question: '補助已經核定了。照這個例子，接下來誰負責找廠商修屋頂？',
     choices: ['審預算的立委', '地方政府或學校'],
     hint: '回頭看「把屋頂修好」這一段。負責審錢的人，也要負責找工人嗎？',
@@ -48,12 +48,12 @@ const lessons = [
       ['誰來談分歧？', '黨團、總召', '同黨立委可以依規定組成黨團。總召是黨團的帶頭人。各黨團派代表討論怎麼改，叫「黨團協商」。'],
       ['最後誰拍板？', '院會', '全體立委一起開的會叫院會。立法院長通常主持院會，也能召集協商。最後要由院會決定，院長一個人說了不算。'],
     ],
-    note: '立法院有 8 個常設委員會，分頭看不同領域的預算。每組有 2 位召委。學校教育的預算，主要由教育及文化委員會審查。',
-    question: '教育及文化委員會已經審完，現在能宣布整份總預算通過了嗎？',
+    note: '立法院有 8 個常設委員會，每組有 2 位召委。教育及文化委員會先審完自己負責的部分，就叫這一組「初審完成」。',
+    question: '新聞說「教育及文化委員會初審完成」，能宣布整份總預算通過了嗎？',
     choices: ['可以，負責教育的那一組已經審完了', '還不行，還要看其他組和院會'],
     answer: 1,
     hint: '教育只是總預算的一部分。再想想，誰能替整份預算做最後決定？',
-    why: '這一組先審完，叫做「初審完成」。其他組可能還在審，等各組結果整理好，院會二讀時會討論內容、可以修改，三讀再決定整份預算過不過。',
+    why: '教育這一組審完，其他組可能還在審。等各組結果整理好，院會二讀時會討論內容、可以修改，三讀再決定整份預算過不過。',
     source: ['立法院議事程序', 'https://www.ly.gov.tw/Pages/List.aspx?nodeid=151'],
     example: ['找教育及文化委員會的召委', '#board/116-general'],
   },
@@ -72,7 +72,12 @@ const lessons = [
     choices: ['立委提議凍結約 458.6 億元', '立法院已凍結約 458.6 億元'],
     answer: 0,
     hint: '報導說的是一位立委的建議。再讀一次標題，哪一個把建議寫成了結果？',
-    why: '把「提議」換成「已經」，就改變了意思。到原文搜尋「458.6」，看後面的審查說明。同段的 214.5 億元是立委說的首輪審查合計，不能當成她個人提案的最終結果。',
+    why: `把「提議」換成「已經」，就改變了意思。到中央社原文搜尋「458.6」，留意同段的兩個數字。
+      <dl class="news-amounts">
+        <div><dt>約 458.6 億元</dt><dd>個人提案・馬文君說她原本建議凍結的金額。</dd></div>
+        <div><dt>約 214.5 億元</dt><dd>首輪審查・12 月 4 日報導引述她說的首輪合計。</dd></div>
+        <div><dt>約 215.8 億元</dt><dd>委員會初審・${link('12 月 14 日報導', 'https://tw.news.yahoo.com/國防部116年度預算完成初審-凍結215-8億-減列1-8億-105017788.html')}列出的公開部分合計。</dd></div>
+      </dl>後兩筆涵蓋多件提案，不能拿來推算這位立委的提案最後通過多少。`,
     source: ['中央社報導原文', 'https://www.cna.com.tw/news/aipl/202612040124.aspx'],
     example: ['比較各方說法和初審結果', '#party/defense'],
   },
@@ -86,10 +91,17 @@ function lessonNav(current) {
   $('#courseProgress').textContent = `已完成 ${completedLessons.size} / ${lessons.length} 課`
 }
 
+function nextLesson(lesson) {
+  const index = lessons.indexOf(lesson)
+  const next = [...lessons.slice(index + 1), ...lessons.slice(0, index)]
+    .find(l => !completedLessons.has(l.id))
+  const action = $('#course .forward')
+  action.href = next ? '#class/' + next.id : '#case/walk'
+  action.textContent = next ? '下一課・' + next.name + ' →' : '挑戰真實預算案 →'
+}
 function showLesson(part) {
   const lesson = lessons.find(l => l.id === part) || lessons[0]
   const {id, label, title, lead, cards, note, question, choices, answer, hint, why, source, example} = lesson
-  const next = lessons[lessons.indexOf(lesson) + 1]
   lessonNav(id)
   $('#course').innerHTML = `
     <div class="course-intro">
@@ -112,8 +124,9 @@ function showLesson(part) {
       <div>${example[1].startsWith('#') ? `<a href="${example[1]}">${example[0]} →</a>` : link(...example)}
         <div class="note">${link(...source)}　${link('課程查證', docs + '#civics')}</div>
       </div>
-      <a class="forward" href="${next ? '#class/' + next.id : '#case/walk'}">${next ? '下一課・' + next.name : '挑戰真實預算案'} →</a>
+      <a class="forward"></a>
     </div>`
+  nextLesson(lesson)
   const buttons = $$('#course .answers button')
   buttons.forEach((button,i) => button.onclick = () => {
     const right = i === answer
@@ -121,6 +134,7 @@ function showLesson(part) {
     if (right) {
       completedLessons.add(id)
       lessonNav(id)
+      nextLesson(lesson)
     }
     const result = $('#explain')
     result.innerHTML = right

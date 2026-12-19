@@ -69,7 +69,7 @@ test('真實案例逐案對到來源文件、頁碼和凍結金額', () => {
 test('四堂入門課的網址、插圖、解題提示與查證連結', () => {
   const {readFileSync} = require('node:fs')
   const source = readFileSync('public/civics.js', 'utf8')
-  const lessons = require('node:vm').runInNewContext(source + '\nlessons')
+  const lessons = require('node:vm').runInNewContext(source + '\nlessons', {link: label => label})
   const art = readFileSync('public/civic-art.svg', 'utf8')
   const references = readFileSync('SOURCES.md', 'utf8')
   assert.ok(references.includes('id="civics"'))

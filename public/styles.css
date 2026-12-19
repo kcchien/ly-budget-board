@@ -1293,3 +1293,10 @@ h1:focus {
 .skip { text-decoration: underline; background: none; border: none; }
 #decisionResult { border-top: 5px solid var(--ink); padding: 14px 0; }
 #yourChoice { background: var(--orange); display: inline-block; padding: 4px 12px; font-weight: 800; }
+.case-note {
+  padding: 12px 16px;
+  border-left: 5px solid var(--orange);
+  background: #fff0df;
+}
+.case-note p { margin: 6px 0; }
+.case-note details { border: 0; padding: 0; }

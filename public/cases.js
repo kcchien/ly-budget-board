@@ -34,7 +34,7 @@ window.budgetCases = [
     pdf: 'https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00155.pdf', issuePage: 2, replyPage: 4,
     amount: '300 萬元', condition: '退輔會須提出書面報告，還要經外交及國防委員會同意。',
     date: '9 月 24 日', outcome: '11 月 18 日外交及國防委員會同意動支，提報院會。公報第 3 頁討論事項三第 7 案，第 65 頁記錄決定。',
-    minutes: veteransRecord, page: 65,
+    minutes: veteransRecord, page: 65, size: 49,
     follow: '34 人除以 42 人，留任率約 81%，與經費執行率的分母不同。若關心能不能看得到醫師，還要查哪些診間增加了門診？',
   },
   {
@@ -46,7 +46,7 @@ window.budgetCases = [
     pdf: 'https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00158.pdf', issuePage: 2, replyPage: 4,
     amount: '200 萬元', condition: '凍結的是整建工程項下經費。退輔會須在一個月內提出書面報告，經外交及國防委員會同意。',
     date: '9 月 24 日', outcome: '11 月 18 日外交及國防委員會同意動支，提報院會。公報第 4 頁討論事項三第 9 案，第 65 頁記錄決定。',
-    minutes: veteransRecord, page: 65,
+    minutes: veteransRecord, page: 65, size: 49,
     follow: '設計圖不能證明完工品質。下雨時地面會不會積水？可以對照驗收紀錄，聽聽住民實際通行的經驗。',
   },
   {
@@ -58,7 +58,7 @@ window.budgetCases = [
     pdf: 'https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00126.pdf', issuePage: 3, replyPage: 4,
     amount: '8,840 萬 1 千元', condition: '須在六個月內提出書面報告並經同意。委員會列的 10% 是針對「定額服裝費」，不能直接拿前面的年度點數經費乘以 10%。',
     date: '9 月 21 日', outcome: '11 月 4 日外交及國防委員會同意動支，提報院會。公報第 13 頁討論事項第 7 案，列入第 111 頁同意的第 1 至 43 案。',
-    minutes: '115/87/LCIDC01_1158701_00001', page: 111,
+    minutes: '115/87/LCIDC01_1158701_00001', page: 111, size: 94,
     follow: '出貨率只計已成立的訂單。缺貨到無法下單的人會算進去嗎？可以再查各站、各尺寸的缺貨天數。',
   },
 ]

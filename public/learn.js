@@ -152,16 +152,19 @@ function caseLesson(slug) {
     <div class="case-heading"><b>真實預算練習　0${index + 1} / 0${caseList.length}</b>　115 年度・${item.tag}</div>
     <h1>${item.title}</h1>
     <p>${item.use}</p>
-    <details class="how"><summary>AI 做了什麼？誰來判斷？</summary>
-      <p>AI 從立法院文件選案、摘要和擬題，未經獨立人工審稿。下方是白話轉述，原件可點頁碼查閱。先看雙方說法，是為了練習判斷。機關報告實際上在決議之後才提出。</p>
-      <p>五案都選自有書面報告的凍結案，不能代表所有預算。網站不會即時用 AI 評分或儲存你的選擇。${link('選案與查證方法', docs + '#practice')}</p>
-    </details>
+    <div class="case-note">
+      <b>五案都曾凍結。你覺得理由充分嗎？</b>
+      <p>這組案例不能代表全部預算。AI 依立法院文件選案、摘要和出題，未經獨立人工審稿。</p>
+      <details><summary>怎麼查證？</summary>
+        <p>點頁碼看原件。機關報告在決議後才提出，這裡先並列兩方說法，方便你比較。網站不會用 AI 評分，也不會儲存你的選擇。${link('選案與查證方法', docs + '#practice')}</p>
+      </details>
+    </div>
     <div class="case-voices">
       <div><h2>審查時問了什麼？</h2><p>${item.issue}</p>${link('決議摘要第 ' + item.issuePage + ' 頁', pdf + '#page=' + item.issuePage)}</div>
       <div><h2>機關後來怎麼答？</h2><p>${item.reply}</p>${link('機關報告第 ' + item.replyPage + ' 頁', pdf + '#page=' + item.replyPage)}</div>
     </div>
     <section id="vote"><h2 tabindex="-1">如果是你，這筆錢該怎麼審？</h2>
-    <p>AI 整理原件並設計選項。你來判斷，不計分、不記名，選完就能對照決議。</p>
+    <p>不計分、不記名。選完對照凍結的金額和條件，再想想有沒有更好的做法。</p>
     <details><summary>照列、凍結、減列，差在哪？</summary>
       <p>照列是保留原金額。凍結是先保留這筆錢，等符合條件再用。減列是把金額減少。也可以先不下結論。</p>
     </details>
@@ -175,7 +178,7 @@ function caseLesson(slug) {
       <p class="note">查到 2026 年 12 月 19 日。未核實個別支出或最終成效。</p>
       <div class="case-links">${link('函文與完整報告', pdf)}
       ${link('立法院審議進度', 'https://ppg.ly.gov.tw/ppg/bills/' + item.bill + '/details')}
-      ${record ? link(record.endsWith('.doc') ? '委員會處理結果（Word，約 25 MB）' : '委員會處理結果（PDF）', record) : ''}</div>
+      ${record ? link(record.endsWith('.doc') ? '委員會處理結果（Word，約 26 MB）' : `委員會處理結果（PDF${item.size ? '，約 ' + item.size + ' MB' : ''}）`, record) : ''}</div>
       <div class="box"><b>換你追問・AI 出題</b><p>${item.follow}</p></div>
       <div class="actions"><button id="revise">回去改選 ↑</button><a href="#case/${next.slug}">下一案・${next.name} →</a></div>
       <p><a href="#board/115-general">回看 115 年度總預算</a></p>
@@ -212,7 +215,7 @@ function home() {
  <form class="search"><input id="q" aria-label="搜尋生活議題、預算案或立委" type="search" maxlength="200" placeholder="搜議題、預算、立委"><button>搜尋 ↗</button></form>
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
  <img src="street.svg" alt="" class="street"></div>
- <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，該不該刪？</b><span>挑戰 5 個真實案例 →</span></a>
+ <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，該不該刪？</b><span>試審 5 個凍結案 →</span></a>
  <div class="road"><div><b>116 年度總預算</b><small>${B.asOf} 整理</small></div>
  <ol aria-label="總預算審議流程"><li>提出</li><li aria-current="step">委員會審查中</li><li>彙整協商</li><li>三讀</li><li>公布</li></ol>
  <a href="#board">查看預算案 →</a></div>
@@ -623,6 +626,8 @@ function route() {
   } else if ((!part || k === 'case') && location.hash && k !== 'game') {
     heading.tabIndex = -1
     heading.focus({ preventScroll: true })
+    if (k === 'case' && heading.getBoundingClientRect().bottom > innerHeight)
+      heading.scrollIntoView({block: 'center'})
   }
 }
 document.addEventListener('click', (e) => {

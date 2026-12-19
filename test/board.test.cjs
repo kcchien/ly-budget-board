@@ -1,0 +1,34 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+global.window = {}
+require('../public/data.js')
+const {bills, ccw} = window.BOARD
+const members = Object.values(require('../public/members.json')).flat()
+
+test('立委黨籍與第 11 屆第 5 會期評鑑原圖', () => {
+  const party = name => members.find(m => m.name === name)?.party
+  assert.equal(party('陳雪生'), '國民黨')
+  assert.equal(party('陳超明'), '無黨籍')
+  const names = '王美惠 李柏毅 張宏陸 黃捷 沈伯洋 林楚茵 陳冠廷 羅美玲 邱志偉 陳亭妃 賴瑞隆 鍾佳濱 李坤城 郭國文 賴惠員 伍麗華 吳沛憶 吳思瑤 郭昱晴 陳培瑜 李昆澤 林俊憲 徐富癸 范雲 莊瑞雄 張雅琳 王正旭 林月琴 林淑芬 黃秀芳'
+  assert.deepEqual([...ccw.excellent].sort(), names.split(' ').sort())
+})
+
+test('案件網址唯一，送審檔與公布證據分開', () => {
+  assert.equal(new Set(bills.map(b => b.slug)).size, bills.length)
+  for (const bill of bills) {
+    assert.ok(bill.refs.some(([,url]) => url.startsWith('https://ppg.ly.gov.tw/ppg/download/')))
+    for (const [, url] of bill.refs) assert.equal(new URL(url).protocol, 'https:')
+    if (bill.stage === 'promulgated') {
+      assert.ok(bill.refs.some(([,url]) => new URL(url).hostname === 'www.president.gov.tw'))
+      assert.ok(bill.dates.some(([,label]) => label === '總統公布'))
+    }
+  }
+  for (const [slug, date] of Object.entries({
+    '115-supplementary':'2026-11-27', 'special-forward':'2025-07-02',
+    'special-typhoon':'2025-09-12', 'special-mataian':'2025-12-19', 'special-defense':'2026-06-01'
+  })) {
+    const bill = bills.find(b => b.slug === slug)
+    assert.equal(bill.stage, 'promulgated')
+    assert.ok(bill.dates.some(([day,label]) => day === date && label === '總統公布'))
+  }
+})

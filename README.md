@@ -1,18 +1,91 @@
-# 立法院預算案看板
+# 預算進行式｜立法院預算案看板
 
-給一般民眾的立法院預算科普網站：預算案進度看板、8個委員會與113位委員、圖表、政黨脈絡、科普教室、民眾參與管道、關注訂閱。
+從租屋、就醫、校舍補強等生活問題出發，練習辨認「有人提案」「已經議決」和「真的影響到我」之間的差別。這是民間公民教育專案，供國中以上讀者使用。引用機關與公督盟的資料，不代表這些單位審核或認可本站。
 
-## 架構
-- Cloudflare Pages：`public/` 靜態站 + `functions/api/` Pages Functions
-- Cloudflare KV（binding `SUBS`）：關注訂閱、官方狀態快取
-- Cron Worker（`worker/cron.js`）：每日 05:48（台北）抓立法院開放資料 dataset 20 更新官方狀態、dataset 46＋42 更新委員會排審（dataset 46 無委員會/日期欄位，排審日期取自 dataset 42 會議資訊）；失敗保留舊資料並記錄 attemptedAt
-- CI/CD：push `main` 觸發 GitHub Actions（`.github/workflows/deploy.yml`）以 wrangler 部署 Pages 與 cron worker
-  - 用到 repo Settings → Secrets 的 `CLOUDFLARE_API_TOKEN`（Pages/Workers/KV 編輯權限）與 `CLOUDFLARE_ACCOUNT_ID`，兩個都已設定
+[正式站](https://ly-budget-board.pages.dev/) · [Beta 站](https://beta.ly-budget-board.pages.dev/) · [資料來源與核對方法](SOURCES.md) · [回報錯誤](https://github.com/kcchien/ly-budget-board/issues/new)
 
-## 資料與口徑
-- 內容查證基準日 2026-12-19；來源：立法院開放資料、議事系統委員名單、主計總處、中央社等公開報導
-- 公督盟評鑑為民間評鑑層，與官方事實分開標示
-- 查不到的欄位標「待查」
+本文件對應修正後的 Beta，初審基準為 [程式版本 5849331](https://github.com/kcchien/ly-budget-board/tree/5849331739ce1ffdee88f644c996256ab1862d22)。2026 年 12 月 19 日核對時，正式站仍是 [5b1ba41](https://github.com/kcchien/ly-budget-board/tree/5b1ba41)，兩站畫面不同。核對日只代表下列項目的檢查日期。
 
-## 本機預覽
-`npx wrangler pages dev public`
+## 查證結果與使用限制
+
+| 想查什麼 | 使用這一版時請注意 |
+| --- | --- |
+| 預算走到哪一步 | 115 年度追加、前瞻第 5 期、丹娜絲、馬太鞍溪及國防採購五案均已依公布令從三讀更新為總統公布。[逐案對照](SOURCES.md#bills)列有日期與原件。公布也不能證明錢已撥到受款人。 |
+| 哪位立委屬於哪一黨 | 已更正先前對調的兩筆黨籍。立法院個人頁列[陳雪生為中國國民黨](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46820)、[陳超明為無黨籍](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46822)。席次加總看不出這個錯誤。 |
+| 預算要幾票才通過 | 57 是 113 席的過半數。依[立法院職權行使法第 4、6、7 條](https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=A0020058)，開會門檻、決議門檻及三讀程序各有規定。一般決議原則上取決於出席委員過半數，不能只從總席次推論某黨一定無法單獨通過預算。 |
+| 政黨與立委表現 | 公督盟公布 30 名優秀立委，本站已按原圖補齊李坤城、郭國文、賴惠員三人。國防提案的逐筆歸屬及金額也缺完整對照。[查評鑑範圍與來源限制](SOURCES.md#people)。 |
+| 「沒有排審」代表什麼 | 只代表這次資料與篩選條件沒有找到。會議預告不能證明有開會、完成審查或議決。[查看實際漏列案例](SOURCES.md#schedule)。 |
+
+點選預算卡後，可複製本案網址。例見 [116 年度總預算](https://beta.ly-budget-board.pages.dev/#board/116-general)及[國防預算爭議](https://beta.ly-budget-board.pages.dev/#party/defense)。檢查其他版本時，請先對照提交紀錄與各來源的發布時間。
+
+## 讀一則消息，先問三個問題
+
+1. **說的是哪筆錢？** 記下年度、機關、計畫、單位及原編或審定版本。以[夜班獎勵](https://beta.ly-budget-board.pages.dev/#health)為例，院方自訂津貼與政府計畫可能出現在同一張薪資單。
+2. **誰說了什麼，最後誰決定？** 到[預算監督平台](https://watchmoney.ccw.org.tw/)查提案，再對照[立法院議事紀錄](https://ppg.ly.gov.tw/)。個人提議、黨團說法、委員會初審與院會決議分開讀。相同科目有多張提案單時，先查併案和撤回。
+3. **證據能支持哪個結論？** 讀編列理由、立委質疑和機關答覆。若關心實際影響，另查解凍條件、主管機關公告與執行結果。[校舍案例](https://beta.ly-budget-board.pages.dev/#school)用虛構金額練習這個判斷，不能拿來證明任何學校的經費遭刪減。
+
+## 編輯與設計怎麼取捨
+
+- **選題。** 首頁固定依查期限、辨識給付、理解併案、閱讀決議的順序展示四題。看板收錄 13 張人工整理的卡片，涵蓋 10 個議案編號。這是教學選樣，沒有全體預算案的涵蓋率，也沒有按政黨、點閱或金額排名。國防議題有額外篇幅，無法代表各黨在所有議題的行為。
+- **查證。** 案由看送審文件，決議看議事錄及其附件，公布看總統令，給付看當年度計畫。媒體補充時序與說法，政黨聲明只代表發言者。官方資料也要辨認版本和目的。來源衝突時列出日期與不同口徑，沒有原件就標出缺口。
+- **比較。** 各黨採相同年度、會期、程序階段及分母。提案件數不換算為認真程度，凍結與減列分列，查不到不記為零。這是供讀者檢驗的判準，已知未達之處見上表。
+- **教學。** [遊戲](https://beta.ly-budget-board.pages.dev/#game)以三回合和有限籌碼呈現取捨。計分只看模擬服務有沒有達標，不評價玩家的政治立場。真實中央預算由行政院編列、立法院審議，遊戲中的市長角色與籌碼規則均屬虛構。
+- **視覺。** 專案提出者提供了印刷海報與「台北大洋流」活動視覺作為風格參考。採用橘紅、墨黑、紙白、斜切版面、圈字與印刷顆粒，另以 [SVG 繪製城市](public/street.svg)及[紙面紋理](public/grain.svg)。參考圖的活動、文案與政治主張沒有作為資料依據。橘色用於操作和進度，黨派資料另附名稱與數字。
+- **參考專案。** [g0v 預算視覺化](https://g0v.tw/intl/zh-TW/portfolio/)提供圖像化的啟發，[READr 製作紀錄](https://www.readr.tw/post/3056)說明提案單整理與協作成本，[OpenFun](https://openfun.tw/)提供進階查詢工具。[公督盟預算開放資料](https://github.com/Citizen-Congress-Watch/budget_data)可供讀者另查，現行排程沒有匯入這份資料。列出參考不代表合作或背書。
+- **AI 與人員。** AI 協助編寫程式、整理說明、查找資料與模擬操作。線上程式依固定條件搜尋和擷取，沒有即時呼叫語言模型裁定事實。本倉庫沒有可供核對的獨立政治審稿、利益揭露或真人受眾研究報告。公開程式能讓人檢驗方法，無法自行證明中立。
+
+## 從程式重現畫面
+
+| 想檢查的內容 | 從哪裡讀 |
+| --- | --- |
+| 導覽、頁面、圖表文字和視覺 | [index.html](public/index.html)、[styles.css](public/styles.css) |
+| 生活主題、搜尋、出題、分享、遊戲與模擬金額 | [learn.js](public/learn.js) 的 `topics`、`results`、`questions`、`next`、`draw`、`amount`、`detail` |
+| 看板與八個委員會的人工摘要、評鑑、立委名單 | [data.js](public/data.js)、[members.json](public/members.json) |
+| 圖表、審議分欄、查詢與關注 | [app.js](public/app.js) 的 `chart`、`renderBoard`、`statusText`、`scheduleHtml`、`loadSubs` |
+| 每日更新及資料傳遞 | [排程程式](worker/cron.js) → Cloudflare KV → [狀態 API](functions/api/status.js) → 瀏覽器。可直接讀 [Beta 的公開回應](https://beta.ly-budget-board.pages.dev/api/status)。 |
+| 環境與發布 | [Pages 設定](wrangler.toml)、[排程設定](worker/wrangler.toml)、[GitHub Actions](.github/workflows/deploy.yml) |
+
+本機需有 Git、Node.js 和 npm。在倉庫根目錄執行以下指令，開啟終端機顯示的本機網址。首次執行可能下載 Wrangler。本機 KV 預設沒有正式站資料，仍可看靜態內容。
+
+```sh
+git switch beta
+node --check public/app.js
+node --check public/learn.js
+npx wrangler pages dev public --local
+```
+
+用「租補」確認能展開兩個年度的公告。用「校舍」依序切換原編、併案、部分解凍，應看到 10 億、9 億、9 億，最後仍凍結 1.5 億。若要核對外部資料，用[唯讀重算範例](SOURCES.md#replay)。
+
+`beta` 分支推送後，該分支的流程檢查三支前端腳本語法並部署預覽站，跳過正式排程。正式站使用 `main`，推送會發布 Pages 與排程。部署依賴 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。部署前以 `node --test` 檢查已核對的資料與連結格式，原件內容仍須另查。
+
+## 使用者資料
+
+搜尋字串、答題和遊戲分數由瀏覽器處理。網站程式沒有將這些輸入送往關注 API。外部連結會開啟第三方服務，主機與第三方的存取紀錄不在本倉庫的可驗證範圍內。
+
+[關注 API](functions/api/subscribe.js) 用瀏覽器隨機識別碼讀寫關注項目。識別碼存於 `lybb-id`，本機清單與同步狀態存於 `lybb-subs`、`lybb-unsynced`。載入頁面就可能查詢清單，讀取時識別碼會出現在請求網址。伺服器以 `sub:` 加識別碼為鍵，最多儲存前 100 項，程式未設定到期日。Beta 與正式站使用不同的訂閱儲存空間，Beta 只向正式站讀公開議事狀態。
+
+識別碼沒有帳號驗證，知道代碼的人可能讀寫清單。請勿公開代碼或含識別碼的網址。移除所有關注並成功同步會儲存空清單。只清除瀏覽器資料不會刪除雲端紀錄。
+
+## 如何指出錯誤
+
+請在 [GitHub Issues](https://github.com/kcchien/ly-budget-board/issues/new) 附上站別、畫面網址、看到的時間、原句、建議更正及可查的文件頁碼或段落。請遮住識別碼和個資。政治主張請附發言者與日期。若沒有可公開的原件，請說明缺少哪一段依據。核對歷次變動可查 [Git 提交](https://github.com/kcchien/ly-budget-board/commits/beta/)及[部署紀錄](https://github.com/kcchien/ly-budget-board/actions)。
+
+## Beta 初審（修正前 5849331）
+
+2026 年 12 月 19 日，三個 AI 代理分別在獨立瀏覽器操作公開 Beta，沿用九個模擬角色，沒有寫入關注資料。下表的「願用」與「否決」是角色對指定任務的判斷，沒有招募真人，也沒有驗證各年齡層的實際偏好。手機視窗模擬不能代替實機或輔具測試。
+
+| 角色與判斷 | 實際操作與遇到的問題 |
+| --- | --- |
+| 13 歲國中生，願用 | 選錯後依提示改答，遊戲三回合達成 9 項服務。390 × 844 視窗中，確認鍵在頁面約第 1,120 像素，分配時得往下捲。 |
+| 17 歲辯論社學生，願用 | 能從校舍模擬轉到真實決議。會議頁搜尋不到指定句子，另開議事錄第 25 頁才找到同意條件。 |
+| 20 歲大學生，願用 | 搜尋「租補」找到兩年度公告，115 年下午 5 時截止藏在收合內容，首屏看不到。 |
+| 22 歲大學生，否決 | 搜尋站內標題「國防預算631案爭議」得到零筆。輸入「馬文君國防預算提案凍結458億」只找到通識題。 |
+| 34 歲輪班族，願用 | 搜尋「夜班津貼下個月停發嗎」可分享帶年度與原件的摘要，但無法判定個人薪資單上的款項與發放日。 |
+| 46 歲企業經營者，否決 | 能讀到批評與回應，無法逐筆核對國防提案。評鑑少三人，分享案件只回到看板。 |
+| 55 歲醫院主管，願用 | 能從兩份官方文件核對夜班金額，還需要院方薪資項目對照。 |
+| 63 歲退休財務長，否決 | 圖表加總相符，卡片的議事原文連結只到首頁，無法直接對照金額所在頁。 |
+| 72 歲低視力退休教授，願用 | 320 × 640 視窗放大內文至約 21 像素沒有水平溢出，按 Escape 可回到原卡。靠近下緣的卡片可能只露出一部分。 |
+
+## 第一版讀者回饋（待評估）
+
+讀者肯定看板降低了接觸公共事務的門檻，也提醒進度和金額只能說明審議結果。若要判斷刪減或凍結是否合理，還要對照原始預算的用途與編列依據、逐項審查紀錄、立委理由、機關答覆及後續執行影響。這是教學方向的建議，尚未決定擴充逐案追蹤。

@@ -1217,3 +1217,23 @@ h1:focus {
     font-size: 0.8rem;
   }
 }
+
+.game-controls {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 2px solid var(--ink);
+}
+#arena :is(select, .allocation button) {
+  scroll-margin-top: 9rem;
+}
+#copied {
+  overflow-wrap: anywhere;
+}

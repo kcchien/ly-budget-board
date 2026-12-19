@@ -1,0 +1,119 @@
+# 如何查一張預算卡
+
+[回到專案說明](README.md) · [逐案對照](#bills) · [人物與評鑑](#people) · [排審](#schedule) · [重算](#replay)
+
+本頁記錄修正後的 Beta 與[原受審版本 5849331](https://github.com/kcchien/ly-budget-board/tree/5849331739ce1ffdee88f644c996256ab1862d22)，日期為 2026 年 12 月 19 日，民國年度加 1911 即西元年。以下列出本次找到的查證依據。原始程式沒有逐欄保留採編紀錄，無法據此回推每句話當初出自哪一份文件。連結會更新，重查時請一併記錄查詢時間。
+
+最短的查法是先找卡片年度與名稱，再看表格最右欄。想知道「當初送了什麼」才開中間的送審檔。想知道「實際花了多少」要另查機關執行報告或決算，本表無法回答。
+
+<a id="bills"></a>
+
+## 13 張卡片與 10 個議案編號
+
+[卡片原始資料](public/data.js)的 `slug` 用來辨認卡片，`billNo` 用來比對立法院資料。[畫面程式](public/app.js)按人工編寫的 `stage` 分欄。表中「提案狀態」取自資料集 20 的 `billStatus`，案號連到該列的 `pdfUrl`，僅作為送審檔索引，未逐頁核完所有附件。若下載受限，可在[議事暨公報資訊網](https://ppg.ly.gov.tw/)用案名、屆期與會次查找。
+
+**粗體「已公布」**表示找到比原看板「三讀通過」更後面的證據，現已更新分欄。其他列只核對最右欄明列的事項。即使同一函文送來，公務預算、附屬單位與特別預算也可能分開議決。
+
+| 卡片 | 送審檔 | 提案狀態 | 可另外查到的事 |
+| --- | --- | --- | --- |
+| 116年度中央政府總預算案 | [301110233820000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00039.pdf) | 交付審查 | 2026-12-18 [先予動支決議](https://www.cna.com.tw/news/aipl/202612180247.aspx)只處理特定項目，不能當成整案三讀。 |
+| 116年度附屬單位預算（國營事業與基金） | [301110233820000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00039.pdf) | 交付審查 | 另查[營業部分](https://ppg.ly.gov.tw/ppg/bills/301110233820001/details)與[非營業部分](https://ppg.ly.gov.tw/ppg/bills/301110233820002/details)。 |
+| 115年度中央政府總預算案（公務部分） | [301110158310000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/04/02/LCEWA01_110402_00035.pdf) | 審查完畢 | [2026-08-14 議事錄](https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/05/22LCEWC03_110522.pdf#page=25)。2026-09-18 公布，於[總統令索引](https://www.president.gov.tw/Page/78?DeteailNo=68)查華總一經字第11500092741號，索引會換頁。 |
+| 115年度附屬單位預算（國營事業與基金） | [301110158310000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/04/02/LCEWA01_110402_00035.pdf) | 審查完畢 | [2026-12-18 三讀報導](https://www.cna.com.tw/news/aipl/202612180265.aspx)。公務預算的公布令不能套用於此。 |
+| 115年度中央政府總預算追加預算案 | [301110233830000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00040.pdf) | 審查完畢 | [三讀金額 6,076 億元](https://www.cna.com.tw/news/aipl/202611200186.aspx)。**已公布** [2026-11-27](https://www.president.gov.tw/Page/294/50460)。 |
+| 114年度中央政府總預算案 | [301110065670000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/02/01/LCEWA01_110201_00039.pdf) | 中央政府總預算流程 | [2025-03-21 公布](https://www.president.gov.tw/Page/294/49802)。 |
+| 114年度中央政府總預算追加預算案 | [301110155750000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/03/26/LCEWA01_110326_00028.pdf) | 審查完畢 | [2025-09-17 公布](https://www.president.gov.tw/Page/294/49992)。 |
+| 113年度中央政府總預算追加預算案 | [301110043590000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/01/13/LCEWA01_110113_00115.pdf) | 審查完畢 | [原編報導](https://www.cna.com.tw/news/aipl/202411270243.aspx)、[委員會審查報告案](https://ppg.ly.gov.tw/ppg/bills/303110081830000/details)。本次未確認院會最終處理結果。 |
+| 因應國際情勢強化經濟社會及民生國安韌性特別預算案 | [301110160280000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/04/01/LCEWA01_110401_00004.pdf) | 三讀 | [2025-10-23 公布](https://www.president.gov.tw/Page/294/50035)。 |
+| 中央政府前瞻基礎建設計畫第5期特別預算案 | [301110065670000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/02/01/LCEWA01_110201_00039.pdf) | 中央政府總預算流程 | [另有分案](https://ppg.ly.gov.tw/ppg/bills/301110065670003/details)。**已公布** [2025-07-02](https://www.president.gov.tw/Page/294/49927)。 |
+| 丹娜絲颱風及七二八豪雨災後復原重建特別預算案 | [301110156750000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/03/26/LCEWA01_110326_00485.pdf) | 三讀 | **已公布** [2025-09-12](https://www.president.gov.tw/Page/294/49986)。 |
+| 中央政府花蓮馬太鞍溪堰塞湖災後重建特別預算案 | [301110173820000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/04/09/LCEWA01_110409_00198.pdf) | 審查完畢 | **已公布** [2025-12-19](https://www.president.gov.tw/Page/294/50095)。 |
+| 115年度保衛國家安全及強化不對稱戰力計畫採購特別預算案 | [301110216360000](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/05/10/LCEWA01_110510_00202.pdf) | 審查完畢 | **已公布** [2026-06-01](https://www.president.gov.tw/Page/294/50270)。 |
+
+## 生活題要查哪一段
+
+[題目與分享摘要](public/learn.js)由人工撰寫，查閱時請先比對年度。首頁搜尋比對四題詞表、預算卡、委員會、立委姓名、國防爭議和公督盟評鑑，範圍不含站外文件。
+
+| 題目 | 原件與判讀 |
+| --- | --- |
+| 租金補貼 | 對照國土署 [115 年](https://www.nlma.gov.tw/ch/legislation/law%26regunu/7243)與 [116 年](https://www.nlma.gov.tw/ch/legislation/regsearch/7312)公告的受理期間，兩年均為當年 1 月 1 日上午 9 時至 12 月 31 日下午 5 時。受理不保證核准。 |
+| 夜班獎勵 | [115 年計畫第 2 頁](https://www.nhi.gov.tw/ch/dl-96677-0035b341aac34713abf2b149d1649f6f-1.pdf#page=2)及[健保署簡報第 97 頁](https://www.nhi.gov.tw/ch/dl-102256-1831a464ffe44ff38be19a61f2bdd9d0-1.pdf#page=97)。符合計畫條件者小夜每班 400 元、大夜 600 元。這份計畫至 115 年底，不能推論次年政策或個別醫院發薪日。 |
+| 校舍補強 | 人物、日期、附件與金額是教具。兩案各提刪 2 億，併案結果只減 1 億，原編 10 億變 9 億。部分解凍後仍凍結 1.5 億，核定總額仍為 9 億。 |
+| 交報告就能解凍嗎 | 第 11 屆第 5 會期第 22 次[院會](https://ppg.ly.gov.tw/ppg/sittings/meetingLink?id=11-05-22%3B115/08/14%3B%E9%99%A2%E6%9C%83)，開啟[議事錄第 25 頁](https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/05/22LCEWC03_110522.pdf#page=25)通案第 5 點。先讀通則，再查個別決議是否要求取得同意。不能把本次通案套用到所有年度。 |
+
+## 116 年度的錢怎麼算
+
+以主計總處[歲入歲出簡明比較分析表第 1 頁](https://ws.dgbas.gov.tw/001/Upload/461/relfile/11333/236582/b歲入歲出簡明比較分析表.pdf#page=1)「本年度預算數」核對[圖表常數](public/app.js)。看的是原編預算。原表單位為千元，除以 100,000 後四捨五入至整億元。歲入、歲出各 3,926,598,346 千元，換算各 39,266 億元。可再查[歲入來源別](https://ws.dgbas.gov.tw/001/Upload/461/relfile/11333/236582/b歲入來源別預算總表.pdf)與[歲出政事別](https://ws.dgbas.gov.tw/001/Upload/461/relfile/11333/236582/b歲出政事別預算總表.pdf)。
+
+| 看板分類 | 原表金額（千元）或計算式 | 看板（億元） |
+| --- | ---: | ---: |
+| 稅課收入 | 3,522,027,965 | 35,220 |
+| 營業盈餘及事業收入 | 277,062,675 | 2,771 |
+| 規費罰賠其他 | 規費及罰款 85,322,718 ＋ 其他 12,673,612 | 980 |
+| 財產收入 | 29,511,376 | 295 |
+| 社會福利 | 1,188,909,213 | 11,889 |
+| 經濟發展 | 759,138,763 | 7,591 |
+| 國防 | 683,609,797 | 6,836 |
+| 教育科學文化 | 613,389,348 | 6,134 |
+| 其他政事 | 39,266 − 11,889 − 7,591 − 6,836 − 6,134（億元） | 6,816 |
+
+「國防」按用途分，舊版另列的「國防部主管」6,901 億按機關分，後者仍缺原表頁碼，兩者不能相加。長條圖以各圖最大項為 100%，最短畫成 3%，不可用長度當作占總預算的百分比。原始比較表檔案的 SHA-256 為 `06366a268095084d404a5463ab83c514492aaa81ce4251b747b0c30649cdcc24`。
+
+### 跨年比較的限制
+
+- 114 年度減列約 2,076 億元可對照[行政院資料第 1 頁](https://www.ey.gov.tw/File/6FCE14244CDFD481?A=C#page=1)。舊圖凍結 1,381 億與卡片另述 2,600 多億，缺兩組逐筆清單、重複項目與統計時點，無法重算差額，已撤下這筆凍結額。個別金額取整後相減也可能與原表相差 1 億。
+- 115 年度[減列約 480 億元](https://www.ey.gov.tw/Page/9277F759E41CCD91/7c278e63-b6b3-47c3-8177-1734bb5f0b9b)、[凍結約 348 億元](https://www.ey.gov.tw/File/F69CAB227DC1D5F4#page=4)。舊版凍結 1,190 件缺逐案清冊，已移除件數。凍結仍保留預算，請勿加進減列額。
+- 依[預算法第 51、54 條](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=T0020001)分辨議決期限與未完成審議時的執行規則。圖表從前一年 11 月 30 日算至三讀或查核日，114 年度至 2025-01-21 為 52 天，115 年度至 2026-08-14 為 257 天，116 年度截至 2026-12-19 為 19 天。這是寫死的數字，不會逐日增加。已移除的「史上最晚」等歷史比較缺完整歷年序列。
+
+<a id="people"></a>
+
+## 人物、政黨與民間評鑑
+
+- [委員名單](public/members.json)按內政、外交及國防、經濟、財政、教育及文化、交通、司法及法制、社會福利及衛生環境分組，各有 13、15、14、14、14、14、14、15 人。姓名去重後 113 人。這份第 11 屆第 6 會期名單沒有附每人當時的原始頁面快照。與立法院核對時發現[陳雪生](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46820)應為國民黨、[陳超明](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46822)應為無黨籍，兩人對調仍會得到國民黨 52、民進黨 51、民眾黨 8、無黨籍 2。新版已一併修正名單與席次圖。表決規則見[立法院職權行使法第 6 條](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0020058)。
+- [召委選舉報導](https://www.cna.com.tw/news/aipl/202610080048.aspx)可對照 16 席召委分布與[各委員會資料](public/data.js)。召委、所屬機關、進度摘要與人工列出的日期都不由排程更新。不能用召委黨籍推斷單一議程延後的原因。
+- 公督盟評鑑採第 11 屆**第 5 會期**。先看[評鑑辦法](https://drive.google.com/drive/folders/1ZxQi3fZ8F2UYrwVYb1gIHJhVD0_0Q5PQ)、[成績表](https://docs.google.com/spreadsheets/d/1PtXbWdKCogDTm8hz3v13vRarEB9S4-o_/edit)、[10 月 7 日公布資料及附件五](https://ccw.org.tw/index.php/news/20261007)與[10 月 16 日說明](https://ccw.org.tw/news/20261016)。平均口頭質詢率 85.01%、法案及預算審查率 70.12% 與 4 名待觀察名單均屬公督盟評鑑。獲獎資格另有條件，不能只靠分數還原 30 名獲獎者。已依[公督盟評鑑原圖](https://ccw.org.tw/uploads/2026年/十月/第十一屆第五會期立委評鑑結果.jpg)核對 30 名，包括舊版漏列的財政委員會李坤城、郭國文、賴惠員。
+- [國防爭議段落](public/index.html)的舊圖表列國民黨 510 案、民進黨 86 案、民眾黨 35 案，合計 631 案。這只驗證了加法。對照[批評報導](https://www.cna.com.tw/news/aipl/202612030333.aspx)與[馬文君回應](https://www.cna.com.tw/news/aipl/202612040124.aspx)，266 案、擬減列約 50.2 億、凍結約 458.6 億應按發言者與提案階段閱讀。初審凍結 215.8 億、減列 1.84 億、保留 40 案及政黨歸屬仍缺逐筆對照。要重算需取得提案單編號、科目、主提與連署、撤併案、初審決定及院會結果。新版移除分黨比較圖，整體數字採[12 月 14 日初審報導](https://tw.news.yahoo.com/國防部116年度預算完成初審-凍結215-8億-減列1-8億-105017788.html)的約數。
+
+<a id="schedule"></a>
+
+## 每天會更新什麼
+
+[排程設定](worker/wrangler.toml)為世界協調時間 21:48，台北時間次日 05:48。[更新程式](worker/cron.js)分兩組寫入，[狀態 API](functions/api/status.js)分別傳回頂層與 `schedule`。Beta 讀取正式站的公開狀態。查核當天兩組的 `updatedAt` 分別為台北時間 16:31:43 與 16:31:01，單憑時間無法確定是哪種方式觸發。
+
+1. **提案狀態**。[資料集 20 第 6 會期範例](https://data.ly.gov.tw/odw/ID20Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json)。第 11 屆從第 6 會期往第 1 會期查，依固定的 10 個案號各取第一個有效狀態，找齊即停。本次共命中 11 列，114 年度總預算同號出現在第 2 會期第 1、7 次，狀態與檔案相同。新案和新會期需改程式才會納入。
+2. **排審**。[資料集 42](https://data.ly.gov.tw/odw/ID42Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&coChairman=&attendLegislator=&fileType=json)共 157 列。要求 `meetingUnit` 完全符合八個委員會之一，兩段議程合併後同時含「116年度」及「總預算」。取 `meetingDateDesc` 開頭的民國年月日，多日會議只看首日。摘要最多取 72 個字元再加省略號。當日歸入過去，顯示最近一次與下一次，沒有確認開會結果。命中 15 列，內政 10、外交及國防 3、社福及衛環 2，其餘各 0。例外可查[財政委員會 12 月 23 日議程](https://ppg.ly.gov.tw/ppg/sittings/2026121897/details?meetingDate=115%2F12%2F23)，自動結果的 0 筆無法證明沒有排審。新版另列人工補查連結，不改動自動筆數。
+3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。最新日期 2026-12-16 來自 `meetingNo` 前八碼，沒有用來決定哪個委員會開會。
+
+若請求或解析拋出錯誤，該組保留舊值、標記 `ok: false` 並更新 `attemptedAt`。若請求成功但資料不全，仍可能覆寫舊值，缺少的案號變成「未查得（待查）」。請分別看兩組的 `ok` 與 `updatedAt`。排程不查總統令，也不更新卡片分欄、圖表、評鑑、教學題或政黨摘要。
+
+<a id="replay"></a>
+
+## 唯讀重算
+
+在倉庫根目錄用 Node.js 24 和支援下列語法的終端機執行。程式從公開來源重新下載資料，暫存在本機記憶體，與 Beta 比較。不需 Cloudflare 金鑰，也不更新伺服器。資料隨時間變動，重跑可得到當下結果，無法還原過去的完整快照。
+
+```sh
+node --input-type=module <<'JS'
+import {readFileSync} from 'node:fs'
+const code = readFileSync('worker/cron.js').toString('base64')
+const {default: worker} = await import('data:text/javascript;base64,' + code)
+const db = new Map()
+const SUBS = {get: k => db.get(k), put: (k,v) => db.set(k,v)}
+let pending
+await worker.scheduled({}, {SUBS}, {waitUntil(p) { pending = p }})
+const {status, schedule} = await pending
+if (!status.ok || !schedule.ok) throw Error(status.error || schedule.error)
+const res = await fetch('https://beta.ly-budget-board.pages.dev/api/status')
+if (!res.ok) throw Error(String(res.status))
+const live = await res.json()
+const entries = Object.entries(status.items)
+console.log('案號數', entries.length, '與 Beta 不同', entries.filter(([k,v]) => live.items?.[k] !== v))
+console.log('Beta 更新時間', live.updatedAt, live.schedule?.updatedAt)
+console.log('本次資料集 46', schedule.dataset46)
+for (const [name, value] of Object.entries(schedule.committees)) {
+  console.log(name, value.count, 'Beta', live.schedule?.committees?.[name]?.count)
+}
+JS
+```
+
+本次輸出為 `案號數 10 與 Beta 不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。

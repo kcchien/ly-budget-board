@@ -48,7 +48,7 @@
               <h3>錢花去哪？歲出政事別（億元）</h3>
               <div id="chartSpend"></div>
               <p class="note">
-                社會福利最大宗。國防支出6,836億是政事別口徑，與國防部主管6,901億略有不同。
+                社會福利最大宗。國防支出按用途分類。長條以最大項為基準，最短顯示 3%。
               </p>
             </div>
             <div class="card">
@@ -65,15 +65,13 @@
               <h3>刪減與凍結對照（億元）</h3>
               <div id="chartCut"></div>
               <p class="note">
-                114年度凍結口徑有爭議，圖中用行政院事後計算1,381億，另一口徑2,600多億見看板卡片。
+                114 年度凍結額因統計口徑不同暫不列入。凍結的錢仍列在預算裡。
               </p>
             </div>
             <div class="card">
-              <h3>國防631案：各黨提案件數</h3>
-              <div id="chartDefense"></div>
-              <p class="note">
-                國民黨510案、民進黨86案、民眾黨35案（王安祥）。提案金額不等於初審結果，可到政黨脈絡查看初審結果。
-              </p>
+              <h3>國防預算 631 案</h3>
+              <p>提案凍結的金額，最後都凍結了嗎？</p>
+              <a href="#party/defense">對照提案、回應與初審報導 →</a>
             </div>
             <div class="card">
               <h3>8個委員會審到哪了？</h3>
@@ -119,7 +117,7 @@
             <h3>立法院席次（共113席）</h3>
             <div id="chartSeats"></div>
             <p class="note">
-              國民黨52、民進黨51、民眾黨8、無黨籍2。過半需要57席，任何一黨都無法單獨通過預算。
+              國民黨52、民進黨51、民眾黨8、無黨籍2。57 席是全體過半。一般決議原則上須出席委員過半數同意，票數相同由主席決定，法令另有規定時依其規定。<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0020058">立法院職權行使法第 6 條</a>
             </p>
           </div>
           <div class="card">
@@ -129,21 +127,20 @@
               <li>國民黨 7席</li>
               <li>民眾黨 1席：司法及法制委員會（國民黨禮讓）</li>
             </ul>
-            <p class="note">召委決定排審節奏，是進度的關鍵人物。</p>
+            <p class="note"><a href="https://www.cna.com.tw/news/aipl/202610080048.aspx">召委選舉報導</a>，召委負責安排議程。</p>
           </div>
-          <div class="card">
+          <div class="card" id="defense" tabindex="-1">
             <h3>國防預算631案爭議</h3>
+            <p>116 年度國防部預算，提案金額與初審結果有何不同？</p>
             <ul class="list">
-              <li>
-                提案：國民黨510案、民進黨86案、民眾黨35案；馬文君主提266案，原提案擬減列約50.2億、凍結約458.6億。
-              </li>
-              <li>初審結果：凍結215.8億、減列1.84億、40案保留（國民黨39案、民進黨1案）。</li>
-              <li>民進黨批評：大額刪凍傷害建軍與國防產業。</li>
-              <li>馬文君回應：原提案金額不是實際刪凍結果，監督把關是立委職責。</li>
+              <li><a href="https://www.cna.com.tw/news/aipl/202612030333.aspx">12 月 3 日・質疑</a>　民進黨立委林楚茵質疑刪凍提案影響建軍。</li>
+              <li><a href="https://www.cna.com.tw/news/aipl/202612040124.aspx">12 月 4 日・回應</a>　國民黨立委馬文君說明 266 案擬減列約 50.2 億、凍結約 458.6 億，提案仍待審查。</li>
+              <li><a href="https://tw.news.yahoo.com/國防部116年度預算完成初審-凍結215-8億-減列1-8億-105017788.html">12 月 14 日・初審報導</a>　整體 631 案中有 40 案保留送協商，公開部分凍結約 215.8 億、減列約 1.8 億。</li>
             </ul>
-            <p class="note">原提案金額與初審結果是不同階段，不可混為一談。</p>
+            <p class="note">前者是個人提案，後者是委員會整體初審，不能相減推算個人提案通過多少。本站缺逐筆撤併案紀錄，無法獨立重算各黨件數。</p>
+            <a href="#party/defense">本段固定連結</a> · <a href="https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md#people">查證限制</a>
           </div>
-          <div class="card">
+          <div class="card" id="ratings" tabindex="-1">
             <h3>民間評鑑（公督盟）</h3>
             <div id="ccwBox"></div>
           </div>
@@ -180,6 +177,8 @@
     <footer class="wrap">
       <div class="actions">
         <b>自己查證</b>
+        <a href="https://github.com/kcchien/ly-budget-board/tree/beta">公開程式與編輯原則</a>
+        <a href="https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md">資料來源與核對方法</a>
         <a href="https://ppg.ly.gov.tw/">立法院議事系統</a>
         <a href="https://ivod.ly.gov.tw/">會議影音</a>
         <a href="https://watchmoney.ccw.org.tw/">READr 預算監督平台</a>

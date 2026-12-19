@@ -57,6 +57,14 @@ function results() {
         )
   const matches = []
   if (q) {
+    for (const [id, terms] of [
+      ['defense', ['國防預算', '國防部', '631', '馬文君', '458', '林楚茵', '215.8']],
+      ['ratings', ['公督盟', '優秀立委', '評鑑', '待觀察']],
+    ]) {
+      const card = document.getElementById(id)
+      if (card.textContent.replace(/\s/g, '').includes(q) || terms.some(t => q.includes(t)))
+        matches.push(`<a class="row" href="#party/${id}">政黨脈絡・${card.querySelector('h3').textContent} ↗</a>`)
+    }
     B.bills
       .filter((b) => matchesBill(b, q))
       .forEach((b) => matches.push(`<button data-bill="${b.slug}">預算案・${b.title}</button>`))
@@ -64,7 +72,7 @@ function results() {
       if (c.name.includes(q) || c.agencies.some((a) => a.includes(q)))
         matches.push(`<button data-committee="${c.slug}">${c.name}</button>`)
       for (const m of MEMBERS[c.slug] || [])
-        if (m.name.includes(q))
+        if (m.name.includes(q) || q.includes(m.name))
           matches.push(
             `<button data-member="${m.name}" data-c="${c.slug}">${m.name}・${c.short}委員會</button>`,
           )
@@ -73,8 +81,8 @@ function results() {
   const count = keys.length + matches.length
   $('#results').innerHTML =
     `<div class="line"><h2>${q ? '找到 ' + count + ' 筆相關內容' : '從生活看預算'}</h2>${q ? '<button id="clear">清除搜尋</button>' : '<a href="#class">名詞解說 ↗</a>'}</div>
- ${count ? rows(keys) : '<p>目前找不到相符內容。試試「租補」、「夜班」或立委姓名。</p>'}
- <div class="matches">${matches.join('')}</div>`
+ <div class="matches">${matches.join('')}</div>
+ ${count ? rows(keys) : '<p>目前找不到相符內容。試試「租補」、「夜班」或立委姓名。</p>'}`
   if ($('#clear'))
     $('#clear').onclick = () => {
       $('#q').value = ''
@@ -224,8 +232,9 @@ function draw() {
       }
     }
   } else {
-    arena.innerHTML = `<div class="line"><h2>${plan ? '分配市政經費' : events[g.event][0]}</h2><b id="balance" aria-live="polite"></b></div>
+    arena.innerHTML = `<div class="line"><h2>${plan ? '分配市政經費' : events[g.event][0]}</h2></div>
   <p>${plan ? '預報：' + g.bets.map((i) => areas[i]).join('或') + '將多需要 ' + g.extra + ' 枚。' + (g.round === 1 ? '最後一回合的事件會多需要 4 枚。現在升級可省下未來的經費。' : '保留籌碼可以救急。') : '需要' + events[g.event][1] + '，' + areas[g.event % 3] + '需求已增加 ' + g.extra + ' 枚。按「＋」投入剩餘籌碼，盡量補足缺口。'}</p>
+  <div class="game-controls"><b id="balance" aria-live="polite"></b><button class="primary" id="commit">${plan ? '確定分配，揭曉事件' : '結算本回合'}</button></div>
   ${areas
     .map(
       (
@@ -236,7 +245,7 @@ function draw() {
     )
     .join('')}
   ${plan && g.round < 3 ? '<label>花 2 枚升級，這一局每回合多 1 枚效力<select id="up"><option value="-1">先不升級</option>' + areas.map((a, i) => (g.bonus[i] ? '' : '<option value="' + i + '">升級' + a + '</option>')).join('') + '</select></label>' : ''}
-  <p id="tip" role="status"></p><button class="primary" id="commit">${plan ? '確定分配，揭曉事件' : '結算本回合'}</button>`
+  <p id="tip" role="status"></p>`
     function paint() {
       const left = reserve() - (g.up >= 0 ? 2 : 0)
       $('#balance').textContent = '剩餘 ' + left + ' 枚'
@@ -325,7 +334,8 @@ const sources = {
   old: 'https://www.nlma.gov.tw/ch/legislation/law%26regunu/7243',
   health: 'https://www.nhi.gov.tw/ch/dl-96677-0035b341aac34713abf2b149d1649f6f-1.pdf#page=2',
   rules: 'https://www.nhi.gov.tw/ch/dl-102256-1831a464ffe44ff38be19a61f2bdd9d0-1.pdf#page=97',
-  budget: 'https://ppg.ly.gov.tw/ppg/sittings/meetingLink?id=11-05-22%3B115/08/14%3B%E9%99%A2%E6%9C%83',
+  budget: 'https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/05/22LCEWC03_110522.pdf#page=25',
+  meeting: 'https://ppg.ly.gov.tw/ppg/sittings/meetingLink?id=11-05-22%3B115/08/14%3B%E9%99%A2%E6%9C%83',
 }
 function source(k, label) {
   return (
@@ -369,14 +379,14 @@ function amount(i) {
 const info = {
   rent: [
     '租屋補貼何時能申請？',
-    '國土署已公告兩個年度的受理期間。',
+    '115 年 12 月 31 日下午 5 時截止。116 年 1 月 1 日上午 9 時起受理。',
     '這裡只核對申請公告，未核對整筆預算的審議結果。',
     '申請資格與個人核定結果仍須依當年度公告及審查判定。',
     '115 年底前確認申請年度，下一期從 116 年 1 月 1 日開始。',
   ],
   health: [
     '夜班津貼會停發嗎？',
-    '先確認薪資單上的給付來源。',
+    '找薪資單上的「夜班獎勵」或「夜班津貼」，向人事確認是否屬衛福部計畫、哪個月入帳。各院名稱和發薪日可能不同。',
     '衛福部 115 年度夜班獎勵計畫到 12 月 31 日。自 114 年起由公務預算支應。',
     '無法據此推論下個月停發、急診減班或院方調整排班。',
     '先核對薪資單和院方通知。116 年是否延續，這裡沒有足夠資料。',
@@ -431,7 +441,7 @@ function more(k) {
       )
     )
   return `<h2>讀一段真實決議</h2><p>115 年 8 月 14 日，第 11 屆第 5 會期第 22 次院會，總預算案通案處理第 5 點。搜尋「經同意後始得動支」。</p><blockquote>「除經決議要求經同意後始得動支者外，其餘均以提出書面報告後解凍處理」</blockquote>
- ${source('budget', '立法院院會紀錄')}<section><h2>試試看</h2><p>某筆決議明寫「經同意後始得動支」，機關剛交報告，能用了嗎？</p><div class="actions"><button id="yes">能</button><button id="no">還不行</button></div><div role="status" id="answer"></div></section><a href="#school/release">試算部分解凍（教學案例）</a>`
+ ${source('budget', '議事錄第 25 頁 PDF')} · ${source('meeting', '院會資料頁')}<section><h2>試試看</h2><p>某筆決議明寫「經同意後始得動支」，機關剛交報告，能用了嗎？</p><div class="actions"><button id="yes">能</button><button id="no">還不行</button></div><div role="status" id="answer"></div></section><a href="#school/release">試算部分解凍（教學案例）</a>`
 }
 function detail(k, part) {
   const data = info[k],
@@ -462,7 +472,7 @@ function detail(k, part) {
       topics[k][2] + '｜' + date,
       who + data[0],
       ...data.slice(1),
-      ...(demo ? ['去年含一次性設備費，無法直接比較經常支出。'] : [sources[k]]),
+      ...(demo ? ['去年含一次性設備費，無法直接比較經常支出。'] : k === 'rent' ? [sources.old, sources.rent] : k === 'health' ? [sources.health, sources.rules] : [sources[k]]),
       location.protocol === 'file:'
         ? '請用同一份離線版開啟 #' + fragment
         : location.href.split('#')[0] + '#' + fragment,
@@ -515,6 +525,19 @@ function route() {
       if (game) draw()
       else start()
     } else detail(k, part)
+  }
+  if (k === 'board' && part) {
+    const bill = B.bills.find(b => b.slug === part)
+    if (bill) {
+      const card = $(`#boardCols [data-bill="${bill.slug}"]`)
+      card?.focus()
+      billDrawer(bill)
+    }
+  }
+  if (k === 'party' && ['defense', 'ratings'].includes(part)) {
+    const card = document.getElementById(part)
+    card.focus()
+    card.scrollIntoView({block:'start'})
   }
   renderSubs()
   const heading = (page || main).querySelector('h1')

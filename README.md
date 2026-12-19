@@ -6,7 +6,7 @@
 
 我從一個政治小白開始，想用自己熟悉的專案看板，把立法院每天在做的事說得更清楚。第一版從預算開始，現在把第 11 屆的法律案、預算案、請願案等都放進同一個看板。這就是**國會進行式**，一個讓國中生、上班族和退休族都能自己查證的民間公民教育網站。
 
-從[近期焦點](https://ly-budget-board.pages.dev/)挑一題，對照議案進度、下次開會時間和新聞原文。點開案號就能找提案人和審查分工，也可以直接查[第 11 屆全部案號](https://ly-budget-board.pages.dev/#agenda)。
+從[近期焦點](https://ly-budget-board.pages.dev/)挑一題，對照議案進度、下次開會時間和新聞原文。點開案號就能找提案人和審查分工，也可以直接查[本站收錄的第 11 屆案號](https://ly-budget-board.pages.dev/#agenda)。
 
 [![國會進行式首頁，從近期焦點找議題](docs/preview.png)](https://ly-budget-board.pages.dev/)
 
@@ -59,7 +59,7 @@
 
 [議案看板](https://ly-budget-board.pages.dev/#agenda)依民間資料庫 LYAPI 收錄的第 11 屆案號分卡，涵蓋法律案、預算案、請願案等。點進去看誰提案、哪個單位審、何時開會和文件原文。距離上一筆紀錄多久，和有沒有超過期限，是兩個不同的問題。[收錄範圍與比較方法](SOURCES.md#agenda)
 
-預算專區收錄 **13 張預算卡，對應 10 個立法院議案編號**。同一案可能拆成幾張卡來教學。首頁的四個生活題目依照教學目的排列，國防議題另有專篇。這些案例無法代表全部預算，也不適合拿來替政黨排名。
+預算專區收錄 **13 張預算卡，對應 10 個立法院議案編號**。同一案可能拆成幾張卡來教學。首頁的四個預算教學題目依照教學目的排列，國防議題另有專篇。這些案例無法代表全部預算，也不適合拿來替政黨排名。
 
 | 要確認的事 | 我們怎麼找證據 |
 | --- | --- |
@@ -68,7 +68,7 @@
 | 最近有沒有開會 | [雲端排程](worker/cron.js)擷取議案狀態與排審資料，透過[公開介面](https://ly-budget-board.pages.dev/api/status)提供給網站。查不到可能是篩選漏列，排入議程也不能證明已經議決。[排程範圍](SOURCES.md#schedule) |
 | 真的產生影響了嗎 | 回到主管機關公告、執行資料或驗收紀錄。缺少原件就保留疑問。遇到說法衝突，要對照各自的日期、統計範圍和版本。 |
 
-**哪些會自動更新？** 雲端排程每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。導覽列下方顯示台灣時間，使用備份時會另外標明。排程會從公開網址讀回議案、官方狀態和焦點，逐份核對發布內容。來源異常會保留舊資料，有已驗證的上一版時，連續兩次讀回不符便自動還原。[查看檢查與還原機制](SOURCES.md#health)
+**哪些會自動更新？** 雲端排程每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。導覽列下方顯示台灣時間，使用備份時會另外標明。排程會從公開網址讀回議案、官方狀態和焦點，逐份核對發布內容。未通過完整性檢查時保留舊資料。部分新聞來源失效時仍可能更新，並在頁面提醒。有已驗證的上一版時，連續兩次讀回不符便自動還原。[查看檢查與還原機制](SOURCES.md#health)
 
 教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
 
@@ -114,13 +114,14 @@ npx wrangler pages dev public --local
 | 想改哪裡 | 主要檔案 |
 | --- | --- |
 | 版面和操作 | [頁面](public/index.html)、[樣式](public/styles.css)、[圖表、看板與關注](public/app.js) |
+| 議案看板 | [收集案號](scripts/agenda.mjs)、[議案資料](functions/api/agenda.js)、[卡片與篩選](public/agenda.js)、[進度判讀](public/flow.js) |
 | 首頁與議題 | [焦點與議程](public/front.js)、[配對和計分](scripts/brief.mjs)、[資料來源與限制](SOURCES.md#focus) |
 | 課程與遊戲 | [入門四課](public/civics.js)、[情境插圖](public/civic-art.svg)、[生活議題和遊戲規則](public/learn.js)、[教學樣式](public/lesson.css)、[案例與引用](public/cases.js) |
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
 | 資料查證 | [逐案對照](scripts/official.mjs)、[版本檢查](scripts/publication.mjs)、[狀態頁](public/health.js)、[更新測試](test/publication.test.mjs) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
 
-[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `beta` 或 `main` 後檢查前端腳本語法並執行測試。通過後，兩個分支分別發布網站與自己的排程。自行部署時先將工作流程中的 Pages 專案名稱、兩份 Wrangler 設定中的儲存空間與站台網址換成自己的，並設定 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。兩站的維護通知使用排程程式的 `DISCORD_WEBHOOK_URL` 秘密設定。自行部署時請另設收件通道，勿把網址寫入倉庫。本機測試不需憑證。
+[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `beta` 或 `main` 後檢查前端腳本語法並執行測試。通過後，建立議案與焦點的靜態備份，再依序發布 Cloudflare Pages 網站與排程 Worker。正式站對應 `main`，預覽站對應 `beta`。自行部署時先將工作流程中的 Pages 專案名稱、兩份 Wrangler 設定中的儲存空間與站台網址換成自己的，並設定 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。維護通知只在出現異常和恢復時傳送，兩站分別使用排程程式的 `DISCORD_WEBHOOK_URL` 秘密設定。自行部署時請另設收件通道，勿把網址寫入倉庫。本機測試不需憑證。
 
 ## 我的資料存在哪裡？
 

@@ -224,7 +224,7 @@ async function loadAgenda() {
   $('#retryIssues').onclick = () => {agendaLoading=null; showAgenda(location.hash.split('/')[1])}
 }
 async function showAgenda(part) {
-  if (!agenda) await (agendaLoading ||= loadAgenda())
+  await Promise.all([rosterReady, agendaLoading ||= loadAgenda()])
   if (!agenda || location.hash.split('/')[0] !== '#agenda' || part !== location.hash.split('/')[1]) return
   if (!/^\d{15}$/.test(part)) issueOrigin = null
   if (part?.startsWith('search?')) {

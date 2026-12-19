@@ -623,7 +623,7 @@ async function init() {
   loadSubs()
   loadStatus()
   try {
-    MEMBERS = window.inlineMembers || (await (await fetch('members.json')).json())
+    MEMBERS = window.inlineMembers || (await (await fetch('members.json', {signal:AbortSignal.timeout(8000)})).json())
     renderCommittees()
     if ($('#q')?.value) results()
   } catch {

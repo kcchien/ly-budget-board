@@ -680,6 +680,6 @@ document.addEventListener('click', (e) => {
   }
 })
 history.scrollRestoration = 'manual'
+const rosterReady = init()
 window.addEventListener('hashchange', route)
 route()
-init()

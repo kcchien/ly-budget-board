@@ -167,7 +167,7 @@ function caseLesson(slug) {
     <div class="vote-options">${choices.map(label => `<button aria-pressed="false">${label}</button>`).join('')}</div>
     <button class="skip">不選，直接看決議 ↓</button></section>
     <section id="decisionResult" hidden>
-      <p id="yourChoice"></p><p id="reflection"></p><h2 tabindex="-1">立法院決定凍結 ${item.amount}</h2>
+      <p id="yourChoice"></p><p id="reflection"></p><h2 tabindex="-1">${item.slug === 'uniform' ? '定額服裝費凍結' : '立法院決定凍結'} ${item.amount}</h2>
       <p>這筆錢仍在預算裡，符合條件後才能用。${item.condition}</p>
       <p class="note">${item.slug === 'uniform'
         ? '案名只列決議編號，程式無法核對金額。請比對' + link('陸軍報告第 3 頁', pdf + '#page=3') + '。'
@@ -322,6 +322,7 @@ function draw() {
     }
   } else {
     arena.innerHTML = `<h2>${plan ? '要留多少籌碼救急？' : events[g.event][0]}</h2>
+  ${plan && g.round === 1 ? '<p class="first-move"><b>第一次玩？</b>先照原分配，往下按「揭曉事件」，再到橘色那一排按兩次 ＋。</p>' : ''}
   <p>${plan ? `這回合，<b>${g.bets.map((i) => areas[i]).join('或')}會多需要 ${g.extra} 枚</b>。基本用量已排好。按 ＋ 投入、按 − 收回。揭曉後只能用手上剩的籌碼救急。` : `為了${events[g.event][1]}，<b>${areas[g.last]}多需要 ${g.extra} 枚</b>。按 ＋ 補滿空格，再看結果。`}</p>
   <div class="wallet"><b id="balance" aria-live="polite"></b><span id="coins" aria-hidden="true"></span></div>
   ${areas
@@ -335,13 +336,11 @@ function draw() {
     .join('')}
   ${plan && g.round < 3 ? '<label><b>想試試升級嗎？</b> 花 2 枚升級一項服務，從現在起每回合都自帶 1 格。<select id="up"><option value="-1">先不升級</option>' + areas.map((a, i) => (g.bonus[i] ? '' : '<option value="' + i + '">升級' + a + '</option>')).join('') + '</select></label>' : ''}
   <p id="tip" role="status"></p>
-  ${plan && g.round === 1 ? '<p class="first-move">第一次玩？不調整也能玩，直接按「確定分配，揭曉事件」，再按出事那一排的 ＋ 兩次。</p>' : ''}
   <div class="decision-line"><b id="forecast" role="status"></b><button class="primary" id="commit">${plan ? '確定分配，揭曉事件' : '結算本回合'} →</button></div>`
     function paint() {
       const left = reserve() - (g.up >= 0 ? 2 : 0)
       $('#balance').textContent = '手上還有 ' + left + ' 枚'
       $('#coins').innerHTML = Array.from({length:10}, (_, i) => '<i class="' + (i < left ? 'held' : '') + '"></i>').join('')
-      if ($('.first-move')) $('.first-move').hidden = g.up >= 0 || g.money.some((n,i) => n !== g.cost[i])
       let score = 0
       areas.forEach((a, i) => {
         const n = g.money[i],

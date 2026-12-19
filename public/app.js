@@ -230,7 +230,7 @@ const milestone = {
   '一讀付委': '院會決定交給委員會仔細看。',
   '分送各委員會': '8 個委員會按業務分工，分別審查。',
   '法定完成期限': '這是依法應審完的日期，實際進度要看三讀紀錄。',
-  '國防部完成初審': '國防部這部分先審完，還有 40 案留待協商。',
+  '委員會完成國防部預算初審': '外交及國防委員會先審完這部分，還有 40 案留待協商。',
   '普發現金先予動支決議': '同意先動用普發現金的經費，整份預算還沒三讀。',
   '初審保留送協商': '委員會把整案留給黨團繼續談。',
   '三讀': '立法院院會完成最後一讀。',
@@ -297,13 +297,16 @@ function scheduleHtml(c) {
     ? '<p>人工補查・' + link('2026-12-23 財政委員會議程', 'https://ppg.ly.gov.tw/ppg/sittings/2026121897/details?meetingDate=115%2F12%2F23') + '，預告不代表已議決。</p>'
     : ''
   const sc = SCHEDULE && SCHEDULE.committees && SCHEDULE.committees[c.name]
+  const progressNote = `<p><b>接下來</b>　${c.next}</p>${extra}`
   if (!sc || (!sc.last && !sc.next))
-    return extra + `<p class="note">自動資料未取得符合條件的議程，不代表沒有排審。以下為 ${B.asOf} 人工整理。</p><p><b>最近排審：</b>${c.recent}</p><p><b>下一步：</b>${c.next}</p>`
-  const fmt = (x) => (x ? `${x.date} ${esc(x.summary)}` : esc(c.recent) + '（人工查證）')
-  const upd = SCHEDULE.updatedAt
-    ? new Date(SCHEDULE.updatedAt).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' })
-    : ''
-  return extra + `<p><b>最近排審：</b>${fmt(sc.last)}</p><p><b>下一次排審：</b>${sc.next ? fmt(sc.next) : '自動篩選未找到，仍可能有排審'}</p><p class="note">${SCHEDULE.ok ? '排審資料' : '排審更新失敗，顯示上次資料'}（立法院開放資料 dataset 46＋42，更新：${upd}）；審查結果仍以人工查證為準。</p>`
+    return `<p><b>排審紀錄</b>　${c.recent}</p>${progressNote}<p class="note">自動搜尋沒有找到符合條件的議程，仍可能有排審。</p>`
+  const fmt = x => x ? esc(x.date) + ' ' + esc(x.summary) : '未找到符合條件的議程'
+  const upd = new Date(SCHEDULE.updatedAt).toLocaleDateString('zh-TW', {timeZone:'Asia/Taipei'})
+  return `${progressNote}<h3>自動搜尋到的議程</h3>
+    <p class="note">只列出標明「116年度」和「總預算」的議程，可能漏掉較新的會議。排審只表示排進日程。</p>
+    <p><b>搜尋到的上次排審</b>　${fmt(sc.last)}</p><p><b>搜尋到的下次排審</b>　${fmt(sc.next)}</p>
+    <p class="note">立法院資料集 42，${SCHEDULE.ok ? '擷取於' : '更新失敗，沿用'} ${upd} 的資料。</p>`
+
 }
 function partyBar(ms) {
   const c = {}
@@ -317,8 +320,8 @@ function partyBar(ms) {
     .join('　')}</p>`
 }
 function ccwBadge(name) {
-  if (B.ccw.excellent.includes(name)) return '<span class="badge ccw">公督盟優秀</span>'
-  if (B.ccw.watch.includes(name)) return '<span class="badge watchb">公督盟待觀察</span>'
+  if (B.ccw.excellent.includes(name)) return '<span class="badge ccw">公督盟第 5 會期優秀</span>'
+  if (B.ccw.watch.includes(name)) return '<span class="badge watchb">公督盟第 5 會期待觀察</span>'
   return ''
 }
 function renderCommittees() {
@@ -349,7 +352,7 @@ function committeeDrawer(c) {
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
 <p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b>（${v[1]}）</span>`).join('')}</div>
-<p>${c.money}</p><div><h3>目前進度</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
+<p>${c.money}</p><div><h3>審查進度（${B.asOf} 整理）</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
 ${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；進度來源：中央社、自由時報等公開報導與IVOD會議預報，查證日2026-12-19。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
@@ -360,8 +363,8 @@ function memberDrawer(name, slug) {
   if (!m) return
   const conv = c.conveners.some((v) => v[0] === name)
   openDrawer(`${backToBill()} <button data-committee="${c.slug}">← 回${c.short}委員會</button><h2 id="drawerTitle"><span class="dot p-${m.party}"></span>${name}${ccwBadge(name)}</h2>
- <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>委員會：</b>${c.name}</li><li><b>是否召委：</b>${conv ? '是，本會期召集委員' : '否'}</li>
- <li><b>民間評鑑：</b>${B.ccw.excellent.includes(name) ? '公督盟' + B.ccw.session + '優秀立委' : B.ccw.watch.includes(name) ? '公督盟' + B.ccw.session + '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
+ <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>委員會：</b>${c.name}</li><li><b>第 11 屆第 6 會期召委：</b>${conv ? '是' : '否'}</li>
+ <li><b>公督盟${B.ccw.session}評鑑：</b>${B.ccw.excellent.includes(name) ? '優秀立委' : B.ccw.watch.includes(name) ? '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
  <p class="note">名單來源：立法院議事系統。</p><p><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109" target="_blank" rel="noopener">查立委資料與聯絡方式</a>　<a href="${ratings}" target="_blank" rel="noopener">公督盟第 5 會期原圖</a></p>`)
 }
 document.addEventListener('click', (e) => {
@@ -440,6 +443,7 @@ $('#classGrid').innerHTML = `
   <h2>一筆總預算，從提案到查帳</h2>
   <ol class="cycle">${lifeCycle.map(([icon, title, text], i) =>
     `<li>${stamp(icon)}<h3>0${i+1}　${title}</h3><p>${text}</p></li>`).join('')}</ol>
+  <h3>新聞說「出委」就是通過了嗎？</h3><p>「出委員會」指委員會審完，接下來還有院會審議。看到「審竣」也要看是誰審完。</p>
   <div class="grid2"><section class="card"><h3>逾期會停擺嗎？</h3>
     <p>總預算應在年度開始前一個月審完。來不及時，部分原有計畫仍可繼續，新計畫原則上要等預算通過，法律另有例外。</p>
     ${link('預算法第 51、54 條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=T0020001')}</section>

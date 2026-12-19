@@ -1,8 +1,27 @@
-function localStamp(value) {
-  if (!value) return '尚無紀錄'
-  return new Date(value).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,
-    month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+function localStamp(value,full=false) {
+  const date=new Date(value)
+  if (value==null || !Number.isFinite(date.getTime())) return '尚無紀錄'
+  const formatted=date.toLocaleString('sv-SE',{timeZone:'Asia/Taipei',hourCycle:'h23',
+    year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replaceAll('-','/')
+  return full ? formatted : formatted.slice(5)
 }
+
+let published, healthUnavailable=false
+function showUpdateTime() {
+  const page=location.hash.split('/')[0] || '#home'
+  $('#freshness').hidden=page==='#health'
+  const source=page==='#agenda'?agenda:['#home','#topic'].includes(page)?brief:
+    ['#committees','#board'].includes(page)?official:null
+  const stamp=source?.at || source?.updatedAt
+  const cached=source?.stale || source?.ok===false || Date.parse(stamp)<Date.parse(published)
+  const label=source?.backup?'備份資料':cached?'沿用舊資料':stamp && !published?'本頁資料':'議事資料更新'
+  const value=stamp || published
+  const target=$('#updateTime')
+  if (value && Number.isFinite(Date.parse(value))) {
+    target.innerHTML=`<span>${label}</span> <time datetime="${new Date(value).toISOString()}">${localStamp(value,true)}</time> <span class="time-zone">台灣時間</span>`
+  } else target.textContent=healthUnavailable?'議事資料更新時間未確認':'查詢議事資料更新時間…'
+}
+
 async function loadHealth() {
   const box=$('#health')
   const banner=$('#outage')
@@ -12,6 +31,9 @@ async function loadHealth() {
     const response=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})
     if (!response.ok) throw Error()
     const {current:c,issues,next,history:log,previous,retry,attemptedAt}=await response.json()
+    published=c?.at
+    healthUnavailable=!published
+    showUpdateTime()
     const warning=issues.length>0
     banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
     if (!visible) return
@@ -81,6 +103,9 @@ async function loadHealth() {
     $('#extra').onclick=()=>{history.replaceState(null,'');differences(true)}
     if (history.state?.focus && location.hash==='#health') differences(history.state.extra,history.state.page)
   } catch {
+    published=null
+    healthUnavailable=true
+    showUpdateTime()
     banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'
     if (visible) {
       box.innerHTML='<p>暫時查不到更新狀態。</p><button id="recheck">重新查詢</button>'

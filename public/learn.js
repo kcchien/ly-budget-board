@@ -639,6 +639,7 @@ function route() {
       else start()
     } else detail(k, part)
   }
+  showUpdateTime()
   if (k === 'health') loadHealth()
   if (k === 'topic') showTopic(part)
   if (k === 'agenda') showAgenda(part)

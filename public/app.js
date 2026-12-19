@@ -223,7 +223,7 @@ let official = null, statusReady
 function statusText(b) {
   const status = official?.items?.[b.billNo]
   return status
-    ? `${status}（${official.ok ? '擷取於' : '最新擷取失敗，保留至'}${new Date(official.updatedAt).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' })}）`
+    ? `${status}（${official.ok ? '擷取於' : '最新擷取失敗，保留至'}${localStamp(official.updatedAt,true)}）`
     : `${b.official}（${B.asOf} 整理）`
 }
 const milestone = {
@@ -303,7 +303,7 @@ function scheduleHtml(c) {
   if (!sc || (!sc.last && !sc.next))
     return `<p><b>排審紀錄</b>　${c.recent}</p>${progressNote}<p class="note">自動搜尋沒有找到符合條件的議程，仍可能有排審。</p>`
   const fmt = x => x ? esc(x.date) + ' ' + esc(x.summary) : '未找到符合條件的議程'
-  const upd = new Date(SCHEDULE.updatedAt).toLocaleDateString('zh-TW', {timeZone:'Asia/Taipei'})
+  const upd = localStamp(SCHEDULE.updatedAt,true)
   return `${progressNote}<h3>自動搜尋到的議程</h3>
     <p class="note">只列出標明「116年度」和「總預算」的議程，可能漏掉較新的會議。排審只表示排進日程。</p>
     <p><b>搜尋到的上次排審</b>　${fmt(sc.last)}</p><p><b>搜尋到的下次排審</b>　${fmt(sc.next)}</p>
@@ -614,13 +614,14 @@ async function loadStatus() {
     }
     if (!d.updatedAt) return
     official = d
+    showUpdateTime()
     if (agenda) renderIssues()
     const date = new Date(d.updatedAt)
     const warning = !d.ok ? '更新失敗。' : Date.now() - date > 36 * 3600000 ? '快取可能過期。' : ''
     note.textContent =
       warning +
       '立法院議案狀態上次擷取於 ' +
-      date.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }) +
+      localStamp(d.updatedAt,true) +
       '。委員會排審另列於各委員會。'
     const status = $('#billStatus')
     if (status) status.textContent = statusText(B.bills.find((b) => b.slug === status.dataset.slug))

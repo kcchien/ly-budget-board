@@ -55,7 +55,7 @@ function prepareIssues(data, board) {
     const size = values.length
     if (size > 1) medians.set(key, {size, days:(values[Math.floor((size-1)/2)] + values[Math.floor(size/2)])/2})
   }
-  return {asOf, rows:data.rows, medians}
+  return {asOf, at:data.at, rows:data.rows, medians}
 }
 const signals = [
   ['全部案號','building',() => true,'點卡片查分工、會議與原文。'],
@@ -175,9 +175,12 @@ function resetIssues() {
   signal = 0
   issueLimit = 4
 }
-function initIssues(data, warning) {
+function initIssues(data, warning, backup=false) {
   agenda = prepareIssues(data,B)
-  $('#agendaInfo').innerHTML = `${warning}第 11 屆・LYAPI 收錄 ${data.rows.length.toLocaleString()} 個案號・${agenda.asOf} 擷取　${link('進度怎麼算',docs+'#agenda')}`
+  agenda.stale=!!warning
+  agenda.backup=backup
+  showUpdateTime()
+  $('#agendaInfo').innerHTML = `${warning}第 11 屆・LYAPI 收錄 ${data.rows.length.toLocaleString()} 個案號・${localStamp(agenda.at,true)} 擷取　${link('進度怎麼算',docs+'#agenda')}`
   const types = [...new Set(data.rows.map(a => a.type))].sort()
   $('#issueType').innerHTML = '<option value="">所有類別</option>' + types.map(t => `<option value="${esc(t)}">${esc(issueTypeName(t))}</option>`).join('')
   const sessions = [...new Set(data.rows.map(a => a.session))].sort((a,b)=>b-a)
@@ -220,7 +223,7 @@ async function loadAgenda() {
       const data = await r.json()
       if (!data.rows?.length) continue
       initIssues(data, url === 'agenda.json' || r.headers.get('X-Agenda-Stale') || Date.now()-Date.parse(data.at)>86400000
-        ? '更新未確認，顯示上次資料。' : '')
+        ? '更新未確認，顯示上次資料。' : '', url==='agenda.json')
       return
     } catch {}
   }
@@ -308,7 +311,7 @@ function issueDrawer(id) {
     ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title} →</a>`).join('') : ''}
     ${contactList(a)}
     <div id="issueFlow"></div>
-    <p class="note">清單擷取於 ${agenda.asOf}，個案另向 LYAPI 查詢，兩者可能有時間差。黨籍依第 11 屆第 6 會期名單。提案與主持會議都不代表個人能決定進度。</p>`)
+    <p class="note">清單擷取於 ${localStamp(agenda.at,true)}（台灣時間），個案另向 LYAPI 查詢，兩者可能有時間差。黨籍依第 11 屆第 6 會期名單。提案與主持會議都不代表個人能決定進度。</p>`)
   $('#copyIssue').onclick = async () => {
     const target = $('#issueCopied')
     const url = location.href

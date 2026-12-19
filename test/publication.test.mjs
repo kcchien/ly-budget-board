@@ -147,3 +147,21 @@ test('同一版資料讀回後，模擬來源中斷再恢復，只在新版本�
   assert.match(calls[0],/異常/)
   assert.match(calls[1],/恢復/)
 })
+
+test('導覽列顯示台灣跨日時間，切到備份和舊版時使用實際資料時間',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {runInNewContext}=await import('node:vm')
+  const target={}
+  const ctx={location:{hash:'#home'},$:()=>target,brief:null,agenda:null,official:null}
+  const src=readFileSync('public/health.js','utf8').split('async function loadHealth')[0]
+  runInNewContext(src+"\npublished='2026-12-19T16:00:00Z';showUpdateTime()",ctx)
+  assert.match(target.innerHTML,/議事資料更新.*2026\/12\/20 00:00/)
+  ctx.brief={backup:true,at:'2026-12-19T15:30:00Z'}
+  ctx.showUpdateTime()
+  assert.match(target.innerHTML,/備份資料.*2026\/12\/19 23:30/)
+  ctx.location.hash='#agenda'
+  ctx.agenda={at:'2026-12-19T14:00:00Z'}
+  ctx.showUpdateTime()
+  assert.match(target.innerHTML,/沿用舊資料.*2026\/12\/19 22:00/)
+  assert.equal(ctx.localStamp('invalid'),'尚無紀錄')
+})

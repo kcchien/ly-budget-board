@@ -72,3 +72,20 @@
   #health .areas a {flex-direction:row}
   .report-head { align-items:start }
 }
+
+main.wrap {padding-top:0}
+#freshness {
+  display:flex; gap:.55rem; align-items:center; min-height:46px; padding:.5rem 0;
+  color:var(--ink); text-decoration:none; font-size:.96rem; line-height:1.45
+}
+#freshness svg {flex:none; color:var(--rust)}
+#updateTime {display:flex; flex-wrap:wrap; gap:0 .5rem; align-items:baseline}
+#updateTime time {font-weight:800; white-space:nowrap}
+.time-zone {color:#514e47; font-size:.9rem; font-weight:500}
+.update-link {margin-left:auto; flex:none; text-decoration:underline; text-underline-offset:.23em}
+#freshness:hover .update-link {color:var(--rust)}
+@media (max-width: 520px) {
+  #freshness {font-size:.91rem; gap:.35rem}
+  .time-zone {display:none}
+  #updateTime {gap:0 .3rem}
+}

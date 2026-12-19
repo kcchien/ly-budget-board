@@ -16,6 +16,18 @@ async function votes(store,now) {
   return counts
 }
 
+export function checkChanges(previous,rows) {
+  const current=new Map(rows.map(x=>[x.id,x]))
+  let revised=0
+  for (const old of previous) {
+    const row=current.get(old.id)
+    if (!row) throw Error('上一批案號消失')
+    if (row.status!==old.status || row.date!==old.date) revised++
+    if (old.status.includes('三讀') && !row.status.includes('三讀')) throw Error('三讀紀錄消失，需比對原案')
+  }
+  return revised
+}
+
 export function validate(data,old) {
   const {agenda,status,brief} = data
   const count=agenda.rows.length
@@ -42,6 +54,12 @@ async function collect(store,now) {
 export async function publish(db,state,data,now) {
   const {agenda,status,brief}=data
   validate(data,state.current)
+  let revised
+  if (state.current) {
+    const previous=await db.get(snapshotKey(state.current.id,'agenda'),'json')
+    if (!previous?.rows?.length) throw Error('無法讀取上次的議案')
+    revised=checkChanges(previous.rows,agenda.rows)
+  }
   const at=now.toISOString()
   const id=String(now.getTime())
   const hashes={}
@@ -51,7 +69,7 @@ export async function publish(db,state,data,now) {
     await db.put(snapshotKey(id,name),raw)
   }
   const {total,annotated,differences,sizes}=status.check
-  const version={id,at,hashes,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
+  const version={id,at,hashes,revised,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     committees:Object.keys(status.schedule.committees).length,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length}
@@ -93,7 +111,7 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
   const cur=state.current
   const before=JSON.stringify(state)
   let discard
-  if (!state.paused && (!state.retry || now.getTime()>=state.retry)) {
+  if (!state.retry || now.getTime()>=state.retry) {
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
     if (verifyOnly || !cur || now.getTime()>=nextRun(cur.at)) {

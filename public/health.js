@@ -11,7 +11,7 @@ async function loadHealth() {
   try {
     const response=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(12000)})
     if (!response.ok) throw Error()
-    const {current:c,issues,next,history:log,previous,retry,paused,attemptedAt}=await response.json()
+    const {current:c,issues,next,history:log,previous,retry,attemptedAt}=await response.json()
     const warning=issues.length>0
     banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
     if (!visible) return
@@ -19,16 +19,16 @@ async function loadHealth() {
     box.innerHTML=`<div class="line"><a href="#home">← 回首頁</a><button id="recheck">重新查詢</button></div>
       <div class="report-head ${warning?'warn':''}">${stamp(warning?'notice':'vote')}<div><h2>${heading}</h2>
         ${issues.map(x=>'<p>'+esc(x)+'</p>').join('')}
-        <p>核對的是網站和來源資料是否吻合。議案內容、實際成效仍要查原文。</p></div></div>
+        <p>這裡檢查網站收到的資料有沒有缺漏、發布後是否一致。兩個來源對進度的說法仍有可能不同。</p></div></div>
       <div class="factors">
         <div>上次成功更新<b>${localStamp(c?.at)}</b></div>
         <div>線上核對完成<b>${localStamp(c?.verified)}</b></div>
-        <div>${retry?'預計重試':'下次預定更新'}<b>${paused?'暫停':localStamp(retry||next)}</b></div>
+        <div>${retry?'預計重試':'下次預定更新'}<b>${localStamp(retry||next)}</b></div>
       </div>
-      <p class="note">台灣時間 ・ 每 2 分鐘檢查是否到期。最近一次執行 ${localStamp(attemptedAt)}，上一版 ${localStamp(previous)}。</p>
+      <p class="note">台灣時間 ・ 每 2 分鐘檢查是否到期。最近一次更新或核對 ${localStamp(attemptedAt)}，上一版 ${localStamp(previous)}。</p>
       ${c?`<h2>這次更新了什麼？</h2>
       <div class="areas">
-        <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆，無重複案號</small></span></a>
+        <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆，無重複案號${c.revised!=null?'，其中 '+c.revised+' 筆狀態或日期有變動':''}</small></span></a>
         <a href="#board">${stamp('calc')}<span>${c.budgets} 個預算案號<small>${c.committees} 個委員會排審欄位</small></span></a>
         <a href="#home">${stamp('talk')}<span>${c.meetings} 筆會議預報<small>含當天，共 7 天</small></span></a>
         <a href="#topic/rules">${stamp('notice')}<span>${c.news} / ${c.sources} 家新聞來源<small>有讀到可用標題的家數</small></span></a>
@@ -44,7 +44,7 @@ async function loadHealth() {
       <p>${link('核對方法與限制',docs+'#health')}</p>`
     $('#recheck').onclick=loadHealth
     if (!c) return
-    async function differences(extra) {
+    async function differences(extra,page=0) {
       const list=$('#diffList')
       const buttons=[$('#diff'),$('#extra')]
       buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',Boolean(i)===extra))
@@ -55,11 +55,28 @@ async function loadHealth() {
         const data=await r.json()
         if (buttons[Number(extra)].getAttribute('aria-pressed')!=='true') return
         const rows=data.check.differences.filter(x=>x.extra===extra)
-        list.innerHTML=rows.map(x=>`<a class="entry" href="#agenda/${x.id}"><b>案號 ${x.id} →</b>立法院 ・ ${esc(x.status)}<br>LYAPI ・ ${esc(x.other)}</a>`).join('')||'這一類沒有差異。'
+        const size=10
+        function show(n,focus) {
+          const from=n*size
+          list.innerHTML=rows.slice(from,from+size).map(x=>`<a class="entry" href="#agenda/${x.id}"><b>${esc(x.title||'查閱原案')} →</b><small>案號 ${x.id}</small><span>立法院 ・ ${esc(x.status)}</span>LYAPI ・ ${esc(x.other)}</a>`).join('')||'這一類沒有差異。'
+          if (rows.length>size) {
+            list.insertAdjacentHTML('beforeend',`<div class="line"><button id="prevDiff" ${n===0?'disabled':''}>上一頁</button>第 ${n+1} / ${Math.ceil(rows.length/size)} 頁<button id="nextDiff" ${from+size>=rows.length?'disabled':''}>下一頁</button></div>`)
+            $('#prevDiff').onclick=()=>show(n-1,true)
+            $('#nextDiff').onclick=()=>show(n+1,true)
+          }
+          list.onclick=e=>{
+            const a=e.target.closest('a')
+            if (a) history.replaceState({extra,page:n,focus:a.hash,top:scrollY},'')
+          }
+          if (focus) list.querySelector('a')?.focus()
+          else restoreFront(box)
+        }
+        show(page*size<rows.length?page:0,false)
       } catch { list.textContent='無法讀到同一版本，請重新查詢。' }
     }
     $('#diff').onclick=()=>differences(false)
     $('#extra').onclick=()=>differences(true)
+    if (history.state?.focus && location.hash==='#health') differences(history.state.extra,history.state.page)
   } catch {
     banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'
     if (visible) {

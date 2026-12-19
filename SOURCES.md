@@ -1,6 +1,6 @@
 # 如何核對議案與預算卡
 
-[回到專案說明](README.md) · [近期焦點](#focus) · [議案看板](#agenda) · [逐案對照](#bills) · [人物與評鑑](#people) · [排審](#schedule) · [重算](#replay)
+[回到專案說明](README.md) · [更新與還原](#health) · [近期焦點](#focus) · [議案看板](#agenda) · [逐案對照](#bills) · [人物與評鑑](#people) · [排審](#schedule) · [重算](#replay)
 
 本頁記錄修正後的 Beta 與[原受審版本 5849331](https://github.com/kcchien/ly-budget-board/tree/5849331739ce1ffdee88f644c996256ab1862d22)，日期為 2026 年 12 月 19 日，民國年度加 1911 即西元年。以下列出本次找到的查證依據。原始程式沒有逐欄保留採編紀錄，無法據此回推每句話當初出自哪一份文件。連結會更新，重查時請一併記錄查詢時間。
 
@@ -24,7 +24,7 @@
 
 - [議程](scripts/calendar.mjs)讀[立法院會議資訊第 42 號資料集](https://data.ly.gov.tw/getds.action?id=42)。按開會日期和會議編號去重。跨日共用議程時只列會議名稱，不指定某天討論哪案。預報可能缺漏或更動，請以[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄核對。
 - [新聞](scripts/news.mjs)讀[中央通訊社](https://feeds.feedburner.com/rsscna/politics)、[公視新聞網](https://news.pts.org.tw/xml/newsfeed.xml)、[自由時報](https://news.ltn.com.tw/rss/politics.xml)、[ETtoday 新聞雲](https://feeds.feedburner.com/ettoday/news)、[Newtalk 新聞](https://newtalk.tw/rss/category/2)的公開訂閱摘要。只列原題、來源、日期和原文連結。公視用更新時間，其他用發布時間。只取當次能讀到的近期標題，來源成功數以至少有一則有效標題計。各家提供的篇數與範圍不同，無法涵蓋整週所有報導。關鍵字配對可能漏列或誤配，新聞不能證實議案進度。
-- [更新](functions/api/brief.js)在同日快取滿三小時或跨日後由首次請求觸發，議案本身另有十二小時快取。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [Beta 整理結果](https://beta.ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
+- [排程](worker/cron.js)每三小時、跨日及每日 05:48 主動更新。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [Beta 整理結果](https://beta.ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
 - [推薦](functions/api/interest.js)按議題及台北日期存總次數，每日每題上限 100 次，八天到期。瀏覽器限制一天一次，換裝置或清除資料可重複。儲存服務同時寫入可能少算，數字僅供參考。AI 協助設計關鍵字和程式，執行時按固定規則計算，不以模型評斷新聞真偽或政治立場。
 
 <a id="agenda"></a>
@@ -42,7 +42,7 @@
 
 **兩邊都查得到，說法也相同嗎？** 2026-12-19 將下方立法院資料集 20 的第 1 至 6 會期共 8,033 列，按案號保留較新會期、同會期第一筆，得到 7,780 個案號。當晚 LYAPI 收錄 25,812 個案號，其中包含上述所有案號。逐字比對有 7,547 筆相同。另 223 筆在資料集 20 為「審查完畢」，LYAPI 多標「(三讀)」。剩下 10 筆包括 7 筆「審查完畢」對「交付審查」、2 筆對「三讀」及 1 筆排入院會用詞差異。[程式](public/agenda.js)的 `statusCheck` 列出這 10 個案號的查核結果。兩個來源更新時間與分案口徑可能不同，查核並非即時，差異不代表任何一方出錯。
 
-執行 `node scripts/build-agenda.mjs` 產生部署備份。Beta 部署優先使用站上 12 小時內通過檢查的清單，保留原擷取日。另由[議案資料介面](functions/api/agenda.js)在快取滿 12 小時後首次查閱時更新，核對失敗時沿用前次快取或部署備份。資料日期代表本站擷取日，不能保證上游已登錄全部變動。預算專區的人工查核日另列。
+執行 `node scripts/build-agenda.mjs` 產生部署備份。Beta 部署優先使用站上 12 小時內通過檢查的清單，保留原擷取日。[議案資料介面](functions/api/agenda.js)讀取最近的發布版本，核對失敗時沿用前次快取或部署備份。資料日期代表本站擷取日，不能保證上游已登錄全部變動。預算專區的人工查核日另列。
 
 <a id="bills"></a>
 
@@ -114,15 +114,24 @@
 
 <a id="schedule"></a>
 
-## 每天會更新什麼
+<a id="health"></a>
 
-[排程設定](worker/wrangler.toml)為世界協調時間 21:48，台北時間次日 05:48。[更新程式](worker/cron.js)分兩組寫入，[狀態 API](functions/api/status.js)分別傳回頂層與 `schedule`。Beta 讀取正式站的公開狀態。查核當天兩組的 `updatedAt` 分別為台北時間 16:31:43 與 16:31:01，單憑時間無法確定是哪種方式觸發。
+## Beta 如何檢查更新和還原版本
 
-1. **提案狀態**。[資料集 20 第 6 會期範例](https://data.ly.gov.tw/odw/ID20Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json)。第 11 屆從第 6 會期往第 1 會期查，依固定的 10 個案號各取第一個有效狀態，找齊即停。本次共命中 11 列，114 年度總預算同號出現在第 2 會期第 1、7 次，狀態與檔案相同。新案和新會期需改程式才會納入。
+[資料健康狀態](https://beta.ly-budget-board.pages.dev/#health)顯示[公開紀錄](https://beta.ly-budget-board.pages.dev/api/health)的時間、涵蓋範圍和最近 24 次更新、讀回或異常。時間以台北為準。Cloudflare 每兩分鐘喚起 [Beta 專用排程](worker/wrangler.toml)，資料滿三小時、跨日或到 05:48 才重抓。即使沒有人瀏覽也會執行。來源更新和本站擷取之間仍有時間差。
+
+1. **先檢查來源。** [議案](scripts/agenda.mjs)依全屆總數與分批筆數核對，檢查案號唯一性。[官方資料](scripts/official.mjs)核對會期、欄位和預算案號。缺少上批案號、三讀註記消失、全屆筆數增加超過兩成、資料集 20 任何會期或 42、46 第六會期筆數減少超過 5%，都會攔下。門檻是本站維護規則，上游正常更正也可能觸發。近七天無會議可接受，但整份會議來源不能空白。新聞個別中斷會標記，全部無法讀取則保留舊版。
+2. **整批發布。** [更新程式](worker/cron.js)將議案、官方狀態與焦點分開寫入新版本，全部成功才切換共同的版本編號。失敗時保留上次成功日期及內容，約 15 分鐘後重試。[Cloudflare KV](https://developers.cloudflare.com/kv/concepts/how-kv-works/) 在不同地區可能短暫讀到不同版本。可用三個介面的 `X-Snapshot` 標頭核對。瀏覽器遇到資料缺漏，可能顯示標記過的舊版或部署備份。
+3. **從網站驗證。** 下次排程從公開網址讀回三份資料，核對版本和完整內容的 SHA-256 摘要。第一次不符會警示，至少五分鐘後重查，連續兩次失敗且上一版已驗過才自動還原。首次發布無舊版可還原。這能找出傳輸或發布錯誤，無法證明上游內容正確。個別新聞標題、文件和政策效果仍須查原件。
+4. **維護通知。** 站內標示異常或逾預定時間 15 分鐘。Discord 只送首次異常及重新驗證成功後的恢復通知，送出失敗會重試。兩邊狀態用詞不同會列出兩份紀錄，不自行判定哪邊正確。若排程服務本身完全停止，站內仍可按時間判斷逾時，該排程無法自行送出通知。
+
+## 官方資料涵蓋範圍
+
+1. **提案狀態**。[資料集 20 第 6 會期範例](https://data.ly.gov.tw/odw/ID20Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json)。第 11 屆從第 6 會期往第 1 會期查，同案號保留較新會期的第一筆，對照 LYAPI 進度，另取 10 個固定案號顯示在預算專區。本次共命中 11 列，114 年度總預算同號出現在第 2 會期第 1、7 次，狀態與檔案相同。新案和新會期需改程式才會納入。
 2. **排審**。[資料集 42](https://data.ly.gov.tw/odw/ID42Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&coChairman=&attendLegislator=&fileType=json)共 157 列。要求 `meetingUnit` 完全符合八個委員會之一，兩段議程合併後同時含「116年度」及「總預算」。取 `meetingDateDesc` 開頭的民國年月日，多日會議只看首日。摘要最多取 72 個字元再加省略號。當日歸入過去，顯示最近一次與下一次，沒有確認開會結果。命中 15 列，內政 10、外交及國防 3、社福及衛環 2，其餘各 0。例外可查[財政委員會 12 月 23 日議程](https://ppg.ly.gov.tw/ppg/sittings/2026121897/details?meetingDate=115%2F12%2F23)，自動結果的 0 筆無法證明沒有排審。新版另列人工補查連結，不改動自動筆數。
-3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。最新日期 2026-12-16 來自 `meetingNo` 前八碼，沒有用來決定哪個委員會開會。
+3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。會議編號不代表開會日期，排審另查資料集 42。
 
-若請求或解析拋出錯誤，該組保留舊值、標記 `ok: false` 並更新 `attemptedAt`。若請求成功但資料不全，仍可能覆寫舊值，缺少的案號變成「未查得（待查）」。請分別看兩組的 `ok` 與 `updatedAt`。排程不查總統令，也不更新卡片分組、圖表、評鑑、教學題或政黨摘要。
+排程不查總統令，也不更新卡片分組、圖表、評鑑、教學題或政黨摘要。
 
 <a id="replay"></a>
 
@@ -132,15 +141,10 @@
 
 ```sh
 node --input-type=module <<'JS'
-import {readFileSync} from 'node:fs'
-const code = readFileSync('worker/cron.js').toString('base64')
-const {default: worker} = await import('data:text/javascript;base64,' + code)
-const db = new Map()
-const SUBS = {get: k => db.get(k), put: (k,v) => db.set(k,v)}
-let pending
-await worker.scheduled({}, {SUBS}, {waitUntil(p) { pending = p }})
-const {status, schedule} = await pending
-if (!status.ok || !schedule.ok) throw Error(status.error || schedule.error)
+import {collectAgenda} from './scripts/agenda.mjs'
+import {officialReport} from './scripts/official.mjs'
+const status=await officialReport(await collectAgenda())
+const {schedule}=status
 const res = await fetch('https://beta.ly-budget-board.pages.dev/api/status')
 if (!res.ok) throw Error(String(res.status))
 const live = await res.json()

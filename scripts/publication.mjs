@@ -21,7 +21,6 @@ export function alerts(state,now=Date.now()) {
   const errors=[]
   if (!state?.current) errors.push('還沒有通過檢查的資料')
   if (state?.failure) errors.push(state.failure)
-  if (state?.paused) errors.push('維護者已還原版本並暫停更新')
   const current=state?.current
   if (current) {
     if (now > nextRun(current.at)+grace) errors.push('已超過預定更新時間 15 分鐘')
@@ -40,7 +39,7 @@ export async function serve(env,name) {
     const data=await db.get(snapshotKey(version.id,name),'stream')
     if (!data) continue
     const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store','X-Snapshot':version.id}
-    if (state.current.id!==version.id || state.failure || state.paused || Date.now()>nextRun(version.at)+grace)
+    if (state.current.id!==version.id || state.failure || Date.now()>nextRun(version.at)+grace)
       headers['X-Agenda-Stale']='1'
     return new Response(data,{headers})
   }

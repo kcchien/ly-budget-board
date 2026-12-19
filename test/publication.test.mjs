@@ -1,0 +1,110 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {tick,checkChanges,validate,notify,verify} from '../worker/cron.js'
+import {officialReport} from '../scripts/official.mjs'
+import {alerts,serve,nextRun,indexKey,snapshotKey} from '../scripts/publication.mjs'
+
+const start=Date.parse('2026-12-19T21:48:00Z')
+const data=()=>({
+  agenda:{rows:[{id:'1',status:'交付審查'}],at:new Date(start).toISOString()},
+  status:{items:{'1':'交付審查'},schedule:{committees:{}},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
+  brief:{topics:[{}],sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
+})
+function sandbox() {
+  const map=new Map()
+  const env={SITE:'https://example.test',SUBS:{
+    get:async (key,mode)=>mode==='json'?JSON.parse(map.get(key)||'null'):map.get(key),
+    put:async (key,v)=>map.set(key,v),delete:async key=>map.delete(key),
+  }}
+  const read=async(site,v)=>verify(site,v,url=>serve(env,new URL(url).pathname.split('/').pop()))
+  const run=(minutes,load=data,check=read)=>tick(env,{scheduledTime:start+minutes*60000,cron:'*/2 * * * *'},load,check,async()=>{})
+  return {run,map,env}
+}
+test('官方來源回傳空清單、缺欄位或 HTTP 故障都須拒收',async()=>{
+  for (const list of [[],null,[{}],[{term:'11',sessionPeriod:'05'}]]) {
+    await assert.rejects(officialReport({},new Date(),async()=>Response.json({dataList:list})),/格式/)
+  }
+  await assert.rejects(officialReport({},new Date(),async()=>new Response(null,{status:503})),/無法讀取/)
+})
+test('不能發布重複案號、大量消失、缺預報或無任何新聞的版本',()=>{
+  const old={total:1,sizes:{'20-06':100}}
+  for (const change of [d=>d.agenda.rows.push({id:'1'}), d=>d.agenda.rows.pop(), d=>d.brief.calendarOK=false,
+    d=>d.brief.sources[0].ok=false,d=>d.status.check.sizes['20-06']=94]){
+    const d=data()
+    change(d)
+    assert.throws(()=>validate(d,old))
+  }
+})
+test('到期才跑，從外部讀回三份原文並核對，逾期即告警',async()=>{
+  const {run}=sandbox()
+  const initial=await run(0)
+  assert.equal(initial.daily,new Date(start).toISOString())
+  assert.equal(initial.current.verified,undefined)
+  const checked=await run(2)
+  assert.ok(checked.current.verified)
+  const idle=await run(4,()=>assert.fail())
+  assert.deepEqual(checked,idle)
+  assert.equal(alerts(idle,start+196*60000).length,1)
+  assert.equal(nextRun('2026-12-19T21:00:00.000Z'),start)
+  assert.equal(nextRun('2026-12-19T14:00:00.000Z'),Date.parse('2026-12-19T16:00:00Z'))
+})
+test('斷線、部分寫入失敗時仍可讀到舊資料與原更新時間',async()=>{
+  for (const failWrite of [false,true]) {
+    const {run,env}=sandbox()
+    await run(0)
+    const old=await run(2)
+    const save=env.SUBS.put
+    if (failWrite) env.SUBS.put=async(k,v)=>{if(k.endsWith(':brief'))throw Error('寫入中斷');return save(k,v)}
+    const state=await run(180,()=>{if(!failWrite)throw Error('斷線');return data()})
+    assert.deepEqual(state.current,old.current)
+    assert.ok(state.failure)
+    const res=await serve(env,'agenda')
+    assert.equal(res.headers.get('X-Agenda-Stale'),'1')
+    assert.equal(res.headers.get('X-Snapshot'),old.current.id)
+  }
+})
+test('新版讀回內容被改寫，第一次重查、第二次還原上次已驗版本',async()=>{
+  const {run,map}=sandbox()
+  await run(0)
+  const good=await run(2)
+  const bad=await run(180)
+  map.set(snapshotKey(bad.current.id,'brief'),'{}')
+  assert.equal((await run(182)).badReads,1)
+  const undo=await run(188)
+  assert.equal(undo.current.id,good.current.id)
+  assert.match(undo.failure,/已還原/)
+  assert.equal(JSON.parse(map.get(indexKey)).current.id,good.current.id)
+})
+test('Discord 只通知故障與已驗證的恢復，傳送失敗可重試，不標記任何人',async()=>{
+  const {run,env}=sandbox()
+  env.DISCORD_WEBHOOK_URL='https://example.test/mock'
+  const calls=[]
+  const send=(s)=>notify(env,s,new Date(start+120000),async(url,init)=>{
+    const payload=JSON.parse(init.body)
+    assert.deepEqual(payload.allowed_mentions.parse,[])
+    calls.push(payload.content)
+    return new Response('ok')
+  })
+  const state=await run(0)
+  await send(state)
+  state.failure='測試'
+  await assert.rejects(notify(env,state,new Date(start),()=>new Response(null,{status:429})))
+  assert.equal(state.alerted,undefined)
+  await send(state)
+  await send(state)
+  delete state.failure
+  await send(state)
+  assert.equal(calls.length,1)
+  state.current.verified='ok'
+  await send(state)
+  await send(state)
+  assert.equal(calls.length,2)
+  assert.match(calls[1],/恢復/)
+})
+
+test('新案不能抵消消失的舊案號，三讀消失須保留原版',()=>{
+  const old=[{id:'a',status:'審查完畢(三讀)'}]
+  assert.throws(()=>checkChanges(old,[{id:'b'}]),/案號消失/)
+  assert.throws(()=>checkChanges(old,[{id:'a',status:'交付審查'}]),/三讀/)
+  assert.equal(checkChanges(old,[{id:'a',status:'三讀'}]),1)
+})

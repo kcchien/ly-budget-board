@@ -37,16 +37,16 @@ export async function officialReport(agenda,now=new Date(),request=fetch) {
   }
   if (!BILLS.every(id=>official.has(id))) throw Error('缺少追蹤中的預算案')
   const items = Object.fromEntries(BILLS.map(id=>[id,official.get(id)]))
-  const byId = new Map(agenda.rows.map(a=>[a.id,a.status]))
+  const byId = new Map(agenda.rows.map(a=>[a.id,a]))
   const differences = []
   let annotated = 0
   for (const [id,status] of official) {
-    const other = byId.get(id)
+    const other = byId.get(id)?.status
     if (!other) throw Error('議案清單缺少立法院已列的案號 '+id)
     if (other===status) continue
     const extra = status==='審查完畢' && other==='審查完畢(三讀)'
     if (extra) annotated++
-    differences.push({id,status,other,extra})
+    differences.push({id,status,other,extra,title:byId.get(id).title.slice(0,78)})
   }
   const d46 = await rows(46,'06',request)
   const d42 = await rows(42,'06',request)

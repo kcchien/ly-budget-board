@@ -694,7 +694,7 @@ history.scrollRestoration = 'manual'
 const rosterReady = init()
 window.addEventListener('hashchange', e=>{
   const from = new URL(e.oldURL).hash
-  if (/^#agenda\/\d{15}$/.test(location.hash) && (!from || from==='#home' || from.startsWith('#topic/')))
+  if (/^#agenda\/\d{15}$/.test(location.hash) && (!from || from==='#home' || from==='#health' || from.startsWith('#topic/')))
     history.replaceState({returnToFront:true},'')
   route()
 })

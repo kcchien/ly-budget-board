@@ -3,6 +3,11 @@ const $ = (s) => document.querySelector(s),
 const B = window.BOARD
 let MEMBERS = {}
 const ICONS = {
+  talk: '<path d="M2 4h14v10H9l-5 4v-4H2zM8 18h8l4 3v-3h2V8h-3M6 8h6"/>',
+  vote: '<path d="M5 10V3h14v7M9 6l2 2 4-4M5 11l-3 4v6h20v-6l-3-4M2 15h20M8 12h8"/>',
+  notice: '<path d="M3 10h6l11-6v16L9 14H3zM9 10v4M5 15l2 6h4l-2-6"/>',
+  rain: '<path d="M6 14a4 4 0 0 1 0-8 6 6 0 0 1 11 2 3 3 0 0 1 1 6H6zM7 17l-2 4m8-4-2 4m8-4-2 4"/>',
+  shield: '<path d="M12 2l9 4v5c0 5-5 9-9 11-4-2-9-6-9-11V6zM8 11l3 3 5-6"/>',
   building: '<path d="M4 21V8l8-5 8 5v13M2 21h20M9 21v-6h6v6M9 10h.5M14.5 10h.5"/>',
   globe:
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
@@ -150,37 +155,67 @@ $('#homeCommittees').innerHTML = B.committees
   .join('')
 /* board */
 const COLS = [
-  ['committee', '委員會審查中'],
-  ['consolidation', '彙整與協商'],
-  ['third', '三讀通過'],
-  ['promulgated', '總統公布'],
+  ['committee', '委員會審查中', '立委分組逐筆看', 'book'],
+  ['consolidation', '彙整與協商', '整理結果、談分歧', 'talk'],
+  ['third', '三讀通過', '院會已做決定', 'vote'],
+  ['promulgated', '總統公布', '可查正式公布文件', 'notice'],
 ]
+const billNames = {
+  '116-general': ['116 年中央總預算', 'building'],
+  '116-affiliated': ['116 年國營事業與基金', 'factory'],
+  '115-general': ['115 年中央總預算（公務）', 'building'],
+  '115-affiliated': ['115 年國營事業與基金', 'factory'],
+  '115-supplementary': ['115 年中央追加預算', 'calc'],
+  '114-general': ['114 年中央總預算', 'building'],
+  '114-supplementary': ['114 年中央追加預算', 'calc'],
+  '113-supplementary': ['113 年中央追加預算', 'calc'],
+  'special-resilience': ['經濟、民生與國安韌性', 'heart'],
+  'special-forward': ['前瞻基礎建設第 5 期', 'train'],
+  'special-typhoon': ['丹娜絲颱風與豪雨重建', 'rain'],
+  'special-mataian': ['花蓮馬太鞍溪災後重建', 'rain'],
+  'special-defense': ['115 年國防採購', 'shield'],
+}
+function stamp(icon) {
+  return `<span class="seal"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg></span>`
+}
 let stage = ''
 function matchesBill(b, q) {
-  return [b.title, b.type, b.summary, b.billNo].some((v) => v.includes(q))
+  return [b.title, b.type, b.summary, b.billNo, billNames[b.slug]?.[0] || ''].some((v) => v.includes(q))
 }
 function renderBoard() {
   const q = $('#billSearch').value.trim()
-  $$('#stageFilter button').forEach((b) => b.setAttribute('aria-pressed', stage === b.dataset.stage))
-  $('#boardCols').innerHTML =
-    COLS.filter(([id]) => !stage || stage === id)
-      .map(([id, label]) => {
-        const items = B.bills.filter((b) => b.stage === id && matchesBill(b, q))
-        if (!items.length) return ''
-        return `<div class="col"><h3>${label} <span class="count">${items.length} 案</span></h3>${items.map((b) => `<button class="bill" data-bill="${b.slug}"><b>${b.title}</b><span class="amt">${b.amount}</span><span>${b.type}</span></button>`).join('')}</div>`
-      })
-      .join('') || '<p>沒有符合的預算案。試試其他關鍵字或切換階段。</p>'
+  const matches = B.bills.filter(b => matchesBill(b, q))
+  $$('#stageFilter button').forEach(button => {
+    const id = button.dataset.stage
+    button.setAttribute('aria-pressed', stage === id)
+    button.querySelector('strong').textContent = matches.filter(b => !id || b.stage === id).length
+  })
+  const cards = COLS.filter(([id]) => !stage || stage === id).flatMap(([id, label]) =>
+    matches.filter(b => b.stage === id).map(b => {
+      const [name, icon] = billNames[b.slug] || [b.title, 'book']
+      const step = COLS.findIndex(([key]) => key === id) + 1
+      return `<button class="bill" data-bill="${b.slug}">
+        <span class="slip">${stamp(icon)}<span>${b.type}<b>${name}</b></span></span>
+        <span class="amt">${b.amount}</span>
+        <span class="slip-end"><span class="pins" aria-hidden="true">${COLS.map((_, n) => n < step ? '●' : '○').join(' ')}</span>${label}<span aria-hidden="true">↗</span></span></button>`
+    }))
+  $('#boardCount').textContent = `顯示 ${cards.length} 張預算卡`
+  $('#boardCols').innerHTML = cards.join('') || '<p>找不到預算案，試試其他關鍵字或選「全部」。</p>'
 }
-$('#stageFilter').innerHTML = [['', '全部'], ...COLS]
-  .map(([id, label]) => `<button data-stage="${id}">${label}</button>`)
+$('#stageFilter').innerHTML = [['', '全部', '按進度篩選'], ...COLS]
+  .map(([id, label, hint, icon]) => `<button data-stage="${id}">${icon ? stamp(icon) : ''}<span>${label}<small>${hint}</small></span><strong></strong></button>`)
   .join('')
 $('#stageFilter').onclick = (e) => {
-  if (e.target.matches('button')) {
-    stage = e.target.dataset.stage
-    renderBoard()
-  }
+  const button = e.target.closest('button')
+  if (!button) return
+  stage = button.dataset.stage
+  renderBoard()
 }
 $('#billSearch').oninput = renderBoard
+$('#showCharts').onclick = () => {
+  $('#charts').focus()
+  $('#charts').scrollIntoView()
+}
 renderBoard()
 let official = null
 function statusText(b) {
@@ -189,14 +224,49 @@ function statusText(b) {
     ? `${status}（${official.ok ? '擷取於' : '最新擷取失敗，保留至'}${new Date(official.updatedAt).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' })}）`
     : `${b.official}（${B.asOf} 整理）`
 }
+const milestone = {
+  '行政院函送立法院': '行政院把下一年的收支計畫送到立法院。',
+  '函送立法院': '行政院送來預算，請立委審查。',
+  '一讀付委': '院會決定交給委員會仔細看。',
+  '分送各委員會': '8 個委員會按業務分工，分別審查。',
+  '法定完成期限': '這是依法應審完的日期，實際進度要看三讀紀錄。',
+  '國防部完成初審': '國防部這部分先審完，還有 40 案留待協商。',
+  '普發現金先予動支決議': '同意先動用普發現金的經費，整份預算還沒三讀。',
+  '初審保留送協商': '委員會把整案留給黨團繼續談。',
+  '三讀': '立法院院會完成最後一讀。',
+  '三讀通過': '立法院院會通過預算，接著等總統公布。',
+  '覆議維持原決議': '行政院請立法院再考慮一次，結果沒有改變。',
+  '總統公布': '預算正式公布。要查花了多少，還要看執行資料。',
+}
+function timeline(b) {
+  const events = [...b.dates]
+  if (b.deadline) events.push([b.deadline, '法定完成期限'])
+  return `<ol class="events">${events.sort(([a], [b]) => a.localeCompare(b)).map(([date, name]) =>
+    `<li class="${name === '法定完成期限' ? 'limit' : ''}">
+      <time datetime="${date}">${date.slice(0,4)}<b>${date.slice(5).replace('-', '/')}</b></time>
+      <span><b>${name}</b>${milestone[name] || ''}</span></li>`).join('')}</ol>`
+}
+function people(b) {
+  const current = b.slug === '116-general'
+  return `<h3>${current ? '誰在審這筆錢？' : '預算由誰審？'}</h3>
+    <p><b>召集委員（召委）</b>安排開會審哪些項目。委員可以提案、問官員，召委不能單獨決定刪多少。</p>
+    ${current ? `<p class="note">第 11 屆第 6 會期・選一組看召委黨籍、全體委員和排審。</p>
+    <div class="reviewers">${B.committees.map(c =>
+      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name]) => name).join('、')}</small></span></button>`).join('')}</div>` :
+      '<p class="note">這張卡沒有逐筆核對當時的審查名單。下方連到第 11 屆第 6 會期，不能據此推論誰投了哪一票。</p>'}
+    <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能留給黨團協商，再交院會決定。</p>
+    <div class="actions"><a href="#party">看各黨席次與召委分配 →</a><a href="#committees">查委員與排審 →</a></div>`
+}
 function billDrawer(b) {
   const url = new URL(location.href)
   url.hash = 'board/' + b.slug
   if (location.href !== url.href) history.replaceState(null, '', url)
   openDrawer(`<p class="kicker">${b.type} · ${COLS.find(([id]) => id === b.stage)[1]}</p><h2 id="drawerTitle">${b.title}</h2>
-<div class="nums"><div><b>${b.amount}</b><span>${b.note}</span></div><div><b id="billStatus" data-slug="${b.slug}">${esc(statusText(b))}</b><span>送審提案欄位，可能落後最新進度（編號 ${b.billNo}）</span></div></div>
-<p class="note">看板與下列摘要整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '多張卡片共用此案號，官方狀態無法分辨個別項目。' : ''}</p>
-<p>${b.summary}</p><h3>關鍵日期</h3><ul class="list">${b.dates.map((d) => `<li><b>${d[0]}</b> ${d[1]}</li>`).join('')}${b.deadline ? `<li><b>${b.deadline}</b> 法定完成期限</li>` : ''}</ul>
+<div class="nums"><div><b>${b.amount}</b><span>${b.note}</span></div><div><b id="billStatus" data-slug="${b.slug}">${esc(statusText(b))}</b><span>立法院送審時的紀錄，進度可能較舊（編號 ${b.billNo}）</span></div></div>
+<p class="note">看板和時間軸整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '幾筆預算共用案號，要分開看各自審到哪一步。' : ''}</p>
+<p>${b.slug === '116-general' ? '政府規劃 2027 年要收多少、花多少。歲入是預計收到的錢，歲出是預計要花的錢。8 個委員會還在分組審查，國防預算也在這一案裡。' : b.summary}</p>
+<h3>這案走到哪裡？</h3>${timeline(b)}
+${people(b)}
 <p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
 ${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個真實案例，換你審審看 →</a></p>' : ''}
 <h3>自己核對</h3>
@@ -260,23 +330,27 @@ function renderCommittees() {
  <p class="status">${c.status}</p>${progress(c.stageIdx)}
  <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b><br><span class="note">${v[1]}</span></span>`).join('')}</div>
  <p>${c.money}</p><div>${partyBar(ms)}</div>
- <details class="roster"><summary>看委員名單與民間評鑑</summary><p class="note">委員共 ${ms.length} 人，點名字看細節。依本期名單對照上期公督盟評鑑：優秀 ${ms.filter((m) => B.ccw.excellent.includes(m.name)).length} 人、待觀察 ${ms.filter((m) => B.ccw.watch.includes(m.name)).length} 人（${B.ccw.session}民間評鑑）。</p>
+ <div class="roster" hidden>
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div>
- </details><details><summary>審查進度與下一次排審</summary><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
- ${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></details>
- <p><button data-committee="${c.slug}">看委員會細節</button> <button class="watch" data-watch="${c.name}">關注</button></p></article>`
+ </div>
+ <div class="actions"><button data-committee="${c.slug}">看 ${ms.length} 位委員與議程 →</button><button class="watch" data-watch="${c.name}">關注</button></div></article>`
     })
     .join('')
   applyMemberFilter()
   renderSubs()
 }
+function backToBill() {
+  const slug = location.hash.split('/')[1]
+  return location.hash.startsWith('#board/') && B.bills.some(b => b.slug === slug)
+    ? `<button data-bill="${slug}">← 回預算案</button>` : ''
+}
 function committeeDrawer(c) {
   const ms = MEMBERS[c.slug] || []
-  openDrawer(`<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
+  openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
 <p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b>（${v[1]}）</span>`).join('')}</div>
 <p>${c.money}</p><div><h3>目前進度</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
-${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；進度來源：中央社、自由時報等公開報導與IVOD會議預報，查證日2026-12-19。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
@@ -285,7 +359,7 @@ function memberDrawer(name, slug) {
   const m = (MEMBERS[slug] || []).find((x) => x.name === name)
   if (!m) return
   const conv = c.conveners.some((v) => v[0] === name)
-  openDrawer(`<h2 id="drawerTitle"><span class="dot p-${m.party}"></span>${name}${ccwBadge(name)}</h2>
+  openDrawer(`${backToBill()} <button data-committee="${c.slug}">← 回${c.short}委員會</button><h2 id="drawerTitle"><span class="dot p-${m.party}"></span>${name}${ccwBadge(name)}</h2>
  <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>委員會：</b>${c.name}</li><li><b>是否召委：</b>${conv ? '是，本會期召集委員' : '否'}</li>
  <li><b>民間評鑑：</b>${B.ccw.excellent.includes(name) ? '公督盟' + B.ccw.session + '優秀立委' : B.ccw.watch.includes(name) ? '公督盟' + B.ccw.session + '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
  <p class="note">名單來源：立法院議事系統。</p><p><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109" target="_blank" rel="noopener">查立委資料與聯絡方式</a>　<a href="${ratings}" target="_blank" rel="noopener">公督盟第 5 會期原圖</a></p>`)
@@ -306,7 +380,7 @@ $$('.filters button').forEach(
   (b) =>
     (b.onclick = () => {
       partyFilter = b.dataset.party
-      $$('.filters button').forEach((x) => x.classList.toggle('on', x === b))
+      $$('.filters button').forEach((x) => x.setAttribute('aria-pressed', x === b))
       applyMemberFilter()
     }),
 )
@@ -324,7 +398,7 @@ function applyMemberFilter() {
   })
   $('#memberResult').textContent = q || partyFilter ? `找到 ${shown} 位委員` : ''
   $$('#committeeList .committee').forEach((card) => {
-    card.querySelector('.roster').open = Boolean(q || partyFilter)
+    card.querySelector('.roster').hidden = !q && !partyFilter
     const any = [...card.querySelectorAll('.member')].some((b) => b.style.display !== 'none')
     card.style.display = any ? '' : 'none'
   })
@@ -333,43 +407,54 @@ function applyMemberFilter() {
 $('#ccwBox').innerHTML =
   `<p><b>${B.ccw.session}</b>：優秀立委30名、待觀察4名（柯建銘、謝龍介、林德福、丁學忠），優秀黨團幹部從缺。</p><p>${B.ccw.excellentNote}</p><p>${B.ccw.stats}</p><p class="note">這是公民監督國會聯盟的民間評鑑（含質化指標與資訊揭露門檻），與官方事實分開呈現，公布有時間差。委員會分組採第 6 會期，評鑑採第 5 會期。</p><p>${link("完整評鑑原圖", ratings)} · ${link("公督盟說明", "https://ccw.org.tw/index.php/news/20261007")}</p><details><summary>查 30 位優秀立委</summary><p>${B.ccw.excellent.join("、")}</p></details>`
 /* classroom */
-const CLASS = [
-  [
-    '預算的一生',
-    '行政院編列 → 送立法院 → 一讀付委（交委員會）→ 8組分工審查 → 財政委員會彙整 → 朝野協商 → 院會二讀、三讀 → 總統公布 → 執行 → 審計部查決算。就像家庭預算：先寫計畫、全家討論、定案後照著花、年底對帳。',
-  ],
-  [
-    '錢去哪了？',
-    '116年度歲出3兆9,266億：社會福利30.3%最大，經濟發展19.3%、國防17.4%、教育科學文化15.6%。很多是法律規定的義務支出（年金、健保撥補、地方補助），能自由刪減的空間比想像中小。',
-  ],
-  [
-    '刪減、凍結、主決議差在哪？',
-    '刪減：錢直接拿掉。凍結的錢仍列在預算內，須符合決議條件才能用。主決議：立法院的正式要求。附帶決議／建請：建議性質，拘束力較弱。統刪：不逐項、整體砍一個額度。',
-  ],
-  [
-    '名詞小字典',
-    '付委：交給委員會審查。出委員會（出委）：委員會這關審完送下一關，是口語簡稱，不代表通過。審竣：審查完畢。保留：談不攏，先留著送協商。詢答：立委問、官員答。召委：召集委員，負責排審。',
-  ],
-  [
-    '誰負責什麼？',
-    '行政院與主計總處編預算；召委排審；黨團協商談保留案；立法院長召集協商；院會表決；總統公布；審計部事後查帳。預算案由行政院提出，沒有黨派；負責的是審查端的召委與黨團。',
-  ],
-  [
-    '逾期會怎樣？',
-    '預算法規定總預算應於年度開始前一個月完成審議。若未依限完成，新增計畫與新興資本支出原則上要等審完才能用，經立法院同意等情形有例外。詳見<a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=T0020001">預算法第 54 條</a>。',
-  ],
-  [
-    '常見迷思',
-    '迷思一：凍結會減少預算總額嗎？凍結只限制動用，有些決議還要求取得同意。迷思二：提案刪很多等於真的刪很多。要看初審與三讀結果。迷思三：預算沒過政府就停擺。延續性經費可先動支，但新計畫受影響。',
-  ],
-  [
-    '查證工具箱',
-    '先看<a href="https://watchmoney.ccw.org.tw/">預算監督平台</a>的提案，再到<a href="https://ppg.ly.gov.tw/">立法院議事系統</a>查決議。若想聽現場怎麼說，可查<a href="https://ivod.ly.gov.tw/">議事影音</a>。',
-  ],
+function signs(id, links) {
+  $(id).innerHTML = links.map(([icon, href, title, hint]) =>
+    `<a href="${href}">${stamp(icon)}<span>${title}<small>${hint}</small></span><span aria-hidden="true">↗</span></a>`).join('')
+}
+signs('#whoLinks', [
+  ['vote', '#party', '各黨有幾席？', '席次、召委與政黨立場'],
+  ['talk', '#act', '我也能發聲嗎？', '找立委、旁聽或提議'],
+  ['building', 'https://www.ly.gov.tw/Pages/List.aspx?nodeid=109', '找立委聯絡方式', '到立法院查官方名單'],
+])
+signs('#studyLinks', [
+  ['book', '#budget', '讀一段院會紀錄', '看懂先予動支'],
+  ['calc', '#school', '算算校舍補強費', '兩份提案能加起來嗎？'],
+  ['talk', '#act', '我能做什麼？', '把問題交給立委'],
+])
+const lifeCycle = [
+  ['calc', '編列', '行政院提出明年的收支計畫。'],
+  ['book', '一讀付委', '院會交給委員會，立委問、官員答，叫做詢答。'],
+  ['talk', '彙整與協商', '財政委員會整理各組結果。談不攏的提案可先保留，讓黨團再談。'],
+  ['vote', '二讀、三讀', '院會審議、做決定。看到刪減提案，還要查最後通過多少。'],
+  ['notice', '公布與執行', '總統公布後，機關按規定使用經費。'],
+  ['scale', '決算與審核', '政府整理實際收支，審計部再查帳。'],
 ]
-$('#classGrid').innerHTML = CLASS.map(
-  ([q, answer]) => `<details><summary>${q}</summary><p>${answer}</p></details>`,
-).join('')
+$('#classGrid').innerHTML = `
+  <section class="money-lab">
+    <div><h2>同樣是 20 萬，刪掉跟凍結差在哪？</h2>
+    <p>假設校舍修繕編了 100 萬。選一種決議，看看剩下多少。</p>
+    <div class="actions" role="group" aria-label="試算修繕預算"><button>照列</button><button>刪減 20 萬</button><button>凍結 20 萬</button></div></div>
+    <div id="demo" aria-live="polite"></div>
+  </section>
+  <p>如果立法院只要求機關交一份進度報告，這種要求可寫在「主決議」裡。要看原文有沒有另外限制用錢。</p>
+  <h2>一筆總預算，從提案到查帳</h2>
+  <ol class="cycle">${lifeCycle.map(([icon, title, text], i) =>
+    `<li>${stamp(icon)}<h3>0${i+1}　${title}</h3><p>${text}</p></li>`).join('')}</ol>
+  <div class="grid2"><section class="card"><h3>逾期會停擺嗎？</h3>
+    <p>總預算應在年度開始前一個月審完。來不及時，部分原有計畫仍可繼續，新計畫原則上要等預算通過，法律另有例外。</p>
+    ${link('預算法第 51、54 條', 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=T0020001')}</section>
+    <section class="card"><h3>哪裡能查原文？</h3><p>想核對一則新聞，先找提案，再對照決議。如果兩者不同，也可以回看會議現場。</p>
+    <div class="actions">${link('預算監督平台', 'https://watchmoney.ccw.org.tw/')}${link('立法院決議', 'https://ppg.ly.gov.tw/')}${link('議事影音', 'https://ivod.ly.gov.tw/')}</div></section></div>
+  <a href="#board">到看板查 116 年收支，看看哪一項規模最大 →</a>`
+const demoButtons = $$('.money-lab button')
+function compare(index) {
+  demoButtons.forEach((b,i) => b.setAttribute('aria-pressed', i === index))
+  $('#demo').innerHTML = `<b>預算留了 ${index === 1 ? 80 : 100} 萬</b>
+    <div class="blocks" data-mode="${index}" aria-hidden="true">${'<i></i>'.repeat(10)}</div>
+    每格 10 萬。${['原案通過，100 萬都保留。','空白的 2 格刪掉了，只剩 80 萬。','斜線的 2 格還在預算裡。80 萬可按計畫用，另 20 萬要先符合決議條件。'][index]}`
+}
+demoButtons.forEach((b, i) => b.onclick = () => compare(i))
+compare(2)
 /* participation */
 const ACT = [
   [

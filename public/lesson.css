@@ -1,0 +1,152 @@
+.journey {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 22px 4%;
+}
+.journey h2, .journey p, .city h1, .lesson-title h1 { margin: 0 }
+.journey small { color: #eee9df }
+.journey ol, .moves {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  list-style: none;
+  padding: 0;
+}
+.journey li { position: relative }
+.journey li:not(:last-child)::before {
+  position: absolute;
+  content: "";
+  top: 26px;
+  left: 50%;
+  width: 100%;
+  border-top: 3px dashed #aaa59d;
+
+}
+.journey li:first-child::before { border-color: var(--orange) }
+.journey button {
+  position: relative;
+  padding: 0;
+  width: 100%;
+  color: inherit;
+  border: none;
+  background: transparent;
+}
+.journey button small { display: block; font-size: .84rem; font-weight: 500 }
+.journey svg, .lesson-art g {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.journey svg {
+  display: block;
+  margin: 4px auto 7px;
+  padding: 9px;
+  width: 48px;
+  background: var(--ink);
+  border: 2px solid #aea89f;
+  border-radius: 50%;
+}
+.journey button:hover:not(:disabled) { background: transparent }
+.journey li:first-child svg { background: var(--paper); color: var(--ink); border-color: var(--paper) }
+.journey [aria-current] svg { color: var(--ink); background: var(--orange); border-color: var(--orange) }
+.journey [aria-current] small { color: #ff9964; font-weight: 800 }
+.journey button:is([aria-pressed=true],:hover) svg { outline: 2px solid white; outline-offset: 3px }
+.journey-note, .wallet, .decision-line, .lesson-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journey-note, .decision-line { border-top: 1px solid #837f78; padding-top: 14px; flex-wrap: wrap }
+.journey-note a, .journey-note b { color: #ff9964 }
+.journey-note b { margin-right: .7em }
+.journey-note p { flex: 1 1 30em }
+.lesson-title { margin-top: 22px; justify-content: flex-start }
+.lesson-art { width: clamp(60px, 10vw, 112px); flex: none }
+.lesson .fact { grid-template-columns: 10em 1fr }
+.lesson .fact:first-child { font-size: 1.12em; font-weight: 700 }
+.lesson .steps .evidence-item::before { background: var(--orange) }
+.lesson .evidence-item { padding: 1em 0; border-top: 1px solid var(--rule) }
+.lesson .steps h3 { background: #f1ede5; margin-bottom: 10px; padding: 6px }
+.lesson .steps .evidence-item:target, .lesson .evidence-item:focus-within { background: #fff4df }
+.moves { grid-template-columns: repeat(3,1fr); margin-bottom: 0; gap: 3px }
+.moves li { padding: 8px 0; background: #eee9df; font-weight: 800; text-align: center }
+.moves [aria-current] { background: var(--orange) }
+.city .line { margin: 0 0 12px }
+.city #arena { border-radius: 0; border-top: 3px solid; padding: clamp(12px,2.2vw,22px) }
+.city .wallet { background: var(--ink); color: var(--paper); padding: 10px; position: sticky; top: 0; z-index: 2 }
+.city #balance { padding: 0; background: transparent; flex: none }
+#coins { display: flex; gap: 4px }
+#coins i {
+  width: clamp(10px,3vw,22px);
+  aspect-ratio: 1;
+  border: 1px solid #98948c;
+  border-radius: 50%;
+}
+#coins .held { background: var(--orange); border-color: var(--orange); box-shadow: inset 0 0 0 2px var(--ink) }
+.city .area { gap: 8px }
+.city .allocation { grid-template-columns: 1fr auto; gap: 4px }
+.city .allocation .actions { gap: 4px }
+.city .allocation.urgent { background: #ffdfbf }
+.city .ticks { margin: 4px 0 0 }
+.city .ticks i { max-width: 34px; width: 15%; height: 12px }
+.city .allocation output { min-width: 1.25em }
+.city #arena label { display: block; border-top: 1px solid var(--rule); padding-top: 10px }
+.city #arena select { display: inline-block; margin: 4px; min-height: 44px }
+.city .decision-line button { background: var(--orange); color: var(--ink); border: 2px solid }
+.city .decision-line button:hover { background: var(--ink); color: white }
+@media (max-width: 540px) {
+  .city .decision-line button { width: 100% }
+  .city .allocation button { width: 44px }
+  .city .area svg { width: 23px; height: 23px }
+  .city .area { gap: 4px; flex-wrap: wrap }
+  .city #arena .allocation { padding: 8px 0 }
+  .city .wallet { gap: 4px; flex-wrap: wrap }
+  #coins { gap: 3px }
+  .moves { font-size: .95rem }
+  .journey { padding: 16px 3% }
+  .journey .line { gap: 2px }
+  .journey svg { width: 40px; padding: 7px }
+  .journey li:not(:last-child)::before { top: 23px }
+  .journey button small { font-size: .8rem }
+  .lesson .fact:first-child { font-size: 1em }
+}
+@media (min-width: 760px) {
+  .city #arena .allocation > div:first-child {
+    display: grid;
+    grid-template-columns: 11em 1fr 11em;
+    align-items: center;
+    gap: 12px;
+  }
+  .city .allocation .ticks { margin: 0 }
+  .city .allocation .ticks i { height: 20px }
+  .city .allocation small { font-size: 1rem }
+}
+@media (max-width: 400px) {
+  .city .line { gap: 4px }
+  .city .line b { font-size: .9rem }
+}
+.first-move { padding: .6em .9em; background: #fff; border-left: 5px solid var(--orange) }
+.rent-years, .rent-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.rent-range {
+  grid-template-columns: repeat(2, 1fr);
+  background: #f1ede5;
+  padding: .8rem;
+  gap: .5em;
+  margin-bottom: .7em;
+}
+.rent-range div + div { border-left: 2px dashed #938877; padding-left: .5em }
+.rent-range b { display: block; font-size: 1.18em; color: #a3330a }
+.rent-years .evidence-item { padding: 0; border: 0 }
+.rent-years h3 { background: var(--ink); color: white; padding: .4em .75em; border-top: 5px solid var(--orange); margin: 0 }
+@media (max-width: 400px) {
+  .rent-range { padding: .5rem; font-size: 1rem }
+  .rent-range b { font-size: 1em }
+  .city .wallet { justify-content: center }
+  #coins i { width: 16px }
+}

@@ -2,7 +2,7 @@ const main = $('#main')
 const topics = {
   rent: [
     '租金補貼',
-    '115、116 年度何時能申請？',
+    '今年來不及申請租金補貼，明年何時能再申請？',
     '國土署公告',
     '租屋 租金 房租 租補 租房 住宅 補貼 房客',
   ],
@@ -155,9 +155,7 @@ function caseLesson(slug) {
     <div class="case-note">
       <b>五案都曾凍結。你覺得理由充分嗎？</b>
       <p>這組案例不能代表全部預算。AI 依立法院文件選案、摘要和出題，未經獨立人工審稿。</p>
-      <details><summary>怎麼查證？</summary>
-        <p>點頁碼看原件。機關報告在決議後才提出，這裡先並列兩方說法，方便你比較。網站不會用 AI 評分，也不會儲存你的選擇。${link('選案與查證方法', docs + '#practice')}</p>
-      </details>
+      <p>下面兩段都出自同一份機關報告。決議和事後答覆可以對照，不能當成兩份獨立證據。${link('怎麼核對？', docs + '#practice')}</p>
     </div>
     <div class="case-voices">
       <div><h2>審查時問了什麼？</h2><p>${item.issue}</p>${link('決議摘要第 ' + item.issuePage + ' 頁', pdf + '#page=' + item.issuePage)}</div>
@@ -165,14 +163,15 @@ function caseLesson(slug) {
     </div>
     <section id="vote"><h2 tabindex="-1">如果是你，這筆錢該怎麼審？</h2>
     <p>不計分、不記名。選完對照凍結的金額和條件，再想想有沒有更好的做法。</p>
-    <details><summary>照列、凍結、減列，差在哪？</summary>
-      <p>照列是保留原金額。凍結是先保留這筆錢，等符合條件再用。減列是把金額減少。也可以先不下結論。</p>
-    </details>
+    <p class="note">照列就保留原金額。凍結是有條件才能用，減列則是把金額減少。</p>
     <div class="vote-options">${choices.map(label => `<button aria-pressed="false">${label}</button>`).join('')}</div>
     <button class="skip">不選，直接看決議 ↓</button></section>
     <section id="decisionResult" hidden>
       <p id="yourChoice"></p><p id="reflection"></p><h2 tabindex="-1">立法院決定凍結 ${item.amount}</h2>
       <p>這筆錢仍在預算裡，符合條件後才能用。${item.condition}</p>
+      <p class="note">${item.slug === 'uniform'
+        ? '案名只列決議編號，程式無法核對金額。請比對' + link('陸軍報告第 3 頁', pdf + '#page=3') + '。'
+        : '2026 年 12 月 19 日核對，凍結金額與立法院案名相符。'} ${link('看核對範圍', docs + '#practice')}</p>
       <h3>後來呢？</h3>
       <p>${item.date}機關發函送出報告。${item.outcome}</p>
       <p class="note">查到 2026 年 12 月 19 日。未核實個別支出或最終成效。</p>
@@ -207,6 +206,13 @@ function caseLesson(slug) {
   }
 }
 
+const journey = [
+  ['提出', '行政院先把明年想做的事和需要的錢列成清單，送到立法院。', '<path d="M5 2h10l4 4v16H5zM14 2v5h5M8 11h8m-8 4h8m-8 4h5"/>'],
+  ['審查', '8 個委員會分頭審查。即使其中一組審完了，整份預算還沒過關。', '<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6M10 7v6"/>'],
+  ['彙整', '財政委員會把各組的結果整理在一起。有爭議的部分，可能還要由黨團協商。', '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>'],
+  ['三讀', '院會審議後，三讀通過才能確定立法院最後同意的金額。', '<path d="M5 12l5 5L20 6M3 21h18"/>'],
+  ['公布', '總統公布預算後，還要看各筆經費的使用條件。例如被凍結的錢，得先解凍才能用。', '<path d="M2 9h5l13-6v16L7 13H2zM7 9v4l2 8H5l-2-8"/>'],
+]
 function home() {
   main.innerHTML = `<div class="hero">
  <div class="mast"><span>立法院預算案看板</span><i></i><span>公民小教室</span></div>
@@ -215,13 +221,20 @@ function home() {
  <form class="search"><input id="q" aria-label="搜尋生活議題、預算案或立委" type="search" maxlength="200" placeholder="搜議題、預算、立委"><button>搜尋 ↗</button></form>
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
  <img src="street.svg" alt="" class="street"></div>
- <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，該不該刪？</b><span>試審 5 個凍結案 →</span></a>
- <div class="road"><div><b>116 年度總預算</b><small>${B.asOf} 整理</small></div>
- <ol aria-label="總預算審議流程"><li>提出</li><li aria-current="step">委員會審查中</li><li>彙整協商</li><li>三讀</li><li>公布</li></ol>
- <a href="#board">查看預算案 →</a></div>
+ <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，你會先問什麼？</b><span>試審 5 個凍結案 →</span></a>
+ <section class="journey">
+ <div class="line"><h2>116 年度總預算</h2><small>整理於 ${B.asOf}</small></div>
+ <ol aria-label="總預算審議流程">${journey.map(([name,,icon], i) =>
+   `<li ${i === 1 ? 'aria-current="step"' : ''}><button data-journey="${i}" aria-pressed="${i === 1}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}<small>${i === 0 ? '已完成' : i === 1 ? '進行中' : '未到'}</small></button></li>`).join('')}</ol>
+ <div class="journey-note"><p aria-live="polite"><b>委員會審查中</b>${journey[1][1]}</p><a href="#board/116-general">看這筆預算 →</a></div>
+ </section>
  <div class="grid"><div><div id="results" aria-live="polite"></div>
  <details><summary>這些主題怎麼選？</summary>四個教學主題依序帶你查期限、辨識同名給付、核對併案和閱讀決議。生活議題依教學目的選取，沒有按政黨或點閱數排名。搜尋是關鍵字比對，不能判斷新聞真偽。</details></div>
  <div><aside id="quiz"></aside><a class="play" href="#game"><span><b>換你當市長</b><br>10 枚籌碼，3 回合。你會怎麼分？</span><span aria-hidden="true">↗</span></a></div></div>`
+  $$('.journey button').forEach((btn, i) => btn.onclick = () => {
+    $$('.journey button').forEach(b => b.setAttribute('aria-pressed', b === btn))
+    $('.journey-note p').innerHTML = '<b>' + ['行政院提出', '委員會審查中', '彙整與協商', '院會三讀', '總統公布'][i] + '</b>' + journey[i][1]
+  })
   quiz(0)
   $('#q').value = query
   results()
@@ -285,12 +298,13 @@ function draw() {
     plan = g.phase === 'plan',
     finished = g.phase === 'end',
     end = finished && g.round === 3
-  main.innerHTML = `<article><div class="line"><h1>換你當市長</h1><b>${g.hard ? '進階・' : ''}第 ${g.round} / 3 回合</b></div>
- <p>虛構城市經營遊戲。每回合有 10 枚籌碼，三回合合計最多守住 9 項服務。${g.hard ? '進階局最後一回合的基本需求升為 8 枚。' : ''}</p>
- <div class="turns" aria-label="回合進度">${[1, 2, 3].map((n) => `<span class="${n <= g.round ? 'played' : ''}">第 ${n} 回合　${g.scores[n - 1] !== undefined ? g.scores[n - 1] + '/3 分' : '事件 +' + (n + 1)}</span>`).join('')}</div>
+  main.innerHTML = `<article class="city"><div class="line"><h1>換你當市長</h1><b>${g.hard ? '進階・' : ''}第 ${g.round} / 3 回合　累積 ${g.total} 分</b></div>
+ <p>每回合 10 枚籌碼。事件發生後，校舍、醫院、公車各自湊滿需求就各得 1 分。</p>
+ <ol class="moves" aria-label="本回合步驟">${['排預算', '救急', '看結果'].map((n,i) => `<li ${i === (plan ? 0 : finished ? 2 : 1) ? 'aria-current="step"' : ''}>${i+1}　${n}</li>`).join('')}</ol>
  <div id="arena" tabindex="-1"></div>
  ${end ? `<section class="takeaway"><h2>換成真的國家預算呢？</h2><p>遊戲裡，你可以自己分配籌碼。現實中，中央政府的錢由行政院編列，再送立法院審議。如果有立委提議刪掉校舍補強費，學校就拿不到錢了嗎？</p><a href="#school">看模擬提案如何變成決議 →</a></section>` : ''}
- <details><summary>怎麼玩？</summary><p>先分配三項基本服務。事件額外需求依序為 2、3、4 枚。留下的籌碼可救急，也能花 2 枚替一個部門永久升級，讓它從當下開始每回合多 1 枚效力，下一回合自動少編 1 枚。投入後不能跨部門挪用，剩餘籌碼不累積。每回合達標一項得 1 分。</p><p>這裡簡化了預算程序，市長無法在現實中單獨決定立法院審議的中央預算。</p></details>
+ <div class="turns" aria-label="回合進度">${[1, 2, 3].map((n) => `<span class="${n <= g.round ? 'played' : ''}">第 ${n} 回合<br>${g.scores[n - 1] !== undefined ? g.scores[n - 1] + '/3 分' : '救急需 ' + (n + 1) + ' 枚'}</span>`).join('')}</div>
+ <p class="note">每回合重新發 10 枚，餘額不累積。${g.hard ? '進階局最後一回合基本需求增加到 8 枚。' : ''}這是虛構城市的模擬遊戲。現實中由行政院編列中央政府總預算，送立法院審議。</p>
  ${g.history.length ? '<h2>城市日誌</h2>' + g.history.map((x) => '<p>' + x + '</p>').join('') : ''}
  <div class="actions"><button id="reset">${g.hard ? "回普通局" : "重新開局"}</button><a href="#school">試算校舍補強預算（模擬案例）</a></div></article>`
   $('#reset').onclick = () => start()
@@ -307,26 +321,32 @@ function draw() {
       }
     }
   } else {
-    arena.innerHTML = `<div class="line"><h2>${plan ? '分配市政經費' : events[g.event][0]}</h2></div>
-  <p>${plan ? '預報：' + g.bets.map((i) => areas[i]).join('或') + '將多需要 ' + g.extra + ' 枚。' + (g.round === 1 ? '最後一回合的事件會多需要 4 枚。現在升級可省下未來的經費。' : '保留籌碼可以救急。') : '需要' + events[g.event][1] + '，' + areas[g.event % 3] + '需求已增加 ' + g.extra + ' 枚。按「＋」投入剩餘籌碼，盡量補足缺口。'}</p>
-  <div class="game-controls"><b id="balance" aria-live="polite"></b><button class="primary" id="commit">${plan ? '確定分配，揭曉事件' : '結算本回合'}</button></div>
+    arena.innerHTML = `<h2>${plan ? '要留多少籌碼救急？' : events[g.event][0]}</h2>
+  <p>${plan ? `這回合，<b>${g.bets.map((i) => areas[i]).join('或')}會多需要 ${g.extra} 枚</b>。基本用量已排好。按 ＋ 投入、按 − 收回。揭曉後只能用手上剩的籌碼救急。` : `為了${events[g.event][1]}，<b>${areas[g.last]}多需要 ${g.extra} 枚</b>。按 ＋ 補滿空格，再看結果。`}</p>
+  <div class="wallet"><b id="balance" aria-live="polite"></b><span id="coins" aria-hidden="true"></span></div>
   ${areas
     .map(
       (
         area,
         i,
-      ) => `<div class="allocation"><div><div class="area"><svg viewBox="0 0 24 24" aria-hidden="true">${areaIcons[i]}</svg><b>${area}</b>　需要 ${g.cost[i]} 枚</div><div class="ticks" aria-hidden="true" id="ticks${i}"></div><small id="gap${i}"></small></div>
+      ) => `<div class="allocation ${!plan && i === g.last ? 'urgent' : ''}"><div><div class="area"><svg viewBox="0 0 24 24" aria-hidden="true">${areaIcons[i]}</svg><b>${area}</b><small>需 ${g.cost[i]} 枚</small></div><div class="ticks" aria-hidden="true" id="ticks${i}"></div><small id="gap${i}"></small></div>
   <div class="actions"><button aria-label="${area}減少一枚" id="minus${i}">−</button><output id="num${i}"></output><button aria-label="${area}增加一枚" id="plus${i}">＋</button></div></div>`,
     )
     .join('')}
-  ${plan && g.round < 3 ? '<label>花 2 枚升級，這一局每回合多 1 枚效力<select id="up"><option value="-1">先不升級</option>' + areas.map((a, i) => (g.bonus[i] ? '' : '<option value="' + i + '">升級' + a + '</option>')).join('') + '</select></label>' : ''}
-  <p id="tip" role="status"></p>`
+  ${plan && g.round < 3 ? '<label><b>想試試升級嗎？</b> 花 2 枚升級一項服務，從現在起每回合都自帶 1 格。<select id="up"><option value="-1">先不升級</option>' + areas.map((a, i) => (g.bonus[i] ? '' : '<option value="' + i + '">升級' + a + '</option>')).join('') + '</select></label>' : ''}
+  <p id="tip" role="status"></p>
+  ${plan && g.round === 1 ? '<p class="first-move">第一次玩？不調整也能玩，直接按「確定分配，揭曉事件」，再按出事那一排的 ＋ 兩次。</p>' : ''}
+  <div class="decision-line"><b id="forecast" role="status"></b><button class="primary" id="commit">${plan ? '確定分配，揭曉事件' : '結算本回合'} →</button></div>`
     function paint() {
       const left = reserve() - (g.up >= 0 ? 2 : 0)
-      $('#balance').textContent = '剩餘 ' + left + ' 枚'
+      $('#balance').textContent = '手上還有 ' + left + ' 枚'
+      $('#coins').innerHTML = Array.from({length:10}, (_, i) => '<i class="' + (i < left ? 'held' : '') + '"></i>').join('')
+      if ($('.first-move')) $('.first-move').hidden = g.up >= 0 || g.money.some((n,i) => n !== g.cost[i])
+      let score = 0
       areas.forEach((a, i) => {
         const n = g.money[i],
           v = n + g.bonus[i] + Number(g.up === i)
+        if (v >= g.cost[i]) score++
         $('#num' + i).textContent = n
         $('#ticks' + i).innerHTML = Array.from(
           { length: Math.max(g.cost[i], v) },
@@ -334,10 +354,14 @@ function draw() {
         ).join('')
         $('#gap' + i).textContent =
           (g.bonus[i] || g.up === i ? '升級 +1 ・ ' : '') +
-          (v >= g.cost[i] ? '已達標' : '還差 ' + (g.cost[i] - v) + ' 枚')
+          (v > g.cost[i] ? '多放了 ' + (v - g.cost[i]) + ' 枚' : v === g.cost[i] ? '已達標' : '還差 ' + (g.cost[i] - v) + ' 枚')
         $('#minus' + i).disabled = n <= (plan ? 0 : g.floor[i])
-        $('#plus' + i).disabled = left === 0
+        $('#plus' + i).disabled = left === 0 || (!plan && v >= g.cost[i])
       })
+      $('#forecast').textContent = score < 3
+        ? '目前 ' + score + ' 項達標。' + (left ? '還可以補足缺口。' : plan ? '可按 − 收回籌碼。' : '籌碼用完了，可以結算。')
+        : plan ? (left >= g.extra ? '預留的籌碼足夠救急。' : '救急可能還差 ' + (g.extra - left) + ' 枚。')
+        : '三項都達標，可以結算了！'
     }
     if ($('#up')) $('#up').value = g.up
     if ($('#up'))
@@ -360,6 +384,7 @@ function draw() {
         (key, j) =>
           ($('#' + key + i).onclick = () => {
             g.money[i] += j ? -1 : 1
+            $('#tip').textContent = ''
             paint()
           }),
       ),
@@ -402,7 +427,8 @@ function draw() {
     }
   }
   arena.focus({ preventScroll: true })
-  window.scrollTo(0, 0)
+  if (g.phase === 'plan' && g.round === 1) scrollTo(0, 0)
+  else $('.city').scrollIntoView({block:'start'})
 }
 const sources = {
   rent: 'https://www.nlma.gov.tw/ch/legislation/regsearch/7312',
@@ -425,14 +451,14 @@ function fact(label, val) {
   return '<div class="fact"><b>' + label + '</b><div>' + val + '</div></div>'
 }
 function entry(label, txt, id = '') {
-  return '<details id="' + id + '"><summary>' + label + '</summary>' + txt + '</details>'
+  return `<section class="evidence-item" tabindex="-1" id="${id}"><h3>${label}</h3>${txt}</section>`
 }
 function school() {
   return `<section><h2>這筆錢怎麼算？</h2>
  <p>以下金額全為虛構，單位為億元。去年法定 10 億含一次性設備費 2 億，今年未拆分設備費，無法比較經常支出。</p>
  <div class="actions" id="phase">${['原編', '併案決議', '部分解凍'].map((x, i) => '<button data-i="' + i + '">' + x + '</button>').join('')}</div>
  <div id="amount" aria-live="polite"></div></section>
- <h2>查提案與決議</h2><p>模擬年度 116 年。點開看教學文件原句與併案關係。</p>
+ <h2>查提案與決議</h2><p>以下是模擬的 116 年時間線。兩位委員都想刪同一筆錢，看看最後怎麼決定。</p>
  <div class="steps">
  ${entry('10 月 8 日　甲委員提減 2 億', '模擬提案甲第 1 項「校舍補強經費減列 2 億元。」與乙案重疊。<p><a href="#school/decision">查共同決議與附件</a>　<a href="#school/a">定位甲案</a></p>', 'a')}
  ${entry('10 月 9 日　乙委員也提減 2 億', '模擬提案乙第 2 項「同一批校舍補強減列 2 億元。」<p><a href="#school/decision">查共同決議與附件</a>　<a href="#school/b">定位乙案</a></p>', 'b')}
@@ -453,50 +479,43 @@ function amount(i) {
 }
 const info = {
   rent: [
-    '租屋補貼何時能申請？',
-    '115 年 12 月 31 日下午 5 時截止。116 年 1 月 1 日上午 9 時起受理。',
-    '這裡只核對申請公告，未核對整筆預算的審議結果。',
-    '申請資格與個人核定結果仍須依當年度公告及審查判定。',
-    '115 年底前確認申請年度，下一期從 116 年 1 月 1 日開始。',
+    '我還來得及申請租金補貼嗎？',
+    '2026 年底前還能申請，12 月 31 日下午 5 時截止。下一期從 2027 年 1 月 1 日上午 9 時開始。',
+    '開放申請只能告訴我們何時能送件。要知道政府最後編了多少錢，還得另外查預算。',
+    '在期限內送件，還要通過資格審查才領得到補貼。',
+    '先看你要申請哪一年，再到下方國土署公告核對條件。',
   ],
   health: [
-    '夜班津貼會停發嗎？',
+    '薪資單上的夜班津貼，明年還有嗎？',
     '找薪資單上的「夜班獎勵」或「夜班津貼」，向人事確認是否屬衛福部計畫、哪個月入帳。各院名稱和發薪日可能不同。',
     '衛福部 115 年度夜班獎勵計畫到 12 月 31 日。自 114 年起由公務預算支應。',
-    '無法據此推論下個月停發、急診減班或院方調整排班。',
+    '計畫到期，醫院自己的津貼未必會停。光看這份計畫也看不出急診會不會減班。',
     '先核對薪資單和院方通知。116 年是否延續，這裡沒有足夠資料。',
   ],
   school: [
     '校舍補強最後少了多少？',
-    '甲、乙各提減 2 億，合併審議，不能相加或歸給個人。',
-    '原編 10 億，決議減列 1 億。審後 9 億當中仍凍結 1.5 億。',
+    '最後少了 1 億。兩位委員各提議刪 2 億，因為是同一批校舍，兩案一起討論，不能直接加成 4 億。',
+    '原本要花 10 億，最後通過 9 億。其中 1.5 億還不能動用，但這筆錢仍算在 9 億裡。',
     '未公布學校名單，無法判斷你就讀的學校會不會延期施工。',
     '等剩餘解凍決議與分配表，日期未定。',
   ],
   budget: [
     '交了報告，就能動用預算嗎？',
-    '115 年度中央政府總預算院會紀錄',
-    '這次決議區分兩種情況，部分經費還要等同意。',
-    '單憑送出報告，無法判斷特定計畫的錢已經能用。',
+    '不一定。先查這筆錢被暫時鎖住時，立法院訂了什麼條件。',
+    '115 年度總預算有兩種情況。有些交書面報告就能解凍，有些還要等立法院同意。',
+    '看到「已送報告」的新聞，還不能確定這筆錢已經可以花。',
     '查個別決議是否要求同意，再查後續紀錄。',
   ],
 }
 function more(k) {
   if (k === 'school') return school()
   if (k === 'rent')
-    return (
-      '<h2>選擇申請年度</h2>' +
-      ['115', '116']
-        .map((y, i) =>
-          entry(
-            y + ' 年（' + (2026 + i) + '）受理期間',
-            '<p>1 月 1 日上午 9 時起，至 12 月 31 日下午 5 時止。查閱公告第三點及申請條件。</p>' +
-              source(i ? 'rent' : 'old', '國土署 ' + y + ' 年租金補貼公告'),
-            'r' + y,
-          ),
-        )
-        .join('')
-    )
+    return `<h2>我要申請哪一年？</h2>
+      <div class="rent-years">${[115,116].map((y,i) => entry(
+        `${y + 1911} 年（民國 ${y} 年）`,
+        `<div class="rent-range"><div>開放申請<b>1 月 1 日</b>上午 9 時</div><div>截止收件<b>12 月 31 日</b>下午 5 時</div></div>
+        ${source(i ? 'rent' : 'old', '國土署 ' + y + ' 年公告')}`, 'r'+y)).join('')}</div>
+      <p>看公告第 3 點核對時間，也記得查看申請資格。</p>`
   if (k === 'health')
     return (
       '<h2>你看到的是哪一種？</h2>' +
@@ -518,30 +537,36 @@ function more(k) {
   return `<h2>讀一段真實決議</h2><p>115 年 8 月 14 日，第 11 屆第 5 會期第 22 次院會，總預算案通案處理第 5 點。搜尋「經同意後始得動支」。</p><blockquote>「除經決議要求經同意後始得動支者外，其餘均以提出書面報告後解凍處理」</blockquote>
  ${source('budget', '議事錄第 25 頁 PDF')} · ${source('meeting', '院會資料頁')}<section><h2>試試看</h2><p>某筆決議明寫「經同意後始得動支」，機關剛交報告，能用了嗎？</p><div class="actions"><button id="yes">能</button><button id="no">還不行</button></div><div role="status" id="answer"></div></section><a href="#school/release">試算部分解凍（教學案例）</a>`
 }
+function lessonArt(k) {
+  const icons = {
+    rent: '<path d="M3 11 12 3l9 8M6 10v11h12V10M10 21v-7h4v7"/>',
+    school: areaIcons[0], health: areaIcons[1], budget: journey[0][2],
+  }
+  return `<svg class="lesson-art" viewBox="0 0 32 32" aria-hidden="true"><circle cx="19" cy="16" r="13" fill="var(--orange)"/><g transform="translate(0 4)">${icons[k]}</g></svg>`
+}
 function detail(k, part) {
   const data = info[k],
     demo = k === 'school',
     date = demo ? '模擬 116 年 12 月 5 日' : '資料整理於 2026 年 12 月 19 日'
   const who = demo && ['a', 'b'].includes(part) ? (part === 'a' ? '甲' : '乙') + '委員個人提案｜' : ''
-  main.innerHTML = `<article><a class="back" href="#home">回生活議題</a>
+  main.innerHTML = `<article class="lesson"><a class="back" href="#home">← 回生活議題</a>
  <div class="line"><span class="pill">${topics[k][2]}</span><small>${date}</small></div>
- <h1 style="margin-top:16px">${who + data[0]}</h1>
- <div class="box">${fact(demo ? '個人提案' : '先看重點', data[1])}${fact('預算與決議', data[2])}${fact('生活影響', data[3])}${fact('接下來', data[4])}</div>
+ <div class="lesson-title">${lessonArt(k)}<h1>${who + data[0]}</h1></div>
+ <div class="box">${fact('先看答案', data[1])}${fact('跟預算有什麼關係？', data[2])}${fact('對我有什麼影響？', data[3])}${fact('接下來可以做什麼？', data[4])}</div>
  <div class="actions"><button class="primary" data-watch="${topics[k][0]}">關注</button><button id="share">分享與複製</button><a href="#evidence" id="jump">${demo ? '查模擬決議' : '查原文'}</a></div>
  <div role="status" id="message"></div><div id="copy"></div>
  <section id="evidence" tabindex="-1">${more(k)}</section></article>`
+  let selectedPart = part
   $('#jump').onclick = (e) => {
     e.preventDefault()
     const d = $(demo ? '#decision' : k === 'health' ? '#gov' : k === 'rent' ? '#r116' : '#evidence')
-    if (k === 'rent') $('#r115').open = true
-    if (k !== 'budget') d.open = true
-    const el = d.querySelector('summary') || d
-    el.focus()
-    el.scrollIntoView({ block: 'center' })
+    if (k !== 'budget') selectedPart = d.id
+    d.focus()
+    d.scrollIntoView({ block: 'center' })
   }
   $('#share').onclick = async () => {
     const message = $('#message')
-    const target = main.querySelector('details[open]')?.id
+    const target = [...main.querySelectorAll('.evidence-item')].find(d => d.id === selectedPart)?.id
     const fragment = demo && who ? k + '/' + part : target ? k + '/' + target : k
     const shareText = [
       topics[k][2] + '｜' + date,
@@ -572,10 +597,9 @@ function detail(k, part) {
     $('#no').onclick = () =>
       ($('#answer').textContent = '答對了。這筆還需要取得同意，其他決議可能有不同條件。')
   }
-  const target = [...main.querySelectorAll('details')].find((d) => d.id === part)
+  const target = [...main.querySelectorAll('.evidence-item')].find((d) => d.id === part)
   if (target) {
-    target.open = true
-    target.querySelector('summary').focus()
+    target.focus()
     target.scrollIntoView({ block: 'center' })
   }
 }

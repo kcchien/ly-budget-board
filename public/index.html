@@ -9,6 +9,7 @@
       content="從租屋、醫療、校園開始，猜一題、玩預算遊戲，查立法院預算審議進度與委員名單。"
     />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="lesson.css" />
   </head>
   <body>
     <header>
@@ -30,18 +31,17 @@
       <div id="notice" role="status"></div>
       <div id="main"></div>
       <section data-page="board" hidden>
-        <h1>預算看板</h1>
-        <p class="lead">
-          目前收錄 13 張預算卡。看板依 2026 年 12 月 19 日整理的資料分欄，官方議案狀態另列在各案內。
-        </p>
-        <div id="updateNote" role="status" class="note">正在查詢官方資料…</div>
-        <label class="lookup"
-          >搜尋預算案<input id="billSearch" type="search" placeholder="例如：國防、特別預算"
-        /></label>
-        <div id="stageFilter" class="actions" aria-label="選擇審議階段"></div>
+        <div class="line"><h1>預算看板</h1><button id="showCharts">看收支圖表 ↓</button></div>
+        <p>選一個階段，或直接點預算卡，看這筆錢怎麼決定。進度整理於 2026 年 12 月 19 日。</p>
+        <div id="stageFilter" role="group" aria-label="選擇審議階段"></div>
+        <div class="line board-search">
+          <input id="billSearch" type="search" aria-label="搜尋預算案" placeholder="搜尋預算案，例如國防、重建" />
+          <span id="boardCount" role="status"></span>
+        </div>
         <div class="board" id="boardCols"></div>
-        <details>
-          <summary>看圖了解收支與八個委員會的進度</summary>
+        <div id="updateNote" role="status" class="note">正在查詢官方資料…</div>
+        <section>
+          <h2 id="charts" tabindex="-1">116 年的錢從哪來、花去哪？</h2>
           <p>資料整理於 2026 年 12 月 19 日。選一列看說明。</p>
           <div class="grid2">
             <div class="card">
@@ -78,26 +78,19 @@
               <div id="homeCommittees"></div>
             </div>
           </div>
-        </details>
+        </section>
       </section>
 
       <section data-page="committees" hidden>
         <h1>誰在審預算？</h1>
-        <div class="actions">
-          <a href="#party">看政黨脈絡</a><a href="#act">我能做什麼？</a
-          ><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109">立法院委員名單</a>
-        </div>
-        <p class="lead">
-          以下是 116 年度總預算的分組審查情形，整理於 2026 年 12 月 19
-          日。召集委員（召委）負責排審，委員全體參與審查。<span
-            >名單為第11屆第6會期官方名單，共113人，可搜尋與依黨派篩選。</span
-          >
-        </p>
+        <p>116 年總預算分給 8 個委員會審。召集委員（召委）排時間、排議題，委員一起審。</p>
+        <div class="signs" id="whoLinks"></div>
+        <p class="note">第 11 屆第 6 會期共 113 位立委，整理於 2026 年 12 月 19 日。搜尋姓名或選黨派，看看他們在哪一組。</p>
         <label class="lookup"
           >搜尋委員<input id="memberSearch" type="search" placeholder="例如：沈伯洋"
         /></label>
         <div class="filters" role="group" aria-label="依黨派篩選">
-          <button data-party="" class="on">全部</button><button data-party="民進黨">民進黨</button
+          <button data-party="" aria-pressed="true">全部</button><button data-party="民進黨">民進黨</button
           ><button data-party="國民黨">國民黨</button><button data-party="民眾黨">民眾黨</button
           ><button data-party="無黨籍">無黨籍</button>
         </div>
@@ -150,11 +143,7 @@
       <section data-page="class" hidden>
         <h1>公民教室</h1>
         <a class="case-start" href="#case/walk"><b>換你審預算</b><span>從 5 個真實案例開始 →</span></a>
-        <p>看到「凍結」或「付委」，想知道對這筆錢有什麼影響？</p>
-        <div class="actions">
-          <a href="#budget">讀一段院會紀錄</a><a href="#school">試算校舍補強經費</a
-          ><a href="#act">我能做什麼？</a>
-        </div>
+        <div class="signs" id="studyLinks"></div>
         <div id="classGrid"></div>
       </section>
 

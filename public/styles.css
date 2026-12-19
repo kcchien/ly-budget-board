@@ -196,16 +196,16 @@ footer {
   background: repeating-linear-gradient(135deg, #d58123 0 5px, #ffd383 5px 10px);
 }
 .steps {
-  border-left: 2px solid #b9b5ae;
+  border-left: 2px dashed #b9b5ae;
   padding-left: 1.4em;
   margin-left: 0.4em;
 }
-.steps details {
+.steps .evidence-item {
   position: relative;
   padding: 6px 0;
   border: 0;
 }
-.steps details:before {
+.steps .evidence-item:before {
   content: '';
   position: absolute;
   left: calc(-1.4em - 8px);
@@ -373,36 +373,6 @@ textarea {
   border: 2px solid #b9b5ae;
   border-radius: 3px;
   font: inherit;
-}
-.col h3 {
-  font-size: 18px;
-}
-.col .count {
-  color: #a3330a;
-}
-.bill {
-  width: 100%;
-  text-align: left;
-  border-radius: 3px;
-  margin: 10px 0;
-  padding: 14px;
-  background: #fff;
-}
-.bill b {
-  display: block;
-  font-size: 17px;
-  line-height: 1.45;
-}
-.bill span {
-  display: block;
-  font-weight: 600;
-  color: #514e47;
-  font-size: 15px;
-  margin-top: 4px;
-}
-.bill .amt {
-  color: #a3330a;
-  font-weight: 900;
 }
 .overdue {
   color: #a4161a;
@@ -906,24 +876,6 @@ h1,
 .lookup {
   margin-bottom: 20px;
 }
-.board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
-  gap: 14px;
-  margin-top: 22px;
-}
-.col {
-  border-top: 6px solid var(--ink);
-  padding: 15px 0;
-  background: #f0ede6;
-}
-.col h3 {
-  margin: 0 0.5em;
-}
-.bill {
-  margin: 10px 0 0;
-  border-color: #d2cbc0;
-}
 .card {
   border-top: 2px solid;
   padding: 18px 0;
@@ -996,9 +948,6 @@ section[data-page] h1:after,
 }
 .meter i:first-child {
   background: #181716;
-}
-#classGrid summary {
-  font-size: 1.24rem;
 }
 footer p {
   margin-top: 16px;
@@ -1095,12 +1044,6 @@ h1:focus {
     font-size: 0.95rem;
     padding: 7px;
   }
-  .board {
-    display: block;
-  }
-  .col {
-    margin-bottom: 18px;
-  }
   nav {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1196,16 +1139,6 @@ h1:focus {
   padding: 18px;
   background: #ffe0cb;
 }
-.committee details {
-  margin-top: 8px;
-  padding: 6px 0;
-}
-.committee summary {
-  padding: 8px 0;
-}
-#myWatch li {
-  padding: 10px 0;
-}
 @media (max-width: 520px) {
   .turns span {
     font-size: 0.82rem;
@@ -1299,4 +1232,158 @@ h1:focus {
   background: #fff0df;
 }
 .case-note p { margin: 6px 0; }
-.case-note details { border: 0; padding: 0; }
+
+
+#myWatch li { padding: 10px 0 }
+.seal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  flex: none;
+  color: var(--ink);
+  isolation: isolate;
+}
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: 5% 2% 12% 6%;
+  z-index: -1;
+  transform: rotate(-8deg);
+  background: var(--orange);
+  border-radius: 48% 52% 44% 56%;
+}
+.seal svg {
+  width: 75%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 1px white);
+}
+.signs, .board, .cycle, #committeeList, .reviewers, .money-lab, #stageFilter {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  margin: 20px 0;
+  padding: 0;
+}
+.signs a, .reviewers button, .slip, .slip-end, #stageFilter button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  line-height: 1.45;
+}
+.signs a {
+  text-decoration: none;
+  background: #f1ede5;
+  padding: 1rem;
+  font-size: 1.18rem;
+  border-bottom: 3px solid var(--ink);
+}
+.signs a:hover, .signs a:focus-visible { background: #ffe0c9; color: var(--ink); border-color: var(--orange) }
+.signs small, .reviewers small, #stageFilter small {
+  display: block;
+  color: inherit;
+  font-weight: 400;
+  font-size: .92rem;
+  margin-top: .2em;
+}
+.signs a > :last-child, .slip-end :last-child, #stageFilter strong { margin-left: auto }
+#stageFilter { grid-template-columns: .65fr repeat(4, 1fr); gap: 4px }
+#stageFilter button {
+  background: #f1ede5;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 4px solid #cecbc2;
+  padding: 14px 10px;
+}
+#stageFilter button:hover { color: var(--ink); background: #ffe1cd }
+#stageFilter button[aria-pressed=true] { color: white; background: var(--ink); border-color: var(--orange) }
+#stageFilter strong { font-size: 1.65rem; color: inherit }
+#stageFilter button[aria-pressed=true] strong { color: #ff9058 }
+.board-search input { flex: 1 1 16rem; max-width: 35rem }
+.bill {
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #cfcac0;
+  font-weight: 400;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.slip { font-size: .91rem; color: #514e47 }
+.slip .seal::before { background: #ffdbc2 }
+.slip b { display: block; color: var(--ink); font-size: 1.2rem }
+.amt { color: #a3330a; font-weight: 600 }
+.slip-end {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed #aaa59d;
+  font-size: .96rem;
+}
+.pins { color: #ba3909; font-size: .82rem; white-space: nowrap }
+#charts { margin-top: 2rem }
+#committeeList, .reviewers, .money-lab { grid-template-columns: repeat(2, minmax(0,1fr)) }
+#committeeList { gap: 24px }
+#committeeList .committee { margin: 0; padding: 18px 0; display: flex; flex-direction: column }
+.committee .actions { margin-top: auto; padding-top: 8px }
+.committee .conveners { margin-bottom: 12px }
+.committee .c-icon { background: #ffdbc2 }
+.committee .c-icon svg { stroke: var(--ink) }
+.reviewers { gap: 6px }
+.reviewers button { padding: .55rem; gap: 6px }
+#drawer h3 { margin-top: 1.3em }
+#drawer .close { z-index: 2 }
+#drawer .nums span { font-size: .96rem }
+.events { padding: 0; list-style: none }
+.events li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem }
+.events time { text-align: center; font-size: .87rem; line-height: 1.2 }
+.events time b { display: block; font-size: 1.16rem }
+.events span { padding: 0 0 1.15rem 1.2rem; position: relative; border-left: 2px dashed var(--rule) }
+.events li:last-child span { border-color: transparent }
+.events span::before {
+  content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink);
+  position: absolute; left: -9px; top: 5px; background: var(--orange);
+}
+.events span b { display: block }
+.events .limit { color: #943309 }
+.events .limit span::before { background: var(--paper); border-radius: 0; transform: rotate(45deg) }
+.money-lab { background: #f1ede5; padding: clamp(14px, 3vw, 30px); align-items: center; gap: 24px }
+#demo { background: var(--paper); padding: 1rem }
+#demo b { font-size: 1.3rem }
+.blocks { display: flex; gap: 3px; margin: 12px 0 }
+.blocks i { flex: 1; height: 48px; background: var(--orange); border: 1px solid var(--ink) }
+.blocks[data-mode="1"] i:nth-last-child(-n+2) { background: white; border-style: dashed }
+.blocks[data-mode="2"] i:nth-last-child(-n+2) { background: repeating-linear-gradient(-45deg, var(--ink) 0 3px, white 3px 7px) }
+.cycle { list-style: none }
+.cycle li { padding: 1rem; border-top: 2px solid; background: #f6f3ed }
+.cycle .seal { float: right }
+.cycle p { margin: 0 }
+@media (max-width: 72em) {
+  #stageFilter { grid-template-columns: repeat(4, 1fr) }
+  #stageFilter button:first-child { grid-column: 1/-1; padding: 4px 12px }
+  #stageFilter button:first-child small { display: inline; margin-left: 1em }
+  .board, .cycle { grid-template-columns: repeat(2, 1fr) }
+}
+@media (max-width: 59em) {
+  #stageFilter { grid-template-columns: repeat(2, 1fr) }
+  .signs, .money-lab, #committeeList { grid-template-columns: 1fr }
+  .signs { gap: 6px }
+  .signs a { padding: .6rem }
+}
+@media (max-width: 40em) {
+  .board, .cycle, .reviewers { grid-template-columns: 1fr }
+  #stageFilter button { flex-wrap: wrap; padding: 8px; font-size: 1rem }
+  #stageFilter .seal { width: 2rem; height: 2rem }
+  #stageFilter button:not(:first-child) > span:nth-child(2) { order: 3; width: 100% }
+  .events li { gap: .6rem; grid-template-columns: 3.6rem 1fr }
+  .events span { padding-left: .85rem }
+  #drawer { padding: 14px }
+}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="310" viewBox="0 0 1080 310" role="img" aria-labelledby="title desc">
+  <title id="title">人行道的錢被凍結，這條路還會修嗎？</title>
+  <desc id="desc">站在行人號誌旁的輪椅使用者，面前是一條通往城市的斑馬線。</desc>
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#171410"/>
+    </pattern>
+    <path id="window" fill="#ff641e" d="M0 0h14v14H0zm23 0h14v14H23zM0 24h14v14H0zm23 0h14v14H23z"/>
+  </defs>
+  <path fill="#ff641e" d="M0 0h1080v310H0z"/>
+  <path d="M0 0h400L0 40zM1080 0H900l180 48z" fill="url(#dots)"/>
+  <g fill="#171410">
+    <circle cx="841" cy="179" r="148" fill="#fff9ea"/>
+    <circle cx="841" cy="179" r="161" fill="none" stroke="#fff9ea" stroke-width="2"/>
+    <path d="M606 216v-80h33V99h42v52h24v-19h58v125H606zm193 33V107h45V83h25v45h81V64h61v59h27V46h42v207z" fill="url(#dots)"/>
+    <path d="M596 248v-65h40v-28h60v20h42v54h140V123h60v46h11V99h65v60h17v-18h49v116z"/>
+    <use href="#window" x="647" y="166"/><use href="#window" x="889" y="134"/>
+    <use href="#window" x="964" y="111"/><use href="#window" x="964" y="159"/>
+    <use href="#window" x="1042" y="154"/>
+    <path d="M822 47q19-19 33-7-22 0-34 18-14-12-26-13 13-8 27 2"/>
+    <path d="M860 67q16-13 27-5-16 1-27 14-12-10-22-11 10-5 22 2"/>
+    <path fill="#fff9ea" d="M0 273l1080-62v99H0z"/>
+    <path d="M0 279l1080-62v93H0z"/>
+    <path fill="#fff9ea" d="M593 310l134-64 38-2-106 66zm94 0 98-67 38-2-72 69zm96 0 60-70 38-2-31 72zm98 0 20-73 38-2 9 75zm99 0-21-76 38-2 53 78z"/>
+    <path d="M670 42h12v198h-12zM650 36h53v75h-53z" stroke="#171410" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="677" cy="55" r="6" fill="#ff641e"/>
+    <path d="M663 78l11-11 11 9h5m-17-6 4 12 9 14m-10-14-11 13" fill="none" stroke="#ff641e" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="#fff9ea" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
+      <circle cx="785" cy="190" r="47"/>
+      <circle cx="785" cy="190" r="33" fill="#fff9ea" stroke-width="1"/>
+      <circle cx="812" cy="99" r="20"/>
+      <path d="M766 164l21-41q8-11 23-2l25 18 27-5q10 4 5 13l-35 9-21-11-10 22h45q9 0 11 9l10 32h15q10 3 5 14h-34l-14-34h-49q-31 1-24-24z"/>
+    </g>
+    <circle cx="785" cy="190" r="9"/>
+  </g>
+  <g transform="rotate(-3 300 148)" font-family="Noto Sans CJK TC, sans-serif" font-weight="900" fill="#171410">
+    <text x="37" y="114" font-size="52">人行道的錢被凍結，</text>
+    <path fill="#fff9ea" d="M31 128h563l-18 85H13z"/>
+    <text x="40" y="194" font-size="61" stroke="#171410" stroke-width="1.5">這條路還會修嗎？</text>
+  </g>
+</svg>

@@ -10,6 +10,7 @@ let published, healthUnavailable=false
 function showUpdateTime() {
   const page=location.hash.split('/')[0] || '#home'
   $('#freshness').hidden=page==='#health'
+  $('#outage').hidden=page==='#health'
   const source=page==='#agenda'?agenda:['#home','#topic'].includes(page)?brief:
     ['#committees','#board'].includes(page)?official:null
   const stamp=source?.at || source?.updatedAt
@@ -37,46 +38,61 @@ function readHealth() {
   return healthRequest
 }
 
+// 紀錄由新到舊。遇到再次核對成功才算恢復，重試和發布都不單獨算一次事故。
+function lastRecovery(log) {
+  let from, to
+  for (const entry of log) {
+    if (entry.event==='讀回相符') {
+      if (from) break
+      to=localStamp(entry.at)
+    }
+    if (entry.event==='異常') from=localStamp(entry.at)
+  }
+  if (!from || !to) return ''
+  return from+' 至 '+(from.slice(0,5)===to.slice(0,5)?to.slice(6):to)
+}
+
 async function loadHealth() {
   const box=$('#health')
   const banner=$('#outage')
   const visible=location.hash==='#health'
   if (visible) box.innerHTML='<p role="status">正在核對更新紀錄…</p>'
   try {
-    const {current:c,issues,next,history:log,previous,retry,attemptedAt}=await readHealth()
+    const {current:c,issues,next,history:log=[],retry}=await readHealth()
     published=c?.at
     healthUnavailable=!published
     showUpdateTime()
     const warning=issues.length>0
     banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
     if (!visible) return
-    const heading=warning?'請留意資料時間':c?.verified?'網站內容與發布版本相符':'等待比對網站與發布版本'
-    box.innerHTML=`<div class="line"><a href="#home">← 回首頁</a></div>
-      <div class="report-head ${warning?'warn':''}">${stamp(warning?'notice':'vote')}<div><h2>${heading}</h2>
+    const heading=!c?'暫無可用資料':warning?'請留意更新狀況':c.verified?'資料已更新並完成核對':'資料已更新，正在核對'
+    const recovery=!warning && c?.verified && lastRecovery(log)
+    box.innerHTML=`<div class="report-head ${warning || !c?'warn':''}">
+      ${stamp(warning || !c?'notice':c.verified?'shield':'talk')}
+      <div><h2>${heading}</h2>
         ${issues.map(x=>'<p>'+esc(x)+'</p>').join('')}
-        <p>這裡檢查資料有沒有完整上線。想知道法案有沒有通過，還要查院會議事錄。</p></div></div>
-      <div class="factors">
-        <div>上次成功更新<b>${localStamp(c?.at)}</b></div>
-        <div>網站比對完成<b>${localStamp(c?.verified)}</b></div>
-        <div>${retry?'預計重試':'下次預定更新'}<b>${localStamp(retry||next)}</b></div>
-      </div>
-      <p class="note">台灣時間 ・ 每 2 分鐘檢查是否到期。最近一次更新或核對 ${localStamp(attemptedAt)}，上一版 ${localStamp(previous)}。</p>
-      ${c?`<h2>這次更新了什麼？</h2>
+        ${c?`<div class="health-times"><span>上次成功更新 <b>${localStamp(c.at,true)}</b></span>
+          <span>${retry?'預計重試':'下次預定更新'} <b>${localStamp(retry||next)}</b></span><small>台灣時間</small></div>`:''}
+      </div></div>
+      ${recovery?`<p class="recovery"><b>最近一次異常已恢復</b><span>${recovery}</span></p>`:''}
+      ${c?`<h2>本站收錄了什麼？</h2>
       <div class="areas">
-        <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆，無重複案號${c.revised!=null?'，其中 '+c.revised+' 筆狀態或日期有變動':''}</small></span></a>
-        <a href="#board">${stamp('calc')}<span>${c.budgets} 個預算案號<small>${c.committees} 個委員會排審欄位</small></span></a>
-        <a href="#home">${stamp('talk')}<span>${c.meetings} 筆會議預報<small>含當天，共 7 天</small></span></a>
-        <a href="#topic/rules">${stamp('notice')}<span>${c.news} / ${c.sources} 家新聞來源<small>有讀到可用標題的家數</small></span></a>
+        <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆立法院</small></span></a>
+        <a href="#board">${stamp('calc')}<span>${c.budgets} 個預算案號<small>${c.committees} 個委員會</small></span></a>
+        <a href="#home">${stamp('talk')}<span>${c.meetings} 筆會議預報<small>含更新當天共 7 天</small></span></a>
+        <a href="#topic/rules">${stamp('notice')}<span>${c.news} / ${c.sources} 家新聞來源<small>有取得新聞標題</small></span></a>
       </div>
-      <h2>兩個來源的進度說法一樣嗎？</h2>
+      <p class="note">核對的是網站資料有沒有完整上線。想確認議案是否通過，請查院會議事錄。</p>
+      <details id="comparison"><summary>比對兩個來源的議案進度</summary>
       <p>把立法院資料集 20 第 1 至 6 會期的案號，逐一對照 LYAPI。同一案號有多筆時，先看較新的會期。兩者都取自立法院，更新時間和用詞可能不同。</p>
       <div class="factors"><div>對到的案號<b>${c.compared.toLocaleString()}</b></div><div>進度文字相同<b>${(c.compared-c.annotated-c.different).toLocaleString()}</b></div><div>LYAPI 多標三讀<b>${c.annotated}</b></div><div>其他差異<b>${c.different}</b></div></div>
       <p>兩邊都寫「審查完畢」時，LYAPI 有時另加「三讀」。併案後，原提案的文字未必全數通過。其他差異也可能來自更新時間差。</p>
       <div class="actions"><button id="diff">看其他差異（${c.different}）</button><button id="extra">看多標三讀（${c.annotated}）</button></div>
-      <div id="diffList" aria-live="polite"></div>`:''}
-      <h2>最近的更新紀錄</h2>
-      <div class="audit-log">${log.map(e=>`<div><time>${localStamp(e.at)}</time><b>${esc(e.event)}</b><span>${esc(e.detail)}</span></div>`).join('')||'尚無紀錄。'}</div>
-      <p>${link('核對方法與限制',docs+'#health')}</p>`
+      <div id="diffList" aria-live="polite"></div></details>`:''}
+      <details><summary>查看最近的更新紀錄（${log.length} 筆）</summary>
+      <p>最多保留最近 24 筆。「讀回相符」代表網站上的資料與發布版本一致。</p>
+      <div class="audit-log">${log.map(e=>`<div><time>${localStamp(e.at)}</time><b>${esc(e.event)}</b><span>${esc(e.detail)}</span></div>`).join('')||'尚無紀錄。'}</div></details>
+      <div class="line"><a href="#home">← 回首頁</a>${link('核對方法與限制',docs+'#health')}</div>`
     if (!c) return
     async function differences(extra,page=0) {
       const list=$('#diffList')
@@ -115,14 +131,17 @@ async function loadHealth() {
     }
     $('#diff').onclick=()=>{history.replaceState(null,'');differences(false)}
     $('#extra').onclick=()=>{history.replaceState(null,'');differences(true)}
-    if (history.state?.focus && location.hash==='#health') differences(history.state.extra,history.state.page)
+    if (history.state?.focus && location.hash==='#health') {
+      $('#comparison').open=true
+      differences(history.state.extra,history.state.page)
+    }
   } catch {
     published=null
     healthUnavailable=true
     showUpdateTime()
     banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'
     if (visible) {
-      box.innerHTML='<p>暫時查不到更新狀態，請一分鐘後再回來。</p>'
+      box.innerHTML='<p>暫時查不到更新狀態，請一分鐘後再回來。</p><a href="#home">← 回首頁</a>'
     }
   }
 }

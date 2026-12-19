@@ -247,3 +247,42 @@ test('預覽站拒絕上游重新導向，不把瀏覽器轉往其他網址',asy
   assert.equal(r.status,502)
   assert.equal(r.headers.has('Location'),false)
 })
+
+test('更新紀錄一分鐘內合併請求，成功和失敗都不顯示重新查詢按鈕',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {runInNewContext}=await import('node:vm')
+  let calls=0,now=100
+  const box={}
+  const ctx={location:{hash:'#health'},$:id=>id==='#health'?box:{},AbortSignal,
+    Date:class extends Date {static now(){return now}},
+    stamp:()=>'',link:()=>'',docs:'',fetch:async()=>++calls===1?
+      Response.json({issues:[],history:[]}):new Response(null,{status:503})}
+  runInNewContext(readFileSync('public/health.js','utf8'),ctx)
+  await Promise.all([ctx.loadHealth(),ctx.loadHealth()])
+  assert.match(box.innerHTML,/上次成功更新/)
+  assert.doesNotMatch(box.innerHTML,/重新查詢/)
+  now+=59999
+  await ctx.loadHealth()
+  assert.equal(calls,1)
+  now++
+  await ctx.loadHealth()
+  await ctx.loadHealth()
+  assert.equal(calls,2)
+  assert.match(box.innerHTML,/暫時查不到/)
+  assert.doesNotMatch(box.innerHTML,/重新查詢/)
+})
+
+test('縮小新聞收錄範圍後，下一輪就重算，讀回後維持原更新間隔',async()=>{
+  const {run}=sandbox()
+  const old=data()
+  old.brief.sources=Array.from({length:5},()=>({ok:true}))
+  await run(0,()=>old)
+  await run(2)
+  const updated=await run(4)
+  assert.equal(updated.current.sources,1)
+  await run(6)
+  const idle=await run(8,()=>assert.fail('重複擷取'))
+  assert.equal(idle.current.id,updated.current.id)
+  assert.ok(idle.current.verified)
+  assert.equal(idle.failure,undefined)
+})

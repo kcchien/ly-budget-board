@@ -3,9 +3,8 @@ const feeds = [
   ['中央通訊社', 'https://feeds.feedburner.com/rsscna/politics', /^https:\/\/www\.cna\.com\.tw\/news\/aipl\/\d+\.aspx$/],
   ['公視新聞網', 'https://news.pts.org.tw/xml/newsfeed.xml', /^https:\/\/news\.pts\.org\.tw\/article\/\d+$/],
   ['自由時報', 'https://news.ltn.com.tw/rss/politics.xml', /^https:\/\/news\.ltn\.com\.tw\/news\/politics\/(?:breakingnews|paper)\/\d+$/],
-  ['ETtoday新聞雲', 'https://feeds.feedburner.com/ettoday/news', /^https:\/\/www\.ettoday\.net\/news\/\d{8}\/\d+\.htm$/],
-  ['Newtalk新聞', 'https://newtalk.tw/rss/category/2', /^https:\/\/newtalk\.tw\/news\/view\/\d{4}-\d\d-\d\d\/\d+$/],
 ]
+export const newsSourceCount = feeds.length
 
 const entities = {amp:'&', quot:'"', apos:"'", lt:'<', gt:'>'}
 function field(value = '') {
@@ -30,6 +29,8 @@ export async function collectNews(request = fetch, now = new Date()) {
       const xml = await response.text()
       if (xml.length > 1_000_000 || !/<\/(rss|feed)>/i.test(xml)) throw Error('格式不符')
       for (const [,tag,item] of xml.matchAll(/<(item|entry)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+        // 不憑報導主題判斷媒體背景。另標來源或標明轉載的稿件不列入。
+        if (/<source\b/i.test(item) || /授權轉載|本文轉載|轉載自|[【（\[]轉載|供稿|合作媒體/.test(field(item))) continue
         const atom = tag === 'entry'
         const title = field(item.match(/<title>([\s\S]*?)<\/title>/)?.[1])
         const href = field(atom ? item.match(/<id>([^<]+)<\/id>/)?.[1] : item.match(/<link>([\s\S]*?)<\/link>/)?.[1])

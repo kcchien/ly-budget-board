@@ -1,7 +1,7 @@
 import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
-import {collectNews} from '../scripts/news.mjs'
+import {collectNews,newsSourceCount} from '../scripts/news.mjs'
 import {collectCalendar} from '../scripts/calendar.mjs'
 import {makeBrief,taipeiDay} from '../scripts/brief.mjs'
 import {indexKey,feeds,snapshotKey,checksum,alerts,nextRun} from '../scripts/publication.mjs'
@@ -122,7 +122,8 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
   if (!state.retry || now.getTime()>=state.retry) {
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
-    if (verifyOnly || !cur || now.getTime()>=nextRun(cur.at)) {
+    // 收錄範圍縮小時，下一次排程就重新計算焦點，不等舊版到期。
+    if (verifyOnly || !cur || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
       state.attemptedAt=at
       state.trigger=event.cron
       try {

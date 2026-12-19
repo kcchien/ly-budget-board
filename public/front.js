@@ -181,6 +181,7 @@ async function showTopic(part) {
     ${t.picks.map(a=>briefEntry(a,a.status+' ・ '+procedure(a.status)[1])).join('') || '沒有已到日期的紀錄。'}
     ${t.dates.length || t.first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+t.dates.map(meeting).join('')+(t.first?briefEntry(t.first,'預排日期，等會後再確認'):''):''}</section>
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
+    <p class="note">只收錄可追溯原始出處的新聞。具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。</p>
     ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${link(a.title,a.url)}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
     ${scoring(b,t)}
     <div class="actions"><button class="primary" id="recommend">推薦這個議題</button><small id="voteNote" role="status">只送出議題代號，與私人關注分開計算。每個瀏覽器每天限一次。</small></div>`

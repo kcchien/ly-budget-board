@@ -2,7 +2,7 @@
 
 [回到專案說明](README.md) · [更新與還原](#health) · [近期焦點](#focus) · [議案看板](#agenda) · [逐案對照](#bills) · [人物與評鑑](#people) · [排審](#schedule) · [重算](#replay)
 
-本頁記錄修正後的 Beta 與[原受審版本 5849331](https://github.com/kcchien/ly-budget-board/tree/5849331739ce1ffdee88f644c996256ab1862d22)，日期為 2026 年 12 月 19 日，民國年度加 1911 即西元年。以下列出本次找到的查證依據。原始程式沒有逐欄保留採編紀錄，無法據此回推每句話當初出自哪一份文件。連結會更新，重查時請一併記錄查詢時間。
+本頁記錄國會進行式與[原受審版本 5849331](https://github.com/kcchien/ly-budget-board/tree/5849331739ce1ffdee88f644c996256ab1862d22)，日期為 2026 年 12 月 19 日，民國年度加 1911 即西元年。以下列出本次找到的查證依據。原始程式沒有逐欄保留採編紀錄，無法據此回推每句話當初出自哪一份文件。連結會更新，重查時請一併記錄查詢時間。
 
 最短的查法是先找卡片年度與名稱，再看表格最右欄。想知道「當初送了什麼」才開中間的送審檔。想知道「實際花了多少」要另查機關執行報告或決算，本表無法回答。
 
@@ -24,14 +24,14 @@
 
 - [議程](scripts/calendar.mjs)讀[立法院會議資訊第 42 號資料集](https://data.ly.gov.tw/getds.action?id=42)。按開會日期和會議編號去重。跨日共用議程時只列會議名稱，不指定某天討論哪案。預報可能缺漏或更動，請以[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄核對。
 - [新聞](scripts/news.mjs)讀[中央通訊社](https://feeds.feedburner.com/rsscna/politics)、[公視新聞網](https://news.pts.org.tw/xml/newsfeed.xml)、[自由時報](https://news.ltn.com.tw/rss/politics.xml)、[ETtoday 新聞雲](https://feeds.feedburner.com/ettoday/news)、[Newtalk 新聞](https://newtalk.tw/rss/category/2)的公開訂閱摘要。只列原題、來源、日期和原文連結。公視用更新時間，其他用發布時間。只取當次能讀到的近期標題，來源成功數以至少有一則有效標題計。各家提供的篇數與範圍不同，無法涵蓋整週所有報導。關鍵字配對可能漏列或誤配，新聞不能證實議案進度。
-- [排程](worker/cron.js)每三小時、跨日及每日 05:48 主動更新。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [Beta 整理結果](https://beta.ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
+- [排程](worker/cron.js)每三小時、跨日及每日 05:48 主動更新。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [正式站整理結果](https://ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
 - [推薦](functions/api/interest.js)按議題及台北日期存總次數，每日每題上限 100 次，八天到期。瀏覽器限制一天一次，換裝置或清除資料可重複。儲存服務同時寫入可能少算，數字僅供參考。AI 協助設計關鍵字和程式，執行時按固定規則計算，不以模型評斷新聞真偽或政治立場。
 
 <a id="agenda"></a>
 
 ## 第 11 屆議案怎麼追
 
-[議案看板](https://beta.ly-budget-board.pages.dev/#agenda)把一個案號當成一張卡。資料來自民間維護的 [LYAPI](https://v2.ly.govapi.tw/)，與[立法院原始議案](https://ppg.ly.gov.tw/ppg/)可能有時間差。每張卡可以查原文，點開時會向 LYAPI 查該案與對應會議。查詢網址含案號，沒有帶入本站關注識別碼。
+[議案看板](https://ly-budget-board.pages.dev/#agenda)把一個案號當成一張卡。資料來自民間維護的 [LYAPI](https://v2.ly.govapi.tw/)，與[立法院原始議案](https://ppg.ly.gov.tw/ppg/)可能有時間差。每張卡可以查原文，點開時會向 LYAPI 查該案與對應會議。查詢網址含案號，沒有帶入本站關注識別碼。
 
 - **數什麼**　[收集程式](scripts/agenda.mjs)先查[第 11 屆類別和狀態分布](https://v2.ly.govapi.tw/bills?%E5%B1%86=11&limit=1&agg=%E8%AD%B0%E6%A1%88%E9%A1%9E%E5%88%A5%2C%E8%AD%B0%E6%A1%88%E7%8B%80%E6%85%8B)，分批取回，逐批比筆數、全屆比總數、案號不得重複。含併案報告、分案及沒有會期欄位的紀錄。不同版本可以各有案號，不能解讀成政策件數、已通過件數或全部立院活動。會期依來源欄位，流程可能跨會期。
 - **誰負責**　「提出」依提案單位或來文者。「交審」讀取排入院會所列的交付委員會，可能聯席審查。分工欄保留交付紀錄，沒有交付文字時可列進度日期對應的委員會。第 6 會期的「交付審查」案依議程點名的委員會比對同會期召委名單。召委輪值，兩位都列出，沒有證據就不指定哪一位負責某一案。協商由黨團代表參與，法律案由院會議決。提案、連署、主持、排審及議決是不同角色，不能推定一人決定結果。見[立法院職權介紹](https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=161&pid=10)及下方[議事程序](#civics)。
@@ -116,9 +116,9 @@
 
 <a id="health"></a>
 
-## Beta 如何檢查更新和還原版本
+## 網站如何檢查更新和還原版本
 
-[資料健康狀態](https://beta.ly-budget-board.pages.dev/#health)顯示[公開紀錄](https://beta.ly-budget-board.pages.dev/api/health)的時間、涵蓋範圍和最近 24 次更新、讀回或異常。時間以台北為準。Cloudflare 每兩分鐘喚起 [Beta 專用排程](worker/wrangler.toml)，資料滿三小時、跨日或到 05:48 才重抓。即使沒有人瀏覽也會執行。來源更新和本站擷取之間仍有時間差。
+[資料健康狀態](https://ly-budget-board.pages.dev/#health)顯示[公開紀錄](https://ly-budget-board.pages.dev/api/health)的時間、涵蓋範圍和最近 24 次更新、讀回或異常。時間以台北為準。Cloudflare 每兩分鐘喚起 [兩站各自的排程](worker/wrangler.toml)，資料滿三小時、跨日或到 05:48 才重抓。即使沒有人瀏覽也會執行。來源更新和本站擷取之間仍有時間差。
 
 1. **先檢查來源。** [議案](scripts/agenda.mjs)依全屆總數與分批筆數核對，檢查案號唯一性。[官方資料](scripts/official.mjs)核對會期、欄位和預算案號。缺少上批案號、三讀註記消失、全屆筆數增加超過兩成、資料集 20 任何會期或 42、46 第六會期筆數減少超過 5%，都會攔下。門檻是本站維護規則，上游正常更正也可能觸發。近七天無會議可接受，但整份會議來源不能空白。新聞個別中斷會標記，全部無法讀取則保留舊版。
 2. **整批發布。** [更新程式](worker/cron.js)將議案、官方狀態與焦點分開寫入新版本，全部成功才切換共同的版本編號。失敗時保留上次成功日期及內容，約 15 分鐘後重試。[Cloudflare KV](https://developers.cloudflare.com/kv/concepts/how-kv-works/) 在不同地區可能短暫讀到不同版本。可用三個介面的 `X-Snapshot` 標頭核對。瀏覽器遇到資料缺漏，可能顯示標記過的舊版或部署備份。
@@ -137,7 +137,7 @@
 
 ## 唯讀重算
 
-在倉庫根目錄用 Node.js 24 和支援下列語法的終端機執行。程式從公開來源重新下載資料，暫存在本機記憶體，與 Beta 比較。不需 Cloudflare 金鑰，也不更新伺服器。資料隨時間變動，重跑可得到當下結果，無法還原過去的完整快照。
+在倉庫根目錄用 Node.js 24 和支援下列語法的終端機執行。程式從公開來源重新下載資料，暫存在本機記憶體，與正式站比較。不需 Cloudflare 金鑰，也不更新伺服器。資料隨時間變動，重跑可得到當下結果，無法還原過去的完整快照。
 
 ```sh
 node --input-type=module <<'JS'
@@ -145,20 +145,20 @@ import {collectAgenda} from './scripts/agenda.mjs'
 import {officialReport} from './scripts/official.mjs'
 const status=await officialReport(await collectAgenda())
 const {schedule}=status
-const res = await fetch('https://beta.ly-budget-board.pages.dev/api/status')
+const res = await fetch('https://ly-budget-board.pages.dev/api/status')
 if (!res.ok) throw Error(String(res.status))
 const live = await res.json()
 const entries = Object.entries(status.items)
-console.log('案號數', entries.length, '與 Beta 不同', entries.filter(([k,v]) => live.items?.[k] !== v))
-console.log('Beta 更新時間', live.updatedAt, live.schedule?.updatedAt)
+console.log('案號數', entries.length, '與正式站不同', entries.filter(([k,v]) => live.items?.[k] !== v))
+console.log('正式站更新時間', live.updatedAt, live.schedule?.updatedAt)
 console.log('本次資料集 46', schedule.dataset46)
 for (const [name, value] of Object.entries(schedule.committees)) {
-  console.log(name, value.count, 'Beta', live.schedule?.committees?.[name]?.count)
+  console.log(name, value.count, '正式站', live.schedule?.committees?.[name]?.count)
 }
 JS
 ```
 
-本次輸出為 `案號數 10 與 Beta 不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
+本次輸出為 `案號數 10 與正式站不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
 
 <a id="practice"></a>
 
@@ -168,11 +168,11 @@ JS
 
 | 練習 | 機關函及附件（PDF 檔案頁碼） | 委員會紀錄與證據範圍 |
 | --- | --- | --- |
-| [人行道](https://beta.ly-budget-board.pages.dev/#case/walk) | [內政部第 1、3、4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=3)列業務費原編 6,500 萬元、法定 6,330 萬 1 千元。凍結 150 萬元不能從法定數再扣一次。 | [議案 311110241590000](https://ppg.ly.gov.tw/ppg/bills/311110241590000/details)及[處理情形一覽表第 6 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154002128/1154002128_0_0.pdf#page=1)確認得以動支，無法證明某處已完工。 |
-| [大學招生](https://beta.ly-budget-board.pages.dev/#case/college) | [教育部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00188.pdf#page=3)列新增決議（二）及教育部對招生制度的說明。 | [議案 311110237870000](https://ppg.ly.gov.tw/ppg/bills/311110237870000/details)。不能由報告內容倒推個別提案人動機。 |
-| [偏鄉醫師](https://beta.ly-budget-board.pages.dev/#case/doctor) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00155.pdf#page=2)決議（十）。114 年留任率用 34 除以 42，執行率則是經費指標。 | [議案 321110239300000](https://ppg.ly.gov.tw/ppg/bills/321110239300000/details)。[公報第 3 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=3)討論事項三第 7 案。 |
-| [榮家整建](https://beta.ly-budget-board.pages.dev/#case/care) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00158.pdf#page=2)決議（十三）。全案經費和岡山榮家走廊的經費分列，分組提案不重複加總。 | [議案 321110239330000](https://ppg.ly.gov.tw/ppg/bills/321110239330000/details)。[公報第 4 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=4)討論事項三第 9 案。 |
-| [軍服供應](https://beta.ly-budget-board.pages.dev/#case/uniform) | [國防部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00126.pdf#page=3)決議（三十四），陸軍引述提案並列出貨數。135,348 除以 136,496 約為 99.16%。 | [議案 311110236150000](https://ppg.ly.gov.tw/ppg/bills/311110236150000/details)。出貨率不能推算各站每個品項的供貨率。[委員會附件第 4 頁第 27 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154100825/1154100825_0_0.pdf#page=4)列定額服裝費凍結 10%，金額採陸軍報告所列，不以年度服裝點數經費回推。 |
+| [人行道](https://ly-budget-board.pages.dev/#case/walk) | [內政部第 1、3、4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=3)列業務費原編 6,500 萬元、法定 6,330 萬 1 千元。凍結 150 萬元不能從法定數再扣一次。 | [議案 311110241590000](https://ppg.ly.gov.tw/ppg/bills/311110241590000/details)及[處理情形一覽表第 6 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154002128/1154002128_0_0.pdf#page=1)確認得以動支，無法證明某處已完工。 |
+| [大學招生](https://ly-budget-board.pages.dev/#case/college) | [教育部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00188.pdf#page=3)列新增決議（二）及教育部對招生制度的說明。 | [議案 311110237870000](https://ppg.ly.gov.tw/ppg/bills/311110237870000/details)。不能由報告內容倒推個別提案人動機。 |
+| [偏鄉醫師](https://ly-budget-board.pages.dev/#case/doctor) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00155.pdf#page=2)決議（十）。114 年留任率用 34 除以 42，執行率則是經費指標。 | [議案 321110239300000](https://ppg.ly.gov.tw/ppg/bills/321110239300000/details)。[公報第 3 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=3)討論事項三第 7 案。 |
+| [榮家整建](https://ly-budget-board.pages.dev/#case/care) | [退輔會第 2 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/03/LCEWA01_110603_00158.pdf#page=2)決議（十三）。全案經費和岡山榮家走廊的經費分列，分組提案不重複加總。 | [議案 321110239330000](https://ppg.ly.gov.tw/ppg/bills/321110239330000/details)。[公報第 4 頁](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/90/LCIDC01_1159003_00001.pdf#page=4)討論事項三第 9 案。 |
+| [軍服供應](https://ly-budget-board.pages.dev/#case/uniform) | [國防部第 3 至 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/02/LCEWA01_110602_00126.pdf#page=3)決議（三十四），陸軍引述提案並列出貨數。135,348 除以 136,496 約為 99.16%。 | [議案 311110236150000](https://ppg.ly.gov.tw/ppg/bills/311110236150000/details)。出貨率不能推算各站每個品項的供貨率。[委員會附件第 4 頁第 27 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154100825/1154100825_0_0.pdf#page=4)列定額服裝費凍結 10%，金額採陸軍報告所列，不以年度服裝點數經費回推。 |
 
 大學招生案可查[教育及文化委員會公報（Word，約 26 MB）](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/work/115/89/LCIDC01_1158902_00002.doc)或[公報 PDF](https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/115/89/LCIDC01_1158902_00001.pdf)。本次核對 Word 版，搜尋「推動及改進大學招生制度」對到第四案，再查「第4案准予動支」。
 

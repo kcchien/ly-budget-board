@@ -1,20 +1,29 @@
 # 國會進行式｜從生活看懂立法院的法案與預算
 
-[體驗新版 Beta](https://beta.ly-budget-board.pages.dev/)　·　[資料健康狀態](https://beta.ly-budget-board.pages.dev/#health)　·　[正式站](https://ly-budget-board.pages.dev/)　·　[核對資料來源](SOURCES.md)　·　[一起參與](#join)
+[開啟國會進行式](https://ly-budget-board.pages.dev/)　·　[資料健康狀態](https://ly-budget-board.pages.dev/#health)　·　[預覽下一版](https://beta.ly-budget-board.pages.dev/)　·　[核對資料來源](SOURCES.md)　·　[一起參與](#join)
 
-新聞說「審查完畢」，法律就改了嗎？從[近期焦點](https://beta.ly-budget-board.pages.dev/)挑一題，對照議案進度、下次開會時間和新聞原文。點開案號就能找提案人和審查分工，也可以直接查[第 11 屆全部案號](https://beta.ly-budget-board.pages.dev/#agenda)。
+新聞說「審查完畢」，法律就改了嗎？同一筆預算被提議凍結，和最後真的不能動用，差在哪裡？
 
-[![國會進行式 Beta 首頁，從近期焦點找議題](docs/preview.png)](https://beta.ly-budget-board.pages.dev/)
+我從一個政治小白開始，想用自己熟悉的專案看板，把立法院每天在做的事說得更清楚。第一版從預算開始，現在把第 11 屆的法律案、預算案、請願案等都放進同一個看板。這就是**國會進行式**，一個讓國中生、上班族和退休族都能自己查證的民間公民教育網站。
 
-首頁依近期進度、媒體家數、議程、相關案號與分工、讀者推薦排序，由雲端排程主動更新。[查看選題限制與計分方式](SOURCES.md#focus)
+從[近期焦點](https://ly-budget-board.pages.dev/)挑一題，對照議案進度、下次開會時間和新聞原文。點開案號就能找提案人和審查分工，也可以直接查[第 11 屆全部案號](https://ly-budget-board.pages.dev/#agenda)。
 
-[![人行道的錢被凍結，這條路還會修嗎？點圖試審人行道預算](docs/sidewalk.svg)](https://beta.ly-budget-board.pages.dev/#case/walk)
+[![國會進行式首頁，從近期焦點找議題](docs/preview.png)](https://ly-budget-board.pages.dev/)
+
+## 從一則新聞追到原始文件
+
+1. **最近在忙什麼？** 首頁最多列出五個近期焦點，也可以從八類生活議題或未來七天議程開始。焦點依議案進度、媒體家數、預排議程、相關案號與分工、讀者推薦排序。[公開計分方式](SOURCES.md#focus)可供重算，分數不能代表民意。
+2. **誰提案，誰在審？** 以[勞保與勞退](https://ly-budget-board.pages.dev/#topic/retire)為例，點「看全部相關案號」查看不同提案，從卡片追到提案人、審查單位、會議紀錄與立法院原文。同一議題的新聞與會議可能談的是不同案子。
+3. **真的延誤了嗎？** 看板分開列出[有逾期紀錄](https://ly-budget-board.pages.dev/#agenda/late)和[滿 90 天沒有新紀錄](https://ly-budget-board.pages.dev/#agenda/old)的案件。單憑天數不能判定誰拖延。關注案號後，回首頁的「我的關注」比較上次點開後的變動。
+4. **兩邊寫得不一樣怎麼辦？** 到[資料健康狀態](https://ly-budget-board.pages.dev/#health)看立法院資料集 20 與 LYAPI 的差異。選一個案號，對照兩邊的記載，再回院會議事錄確認結果。
+
+## 為什麼從預算開始？
+
+[![人行道的錢被凍結，這條路還會修嗎？點圖試審人行道預算](docs/sidewalk.svg)](https://ly-budget-board.pages.dev/#case/walk)
 
 每天上學經過的路口，多了一段人行道。可是電箱和路樹之間，輪椅過得去嗎？
 
 第一版看板讓大家查預算審到哪裡。一位讀者提醒我們，知道凍了多少錢，還是答不出「為什麼凍？」「這樣做有用嗎？」於是我們把立法院的決議和政府的答覆放在一起，讓你先想想，換作你會怎麼決定。
-
-**國會進行式**是為國中生到退休族設計的民間公民教育網站。想跟同學討論、看懂一則新聞，或找出家附近的工程還缺哪份資料，都可以從一個生活問題開始。
 
 ## 換你審，這 150 萬元該先凍結嗎？
 
@@ -23,11 +32,11 @@
 1. **為什麼先不讓花？** 立法院指出，各地工程進度差很多，有些路段扣掉障礙物後仍然太窄。決議要求說明錢怎麼分、成果怎麼驗。[讀決議第 3 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=3)
 2. **這個回答夠嗎？** 內政部說，審查設計時會檢查通行寬度和無障礙設施。你會接受這份說明，還是想看到完工後的測量紀錄？[讀答覆第 4 頁](https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=4)
 
-**[先做你的決定，再看委員會的結果 →](https://beta.ly-budget-board.pages.dev/#case/walk)**
+**[先做你的決定，再看委員會的結果 →](https://ly-budget-board.pages.dev/#case/walk)**
 
 想直接查紀錄？[內政委員會附件第 6 案](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154002128/1154002128_0_0.pdf#page=1)寫著「得以動支」，意思是這筆錢可以用了。要確認哪條路真的改善，還要對照同一計畫下的地方工程標案、驗收紀錄和現場通行寬度。
 
-也可以試審 [大學招生](https://beta.ly-budget-board.pages.dev/#case/college)、[偏鄉醫師](https://beta.ly-budget-board.pages.dev/#case/doctor)、[榮家整建](https://beta.ly-budget-board.pages.dev/#case/care) 或 [軍服供應](https://beta.ly-budget-board.pages.dev/#case/uniform)。
+也可以試審 [大學招生](https://ly-budget-board.pages.dev/#case/college)、[偏鄉醫師](https://ly-budget-board.pages.dev/#case/doctor)、[榮家整建](https://ly-budget-board.pages.dev/#case/care) 或 [軍服供應](https://ly-budget-board.pages.dev/#case/uniform)。
 
 > **先知道這五題的限制**
 >
@@ -35,20 +44,20 @@
 
 ## 你今天想查什麼？
 
-首頁截圖來自 Beta 版，正式站的畫面與功能可能不同。第一次來，試著在首頁搜尋「租補」，比較兩個年度的受理時間，再打開當年度公告核對資格。
+第一次來，試著在首頁搜尋「租補」，比較兩個年度的受理時間，再打開當年度公告核對資格。
 
 | 帶著問題進來 | 試著動手做 |
 | --- | --- |
-| 第一次看立法院新聞，從哪開始？ | [立法院入門四堂課](https://beta.ly-budget-board.pages.dev/#class)從教室漏水開始，分清楚誰提預算、何時審、誰能決定，再練習判讀一則真實報導。[課程依據](SOURCES.md#civics) |
-| 下個月還有夜班津貼嗎？ | [查夜班獎勵](https://beta.ly-budget-board.pages.dev/#health)，先分清楚薪資單上哪筆是院方自訂津貼、哪筆來自政府計畫。 |
-| 總預算審完了嗎？ | [打開 116 年度總預算](https://beta.ly-budget-board.pages.dev/#board/116-general)，對照關鍵日期和原始議案。 |
-| 誰安排審查？誰參與？ | [按姓名或黨派找委員](https://beta.ly-budget-board.pages.dev/#committees)，查召集委員和其他委員的分工。 |
-| 兩個人都提案刪同一筆錢，該扣兩次嗎？ | [試算校舍補強經費](https://beta.ly-budget-board.pages.dev/#school)，用虛構金額比較併案前後的差別。 |
-| 如果只有 10 枚籌碼，該先顧哪裡？ | [換你當市長](https://beta.ly-budget-board.pages.dev/#game)，把籌碼分給校舍、醫院和公車，再揭曉事件。三回合只計算守住的服務。城市、角色和規則均屬虛構。 |
+| 第一次看立法院新聞，從哪開始？ | [立法院入門四堂課](https://ly-budget-board.pages.dev/#class)從教室漏水開始，分清楚誰提預算、何時審、誰能決定，再練習判讀一則真實報導。[課程依據](SOURCES.md#civics) |
+| 下個月還有夜班津貼嗎？ | [查夜班獎勵](https://ly-budget-board.pages.dev/#nightshift)，先分清楚薪資單上哪筆是院方自訂津貼、哪筆來自政府計畫。 |
+| 總預算審完了嗎？ | [打開 116 年度總預算](https://ly-budget-board.pages.dev/#board/116-general)，對照關鍵日期和原始議案。 |
+| 誰安排審查？誰參與？ | [按姓名或黨派找委員](https://ly-budget-board.pages.dev/#committees)，查召集委員和其他委員的分工。 |
+| 兩個人都提案刪同一筆錢，該扣兩次嗎？ | [試算校舍補強經費](https://ly-budget-board.pages.dev/#school)，用虛構金額比較併案前後的差別。 |
+| 如果只有 10 枚籌碼，該先顧哪裡？ | [換你當市長](https://ly-budget-board.pages.dev/#game)，把籌碼分給校舍、醫院和公車，再揭曉事件。三回合只計算守住的服務。城市、角色和規則均屬虛構。 |
 
 ## 每一個說法，怎麼查？
 
-[議案看板](https://beta.ly-budget-board.pages.dev/#agenda)依民間資料庫 LYAPI 收錄的第 11 屆案號分卡，涵蓋法律案、預算案、請願案等。點進去看誰提案、哪個單位審、何時開會和文件原文。距離上一筆紀錄多久，和有沒有超過期限，是兩個不同的問題。[收錄範圍與比較方法](SOURCES.md#agenda)
+[議案看板](https://ly-budget-board.pages.dev/#agenda)依民間資料庫 LYAPI 收錄的第 11 屆案號分卡，涵蓋法律案、預算案、請願案等。點進去看誰提案、哪個單位審、何時開會和文件原文。距離上一筆紀錄多久，和有沒有超過期限，是兩個不同的問題。[收錄範圍與比較方法](SOURCES.md#agenda)
 
 預算專區收錄 **13 張預算卡，對應 10 個立法院議案編號**。同一案可能拆成幾張卡來教學。首頁的四個生活題目依照教學目的排列，國防議題另有專篇。這些案例無法代表全部預算，也不適合拿來替政黨排名。
 
@@ -56,10 +65,12 @@
 | --- | --- |
 | 編了多少、通過多少 | 對照行政院主計總處預算書、立法院議事錄與總統公布令。先核對年度、機關、科目和金額單位，再分開看原編、減列和凍結。[逐案對照表](SOURCES.md#bills) |
 | 誰提議、誰決定 | 從[公督盟預算監督平台](https://watchmoney.ccw.org.tw/)找提案線索，再讀[立法院議事紀錄](https://ppg.ly.gov.tw/)查併案、撤回和最後決議。新聞補充時序，政黨聲明代表發言者的說法。[名單、評鑑和國防提案的限制](SOURCES.md#people) |
-| 最近有沒有開會 | [雲端排程](worker/cron.js)擷取議案狀態與排審資料，透過[公開介面](https://beta.ly-budget-board.pages.dev/api/status)提供給網站。查不到可能是篩選漏列，排入議程也不能證明已經議決。[排程範圍](SOURCES.md#schedule) |
+| 最近有沒有開會 | [雲端排程](worker/cron.js)擷取議案狀態與排審資料，透過[公開介面](https://ly-budget-board.pages.dev/api/status)提供給網站。查不到可能是篩選漏列，排入議程也不能證明已經議決。[排程範圍](SOURCES.md#schedule) |
 | 真的產生影響了嗎 | 回到主管機關公告、執行資料或驗收紀錄。缺少原件就保留疑問。遇到說法衝突，要對照各自的日期、統計範圍和版本。 |
 
-**哪些會自動更新？** Beta 每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。更新後會從網站讀回比對，詳見[核對與還原機制](SOURCES.md#health)。教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
+**哪些會自動更新？** 雲端排程每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。導覽列下方顯示台灣時間，使用備份時會另外標明。排程會從公開網址讀回議案、官方狀態和焦點，逐份核對發布內容。來源異常會保留舊資料，有已驗證的上一版時，連續兩次讀回不符便自動還原。[查看檢查與還原機制](SOURCES.md#health)
+
+教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
 
 **交叉核對能證明什麼？** 同一機關的不同資料表可用來比對案號、金額和承辦委員會。即使資料一致，也不能當作多個獨立來源證實工程成效。[查看五案的核對方法與缺口](SOURCES.md#practice)
 
@@ -81,11 +92,11 @@
 - **補上後續**　例如人行道案例，請提供同一計畫、路段與標案的公開驗收資料。單張照片無法確認經費來源。截圖請遮住住址、路人和關注識別碼。
 - **貢獻程式或內容**　歡迎在 GitHub 建立分支副本（Fork），從上游的 `beta` 開始修改，再向 `beta` 提出合併請求（Pull Request，PR）。一次處理一個問題，說明如何驗證。改資料請一併更新 [SOURCES.md](SOURCES.md)，改畫面請附手機與桌面截圖。
 
-可從[修改紀錄](https://github.com/kcchien/ly-budget-board/commits/beta/)追查內容變化，從[部署紀錄](https://github.com/kcchien/ly-budget-board/actions)查看發布結果。
+可從[修改紀錄](https://github.com/kcchien/ly-budget-board/commits/main/)追查內容變化，從[部署紀錄](https://github.com/kcchien/ly-budget-board/actions)查看發布結果。
 
 ### 在本機試跑
 
-準備好 Git、Node.js 和 npm。建立副本後，把下方的 `YOUR_ACCOUNT` 換成你的 GitHub 帳號。
+準備好 Git、Node.js 24 和 npm。建立副本後，把下方的 `YOUR_ACCOUNT` 換成你的 GitHub 帳號。
 
 ```sh
 git clone git@github.com:YOUR_ACCOUNT/ly-budget-board.git
@@ -106,9 +117,10 @@ npx wrangler pages dev public --local
 | 首頁與議題 | [焦點與議程](public/front.js)、[配對和計分](scripts/brief.mjs)、[資料來源與限制](SOURCES.md#focus) |
 | 課程與遊戲 | [入門四課](public/civics.js)、[情境插圖](public/civic-art.svg)、[生活議題和遊戲規則](public/learn.js)、[教學樣式](public/lesson.css)、[案例與引用](public/cases.js) |
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
+| 資料查證 | [逐案對照](scripts/official.mjs)、[版本檢查](scripts/publication.mjs)、[狀態頁](public/health.js)、[更新測試](test/publication.test.mjs) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
 
-[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `beta` 或 `main` 後檢查前端腳本語法並執行測試。通過後，兩個分支分別發布網站與自己的排程。自行部署需設定 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。Beta 維護通知使用排程程式的 `DISCORD_WEBHOOK_URL` 秘密設定。自行部署時請另設收件通道，勿把網址寫入倉庫。本機測試不需憑證。
+[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `beta` 或 `main` 後檢查前端腳本語法並執行測試。通過後，兩個分支分別發布網站與自己的排程。自行部署時先將工作流程中的 Pages 專案名稱、兩份 Wrangler 設定中的儲存空間與站台網址換成自己的，並設定 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。兩站的維護通知使用排程程式的 `DISCORD_WEBHOOK_URL` 秘密設定。自行部署時請另設收件通道，勿把網址寫入倉庫。本機測試不需憑證。
 
 ## 我的資料存在哪裡？
 

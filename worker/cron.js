@@ -94,7 +94,7 @@ export async function notify(env,state,now,request=fetch) {
   const url=new URL(env.DISCORD_WEBHOOK_URL)
   url.searchParams.set('wait','true')
   const res=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({content:'國會進行式 Beta｜'+text+'\n<'+env.SITE+'/#health>',allowed_mentions:{parse:[]}}),
+    body:JSON.stringify({content:(env.SITE==='https://ly-budget-board.pages.dev'?'國會進行式 正式站｜':'國會進行式 Beta｜')+text+'\n<'+env.SITE+'/#health>',allowed_mentions:{parse:[]}}),
     redirect:'manual',signal:AbortSignal.timeout(10000)})
   if (!res.ok) throw Error('通知傳送失敗')
   state.alerted=open

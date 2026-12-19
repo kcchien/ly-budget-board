@@ -6,7 +6,7 @@ const topics = {
     '國土署公告',
     '租屋 租金 房租 租補 租房 住宅 補貼 房客',
   ],
-  health: [
+  nightshift: [
     '夜班津貼',
     '醫院發的津貼，跟政府獎勵是同一筆嗎？',
     '衛福部 115 年計畫',
@@ -31,7 +31,7 @@ let query = '',
   position = 0
 const reminders = {
   rent: '115 年 12 月 31 日下午 5 時截止。116 年 1 月 1 日上午 9 時起至 12 月 31 日下午 5 時受理。',
-  health: '115 年計畫至 12 月 31 日，116 年是否延續待查。請核對院方薪資通知。',
+  nightshift: '115 年計畫至 12 月 31 日，116 年是否延續待查。請核對院方薪資通知。',
   school: '模擬 12 月 5 日部分解凍，仍凍結 1.5 億。下次決議未定。',
   budget: '115 年 8 月 14 日議事紀錄。動用條件須查個別決議。',
 }
@@ -446,7 +446,7 @@ function draw() {
 const sources = {
   rent: 'https://www.nlma.gov.tw/ch/legislation/regsearch/7312',
   old: 'https://www.nlma.gov.tw/ch/legislation/law%26regunu/7243',
-  health: 'https://www.nhi.gov.tw/ch/dl-96677-0035b341aac34713abf2b149d1649f6f-1.pdf#page=2',
+  nightshift: 'https://www.nhi.gov.tw/ch/dl-96677-0035b341aac34713abf2b149d1649f6f-1.pdf#page=2',
   rules: 'https://www.nhi.gov.tw/ch/dl-102256-1831a464ffe44ff38be19a61f2bdd9d0-1.pdf#page=97',
   budget: 'https://ppg.ly.gov.tw/ppg/SittingYuanInfo/download/agendarec1/02/pdf/11/05/22LCEWC03_110522.pdf#page=25',
   meeting: 'https://ppg.ly.gov.tw/ppg/sittings/meetingLink?id=11-05-22%3B115/08/14%3B%E9%99%A2%E6%9C%83',
@@ -498,7 +498,7 @@ const info = {
     '在期限內送件，還要通過資格審查才領得到補貼。',
     '先看你要申請哪一年，再到下方國土署公告核對條件。',
   ],
-  health: [
+  nightshift: [
     '薪資單上的夜班津貼，明年還有嗎？',
     '找薪資單上的「夜班獎勵」或「夜班津貼」，向人事確認是否屬衛福部計畫、哪個月入帳。各院名稱和發薪日可能不同。',
     '衛福部 115 年度夜班獎勵計畫到 12 月 31 日。自 114 年起由公務預算支應。',
@@ -529,14 +529,14 @@ function more(k) {
         `<div class="rent-range"><div>開放申請<b>1 月 1 日</b>上午 9 時</div><div>截止收件<b>12 月 31 日</b>下午 5 時</div></div>
         ${source(i ? 'rent' : 'old', '國土署 ' + y + ' 年公告')}`, 'r'+y)).join('')}</div>
       <p>看公告第 3 點核對時間，也記得查看申請資格。</p>`
-  if (k === 'health')
+  if (k === 'nightshift')
     return (
       '<h2>你看到的是哪一種？</h2>' +
       entry('醫院自己發的津貼', '先看薪資單項目和院內規定，向人事單位確認財源與適用期間。', 'hospital') +
       entry(
         '政府的夜班獎勵',
         '<p>115 年計畫涵蓋急性、慢性一般病床及特殊病床實際提供臨床照護的輪值夜班護理人員。先查計畫第 2 頁的對象及期間。</p>' +
-          source('health', '衛福部 115 年度夜班獎勵計畫') +
+          source('nightshift', '衛福部 115 年度夜班獎勵計畫') +
           '<p>健保署簡報第 97 頁列出小夜班每班 400 元、大夜班每班 600 元。請向院方核對適用班次及薪資單上的衛福部獎勵項目。</p>' +
           source('rules', '健保署計畫增修重點'),
         'gov',
@@ -553,7 +553,7 @@ function more(k) {
 function lessonArt(k) {
   const icons = {
     rent: '<path d="M3 11 12 3l9 8M6 10v11h12V10M10 21v-7h4v7"/>',
-    school: areaIcons[0], health: areaIcons[1], budget: journey[0][2],
+    school: areaIcons[0], nightshift: areaIcons[1], budget: journey[0][2],
   }
   return `<svg class="lesson-art" viewBox="0 0 32 32" aria-hidden="true"><circle cx="19" cy="16" r="13" fill="var(--orange)"/><g transform="translate(0 4)">${icons[k]}</g></svg>`
 }
@@ -572,7 +572,7 @@ function detail(k, part) {
   let selectedPart = part
   $('#jump').onclick = (e) => {
     e.preventDefault()
-    const d = $(demo ? '#decision' : k === 'health' ? '#gov' : k === 'rent' ? '#r116' : '#evidence')
+    const d = $(demo ? '#decision' : k === 'nightshift' ? '#gov' : k === 'rent' ? '#r116' : '#evidence')
     if (k !== 'budget') selectedPart = d.id
     d.focus()
     d.scrollIntoView({ block: 'center' })
@@ -585,7 +585,7 @@ function detail(k, part) {
       topics[k][2] + '｜' + date,
       who + data[0],
       ...data.slice(1),
-      ...(demo ? ['去年含一次性設備費，無法直接比較經常支出。'] : k === 'rent' ? [sources.old, sources.rent] : k === 'health' ? [sources.health, sources.rules] : [sources[k]]),
+      ...(demo ? ['去年含一次性設備費，無法直接比較經常支出。'] : k === 'rent' ? [sources.old, sources.rent] : k === 'nightshift' ? [sources.nightshift, sources.rules] : [sources[k]]),
       location.protocol === 'file:'
         ? '請用同一份離線版開啟 #' + fragment
         : location.href.split('#')[0] + '#' + fragment,

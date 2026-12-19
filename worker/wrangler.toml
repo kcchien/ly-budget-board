@@ -2,8 +2,14 @@ name = "ly-budget-board-cron"
 main = "cron.js"
 compatibility_date = "2026-12-19"
 
+workers_dev = false
+preview_urls = false
+
+[vars]
+SITE = "https://ly-budget-board.pages.dev"
+
 [triggers]
-crons = ["48 21 * * *"]
+crons = ["*/2 * * * *"]
 
 [[kv_namespaces]]
 binding = "SUBS"

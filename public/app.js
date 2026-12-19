@@ -51,7 +51,7 @@ $('#drawer').onclick = (e) => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
     e.target.close()
 }
-const docs = 'https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md'
+const docs = 'https://github.com/kcchien/ly-budget-board/blob/main/SOURCES.md'
 const totals = 'https://ws.dgbas.gov.tw/001/Upload/461/relfile/11333/236582/b歲入歲出簡明比較分析表.pdf#page=1'
 const ratings = 'https://ccw.org.tw/uploads/2026年/十月/第十一屆第五會期立委評鑑結果.jpg'
 function link(label, url) {

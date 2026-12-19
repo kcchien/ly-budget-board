@@ -246,13 +246,18 @@ function timeline(b) {
       <time datetime="${date}">${date.slice(0,4)}<b>${date.slice(5).replace('-', '/')}</b></time>
       <span><b>${name}</b>${milestone[name] || ''}</span></li>`).join('')}</ol>`
 }
+function memberName(name, party) {
+  return `<span class="member-name"><span class="dot p-${esc(party)}" role="img" aria-label="${esc(party)}" title="${esc(party)}"></span>${esc(name)}</span>`
+}
 function people(b) {
   const current = b.slug === '116-general'
   return `<h3>${current ? '誰在審這筆錢？' : '預算由誰審？'}</h3>
     <p><b>召集委員（召委）</b>安排開會審哪些項目。委員可以提案、問官員，召委不能單獨決定刪多少。</p>
-    ${current ? `<p class="note">第 11 屆第 6 會期・選一組看召委黨籍、全體委員和排審。</p>
+    ${current ? `<p class="note">第 11 屆第 6 會期・選一組看全體委員和排審。</p>
+    <div class="party-key">召委黨籍${[...new Set(B.committees.flatMap(c => c.conveners.map(([, party]) => party)))].map(party =>
+      `<span><span class="dot p-${party}" aria-hidden="true"></span>${party}</span>`).join('')}</div>
     <div class="reviewers">${B.committees.map(c =>
-      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name]) => name).join('、')}</small></span></button>`).join('')}</div>` :
+      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name, party]) => memberName(name, party)).join('')}</small></span></button>`).join('')}</div>` :
       '<p class="note">這張卡沒有逐筆核對當時的審查名單。下方連到第 11 屆第 6 會期，不能據此推論誰投了哪一票。</p>'}
     <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能留給黨團協商，再交院會決定。</p>
     <div class="actions"><a href="#party">看各黨席次與召委分配 →</a><a href="#committees">查委員與排審 →</a></div>`
@@ -334,7 +339,7 @@ function renderCommittees() {
  <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b><br><span class="note">${v[1]}</span></span>`).join('')}</div>
  <p>${c.money}</p><div>${partyBar(ms)}</div>
  <div class="roster" hidden>
- <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div>
+ <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
  </div>
  <div class="actions"><button data-committee="${c.slug}">看 ${ms.length} 位委員與議程 →</button><button class="watch" data-watch="${c.name}">關注</button></div></article>`
     })
@@ -353,7 +358,7 @@ function committeeDrawer(c) {
 <p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b>（${v[1]}）</span>`).join('')}</div>
 <p>${c.money}</p><div><h3>審查進度（${B.asOf} 整理）</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
-${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}"><span class="dot p-${m.party}"></span>${m.name}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；進度來源：中央社、自由時報等公開報導與IVOD會議預報，查證日2026-12-19。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
@@ -362,7 +367,7 @@ function memberDrawer(name, slug) {
   const m = (MEMBERS[slug] || []).find((x) => x.name === name)
   if (!m) return
   const conv = c.conveners.some((v) => v[0] === name)
-  openDrawer(`${backToBill()} <button data-committee="${c.slug}">← 回${c.short}委員會</button><h2 id="drawerTitle"><span class="dot p-${m.party}"></span>${name}${ccwBadge(name)}</h2>
+  openDrawer(`${backToBill()} <button data-committee="${c.slug}">← 回${c.short}委員會</button><h2 id="drawerTitle">${memberName(name, m.party)}${ccwBadge(name)}</h2>
  <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>委員會：</b>${c.name}</li><li><b>第 11 屆第 6 會期召委：</b>${conv ? '是' : '否'}</li>
  <li><b>公督盟${B.ccw.session}評鑑：</b>${B.ccw.excellent.includes(name) ? '優秀立委' : B.ccw.watch.includes(name) ? '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
  <p class="note">名單來源：立法院議事系統。</p><p><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109" target="_blank" rel="noopener">查立委資料與聯絡方式</a>　<a href="${ratings}" target="_blank" rel="noopener">公督盟第 5 會期原圖</a></p>`)

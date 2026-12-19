@@ -78,7 +78,7 @@ function results() {
       for (const m of MEMBERS[c.slug] || [])
         if (m.name.includes(q) || q.includes(m.name))
           matches.push(
-            `<button data-member="${m.name}" data-c="${c.slug}">${m.name}・${c.short}委員會</button>`,
+            `<button data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}<span aria-hidden="true">・${m.party}</span>・${c.short}委員會</button>`,
           )
     }
   }

@@ -13,6 +13,17 @@ test('立委黨籍與第 11 屆第 5 會期評鑑原圖', () => {
   assert.deepEqual([...ccw.excellent].sort(), names.split(' ').sort())
 })
 
+test('預算案每位召委的姓名與黨籍都符合該委員會名單', () => {
+  const roster = require('../public/members.json')
+  for (const {slug, conveners} of window.BOARD.committees) {
+    for (const [name, party] of conveners) {
+      const member = roster[slug].find(m => m.name === name)
+      assert.ok(member && member.party, name)
+      assert.equal(party, member.party, name)
+    }
+  }
+})
+
 test('案件網址唯一，送審檔與公布證據分開', () => {
   assert.equal(new Set(bills.map(b => b.slug)).size, bills.length)
   for (const bill of bills) {

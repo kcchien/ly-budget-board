@@ -1,0 +1,106 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#3a2418;font:17px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+body.big{font-size:20px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{position:sticky;top:0;background:#fff;border-bottom:2px solid #ffe3d3;z-index:20}
+.top-in{display:grid;grid-template-columns:1fr auto;grid-template-areas:"brand tools" "nav nav";column-gap:10px;row-gap:8px;align-items:center;padding-top:10px;padding-bottom:10px}
+.brand{grid-area:brand;font-weight:900;font-size:20px;line-height:1.25;color:#3a2418;text-decoration:none;white-space:nowrap}
+nav{grid-area:nav;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 28px 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+nav::-webkit-scrollbar{display:none}
+nav .tab{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap;font-size:16px;padding:8px 15px}
+.tools{grid-area:tools;display:flex;gap:6px}
+.tools button{font-size:15px;padding:6px 11px;white-space:nowrap}
+body.big .brand{font-size:21px}body.big nav .tab{font-size:17px}body.big .tools button{font-size:16px}
+@media(min-width:900px){
+.top-in{display:flex;flex-wrap:nowrap;gap:10px}
+nav{flex:1;overflow:visible;padding:2px;-webkit-mask-image:none;mask-image:none;flex-wrap:wrap}
+.brand{margin-right:4px}
+}
+button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid #f0c9ae;background:#fff;color:#3a2418;font:inherit;font-weight:700;cursor:pointer}
+button.on{background:#e85d2a;border-color:#e85d2a;color:#fff}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #b34700;outline-offset:2px}
+.tools button{border-color:#e8d5c4;font-weight:600}
+h1{font-size:32px;line-height:1.3;text-wrap:balance;margin:28px 0 8px}
+h2{font-size:25px;margin:34px 0 8px}h3{font-size:20px;margin:0 0 12px}
+.lead{font-size:19px;color:#5b4030}.sub,.note{color:#7a5c48;font-size:15px}
+.card{background:#fff;border:2px solid #f3ddcb;border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(180,90,40,.08);margin:16px 0}
+.grid2{display:grid;grid-template-columns:1fr;gap:4px 18px}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.alert{display:flex;gap:12px;background:#fff1e8;border:2px solid #f2b28c;border-radius:16px;padding:14px 18px;margin:18px 0}
+.alert svg{width:28px;height:28px;flex:none;stroke:#a4161a;fill:none;stroke-width:2;stroke-linecap:round}
+.alert p{margin:0}.alert strong{color:#a4161a}
+.hot{border-color:#f0a878;background:linear-gradient(180deg,#fff7f0,#fff)}
+.kicker{color:#c24e12;font-weight:900;letter-spacing:.08em;margin:0}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+@media(min-width:640px){.nums{grid-template-columns:repeat(4,1fr)}}
+.nums div{background:#ffe9dd;border-radius:14px;padding:12px}.nums b{display:block;font-size:21px}.nums span{font-size:14px;color:#7a4a2e}
+.watch{background:#e85d2a;color:#fff;border-color:#e85d2a}
+.bar-row{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:10px;padding:6px 4px;min-height:44px;background:none;font-weight:600}
+.bar-track{height:18px;background:#fbeadd;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px}
+.list{margin:0;padding-left:22px}.list li{margin:8px 0}
+.search{display:block;font-weight:800;margin:16px 0 8px}
+.search input{display:block;width:100%;min-height:48px;margin-top:6px;padding:10px 14px;border:2px solid #eec9ab;border-radius:12px;font:inherit}
+.hint{color:#c24e12;font-weight:700}
+.board{display:flex;gap:16px;overflow-x:auto;padding:8px 2px 20px;scroll-snap-type:x mandatory}
+.col{flex:0 0 272px;scroll-snap-align:start;background:#fff8f2;border:2px solid #f3ddcb;border-radius:18px;padding:14px}
+.col h3{font-size:18px}.col .count{color:#c24e12}
+.bill{width:100%;text-align:left;border-radius:14px;margin:10px 0;padding:14px;background:#fff}
+.bill b{display:block;font-size:17px;line-height:1.45}.bill span{display:block;font-weight:600;color:#7a5c48;font-size:15px;margin-top:4px}
+.bill .amt{color:#c24e12;font-weight:900}
+.overdue{color:#a4161a;font-weight:900}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.committee{padding:22px}
+.c-head{display:flex;gap:14px;align-items:center}
+.c-icon{width:54px;height:54px;flex:none;border-radius:50%;background:#ffe0c7;display:grid;place-items:center}
+.c-icon svg{width:30px;height:30px;stroke:#b34700;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c-head h3{margin:0;font-size:23px}.status{font-weight:900;color:#c24e12;margin:10px 0 4px}
+.progress{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 4px}
+.seg{height:16px;border-radius:999px;background:#fbeadd;display:grid;place-items:center}
+.seg.done,.seg.now{background:#e8873a}.seg svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3}
+.seg-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:13px;color:#7a5c48;text-align:center;line-height:1.4}
+.conveners{display:grid;grid-template-columns:52px 1fr 1fr;gap:8px;align-items:start;margin-top:14px}
+.conveners .lab{font-weight:800;color:#7a5c48}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.p-民進黨{background:#1a9e4b}.p-國民黨{background:#1f4fa3}.p-民眾黨{background:#19b5b0}.p-無黨籍{background:#999}
+.partybar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.members{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.member{min-height:44px}
+.badge{display:inline-block;background:#ffe9dd;color:#9a3d08;border-radius:999px;padding:1px 10px;font-size:14px;font-weight:800;margin-left:6px}
+.badge.ccw{background:#f3e2ff;color:#5b2a86}.badge.watchb{background:#fde2e2;color:#a4161a}
+/* reading modes */
+body.simple .detail-only,body.simple .detail-only-inline{display:none}
+body.detail .simple-only,body.detail .simple-only-inline{display:none}
+body.simple{font-size:18px;line-height:1.85}
+body.simple.big{font-size:21px}
+body.simple .lead{font-size:20px}
+body.simple .card{padding:24px;margin:22px 0}
+body.simple .bill .amt{display:none}
+body.simple .chart-extra{display:none}
+body.simple.show-charts .chart-extra{display:block}
+.modebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff7f0;border:2px solid #f3ddcb;border-radius:16px;padding:10px 14px;margin-top:16px}
+.modebar p{margin:0;font-weight:800;color:#9a3d08}
+.segmented{display:flex;border:2px solid #f0c9ae;border-radius:999px;overflow:hidden}
+.segmented button{border:0;border-radius:0;min-height:48px;padding:8px 20px;background:#fff}
+.segmented button.on{background:#e85d2a;color:#fff}
+.scrim{position:fixed;inset:0;background:rgba(58,36,24,.45);z-index:30}
+.drawer{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:24px 20px 40px;z-index:31;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+@media(min-width:760px){.drawer{left:auto;width:520px;top:0;bottom:0;max-height:none;border-radius:0}}
+.close{position:sticky;top:0;float:right;width:48px;height:48px;padding:10px}
+.close svg{width:24px;height:24px;stroke:#3a2418;fill:none;stroke-width:2.4;stroke-linecap:round}
+.foot{padding:30px 18px 50px;color:#7a5c48;font-size:15px}
+a{color:#b34700}
+
+.home-comm{display:block;width:100%;text-align:left;border:0;border-bottom:2px solid #fbeadd;border-radius:0;padding:12px 2px;background:none}
+.home-comm:last-child{border-bottom:0}
+.home-comm .hc-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.home-comm .hc-name{font-weight:900;font-size:18px}
+.home-comm .hc-status{font-weight:800;color:#c24e12;text-align:right}
+@media(max-width:480px){
+ .wrap{padding-left:14px;padding-right:14px}
+ .card{padding:16px}
+ .bar-row{grid-template-columns:88px 1fr auto;gap:8px;font-size:15px}
+ .conveners{grid-template-columns:44px 1fr 1fr}
+ .drawer{padding:20px 16px 36px}
+ h1{font-size:29px}
+}

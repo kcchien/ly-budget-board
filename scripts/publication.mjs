@@ -25,7 +25,8 @@ export function alerts(state,now=Date.now()) {
   if (current) {
     if (now > nextRun(current.at)+grace) errors.push('已超過預定更新時間 15 分鐘')
     if (!current.verified && now>Date.parse(current.at)+grace) errors.push('尚未完成發布後核對')
-    if (current.news < current.sources) errors.push('部分新聞來源無可用標題')
+    if (current.news < current.sources)
+      errors.push((current.missingNews?.join('、') || '部分新聞來源')+'無可用標題')
   }
   return errors
 }

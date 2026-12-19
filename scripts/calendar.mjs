@@ -1,3 +1,5 @@
+import {readJSON} from './source.mjs'
+
 // 資料集 42 每列有開會日期。會議編號可能跨日，前八碼也不一定是開會日。
 const calendarUrl = 'https://data.ly.gov.tw/odw/ID42Action.action?term=11&sessionPeriod=&sessionTimes=&meetingTimes=&coChairman=&attendLegislator=&fileType=json'
 const taipei = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Taipei'})
@@ -23,9 +25,7 @@ function calendarTitle(row, shared) {
 }
 
 export async function collectCalendar(request = fetch, now = new Date()) {
-  const response = await request(calendarUrl, {signal: AbortSignal.timeout(12000)})
-  if (!response.ok) throw Error('立法院會議資訊 ' + response.status)
-  const {dataList} = await response.json()
+  const {dataList} = await readJSON(request, calendarUrl, '立法院會議預報（資料集 42）')
   if (!Array.isArray(dataList) || (dataList.length && !dataList.some(r => r.term === '11' && calendarDate(r.meetingDateDesc)))) throw Error('立法院會議資訊格式異常')
   const first = taipei.format(now)
   const last = taipei.format(new Date(now.getTime() + 6 * 86400000))

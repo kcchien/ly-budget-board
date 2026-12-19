@@ -8,7 +8,7 @@ async function getBrief() {
         if (!res.ok) continue
         const data = await res.json()
         if (!data.topics?.length) continue
-        data.stale ||= url === 'brief.json' || Date.now()-Date.parse(data.at)>4*3600000
+        data.stale ||= !!res.headers.get('X-Agenda-Stale') || url === 'brief.json' || Date.now()-Date.parse(data.at)>4*3600000
         brief = data
         return brief
       } catch {}
@@ -22,7 +22,7 @@ const weekDay = d => '日一二三四五六'[new Date(d).getUTCDay()]
 const briefError = '<p>暫時讀不到議題與議程。<a href="#agenda">先去議案看板查原案 →</a></p>'
 function sourceTime(b) {
   const ok = b.sources.filter(s=>s.ok).length
-  return `<small>${b.stale?'更新未確認，顯示上次整理。':''}整理於 ${b.day} ・ 議案截至 ${b.asOf} ・ 新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':' ・ 議程讀取失敗'}</small>`
+  return `<small><a href="#health">資料狀態</a> ・ ${b.stale?'更新未確認，顯示上次整理。':''}整理於 ${b.day} ・ 議案截至 ${b.asOf} ・ 新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':' ・ 議程讀取失敗'}</small>`
 }
 function topicReason(t) {
   return [

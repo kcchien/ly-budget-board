@@ -259,6 +259,11 @@ function timingNote(a) {
 }
 // 只列查核當天有程序差異的紀錄，不把歷史查核當成即時狀態。
 function statusCheck(a) {
+  if (official?.check) {
+    const diff=official.check.differences.find(x=>x.id===a.id)
+    if (!diff) return ''
+    return esc('立法院資料集 20 列「'+diff.status+'」，LYAPI 列「'+diff.other+'」。請核對院會議事錄，併案不等於每個版本的文字都通過。')
+  }
   const original = {
     '202110172930000':'交付審查','202110196280000':'排入院會(討論事項)',
     '202110223180000':'審查完畢','202110222760000':'審查完畢','202110223610000':'審查完畢',

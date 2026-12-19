@@ -1,0 +1,48 @@
+export const indexKey = 'publication:v1'
+export const feeds = ['agenda','status','brief']
+export const snapshotKey = (id,name) => 'snapshot:'+id+':'+name
+export const period = 3*3600000
+export const grace = 15*60000
+export const nextRun = at => {
+  const ms=Date.parse(at)
+  // 台北 05:48 必跑一次，即使距離前一次成功未滿三小時。
+  const morning = Date.parse(at.slice(0,10)+'T21:48:00Z')
+  const midnight = Date.parse(at.slice(0,10)+'T16:00:00Z')
+  return Math.min(ms+period, ...[morning,midnight].map(t=>t>ms?t:t+86400000))
+}
+
+export async function checksum(raw) {
+  const bytes = typeof raw==='string'?new TextEncoder().encode(raw):raw
+  const hash = await crypto.subtle.digest('SHA-256',bytes)
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+
+export function alerts(state,now=Date.now()) {
+  const errors=[]
+  if (!state?.current) errors.push('還沒有通過檢查的資料')
+  if (state?.failure) errors.push(state.failure)
+  if (state?.paused) errors.push('維護者已還原版本並暫停更新')
+  const current=state?.current
+  if (current) {
+    if (now > nextRun(current.at)+grace) errors.push('已超過預定更新時間 15 分鐘')
+    if (!current.verified && now>Date.parse(current.at)+grace) errors.push('尚未完成發布後核對')
+    if (current.news < current.sources) errors.push('部分新聞來源無可用標題')
+  }
+  return errors
+}
+
+// 後端只回傳固定名稱的公開資料，不能依網址任意讀取 KV。
+export async function serve(env,name) {
+  const db = env.SUBS
+  const state=await db.get(indexKey,'json')
+  for (const version of [state?.current,state?.previous]) {
+    if (!version) continue
+    const data=await db.get(snapshotKey(version.id,name),'stream')
+    if (!data) continue
+    const headers={'content-type':'application/json; charset=utf-8','cache-control':'no-store','X-Snapshot':version.id}
+    if (state.current.id!==version.id || state.failure || state.paused || Date.now()>nextRun(version.at)+grace)
+      headers['X-Agenda-Stale']='1'
+    return new Response(data,{headers})
+  }
+  return Response.json({ok:false},{status:503})
+}

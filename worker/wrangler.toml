@@ -8,3 +8,18 @@ crons = ["48 21 * * *"]
 [[kv_namespaces]]
 binding = "SUBS"
 id = "bb534a2b1d644cea8311442759322586"
+
+[env.beta]
+name = "ly-budget-board-cron-beta"
+workers_dev = false
+preview_urls = false
+
+[env.beta.triggers]
+crons = ["*/2 * * * *"]
+
+[[env.beta.kv_namespaces]]
+binding = "SUBS"
+id = "e4dd9f6f4f1340ce98764052b4cc4f4d"
+
+[env.beta.vars]
+SITE = "https://beta.ly-budget-board.pages.dev"

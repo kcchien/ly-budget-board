@@ -51,5 +51,5 @@ export async function collectCalendar(request = fetch, now = new Date()) {
     entries.set(key, {date, unit, title, room, url})
   }
   const meetings = [...entries.values()].sort((a,b) => a.date.localeCompare(b.date))
-  return {at: now.toISOString(), meetings}
+  return {at: now.toISOString(), rows:dataList.length, meetings}
 }

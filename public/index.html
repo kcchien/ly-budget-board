@@ -31,8 +31,10 @@
       </div>
     </header>
     <main class="wrap">
+      <div id="outage" role="status"></div>
       <div id="notice" role="status"></div>
       <div id="main"></div>
+      <section data-page="health" hidden><h1>資料健康狀態</h1><div id="health"></div></section>
       <section data-page="topic" hidden><h1>生活議題</h1></section>
       <section data-page="agenda" hidden>
         <div class="line"><h1>議案看板</h1><a class="budget-link" href="#board">預算專區 →</a></div>
@@ -205,6 +207,7 @@
     <footer class="wrap">
       <div class="actions">
         <b>自己查證</b>
+        <a href="#health">資料健康狀態</a>
         <a href="https://github.com/kcchien/ly-budget-board/tree/beta">公開程式與編輯原則</a>
         <a href="https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md">資料來源與核對方法</a>
         <a href="https://ppg.ly.gov.tw/">立法院議事系統</a>
@@ -228,6 +231,7 @@
     <script src="flow.js"></script>
     <script src="agenda.js"></script>
     <script src="front.js"></script>
+    <script src="health.js"></script>
     <script src="learn.js"></script>
   </body>
 </html>

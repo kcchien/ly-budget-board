@@ -607,12 +607,14 @@ async function loadStatus() {
     const response = await fetch('/api/status')
     if (!response.ok) return
     const d = await response.json()
+    if (response.headers.has('X-Agenda-Stale')) { d.ok=false; if (d.schedule) d.schedule.ok=false }
     if (d.schedule) {
       SCHEDULE = d.schedule
       renderCommittees()
     }
     if (!d.updatedAt) return
     official = d
+    if (agenda) renderIssues()
     const date = new Date(d.updatedAt)
     const warning = !d.ok ? '更新失敗。' : Date.now() - date > 36 * 3600000 ? '快取可能過期。' : ''
     note.textContent =

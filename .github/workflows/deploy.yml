@@ -17,6 +17,8 @@ jobs:
           node --check public/agenda.js
           node --check public/flow.js
           node --check public/front.js
+          node --check public/health.js
+          node --check worker/cron.js
           node --test
       - name: Build verified agenda snapshot
         run: node scripts/build-agenda.mjs
@@ -27,9 +29,8 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy public --project-name=ly-budget-board --branch=${{ github.ref_name }}
       - name: Deploy cron worker
-        if: github.ref_name == 'main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config worker/wrangler.toml
+          command: deploy --config worker/wrangler.toml ${{ github.ref_name == 'beta' && '--env beta' || '' }}

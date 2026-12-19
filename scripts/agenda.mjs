@@ -41,7 +41,8 @@ export async function collectAgenda(request = fetch) {
   for (const meet of meets) {
     for (const day of meet.會議資料 || []) {
       const key = meet.會議代碼 + '/' + day.日期
-      if (day.會議地點) rooms.set(key, rooms.has(key) && rooms.get(key) !== day.會議地點 ? null : day.會議地點)
+      const place = day.會議地點?.trim()
+      if (place) rooms.set(key, rooms.has(key) && rooms.get(key) !== place ? null : place)
     }
   }
   const ids = new Set()

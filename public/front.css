@@ -58,3 +58,17 @@
   .pick small { margin-top: .25rem }
 }
 @media(max-width: 360px) { .areas { grid-template-columns: 1fr } .areas a { flex-direction: row } }
+
+#outage:not(:empty) { padding: .7em; border-left: 6px solid var(--orange); background: #ffe6d4; margin: 1rem 0 }
+.report-head { display:flex; align-items:center; gap: 1em; padding: 1em; background: var(--ink); color: white; margin: 1rem 0 }
+.report-head p, .report-head h2 { margin: .3em 0 }
+.report-head.warn { background: #ffe6d4; color: var(--ink) }
+#health h2:not(.report-head h2) { margin-top: 1.8em }
+#health .factors b { font-size: 1.35rem }
+#health .areas a { flex-wrap: wrap }
+.audit-log div { border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:.3rem 1em; padding:.8em 0 }
+@media(max-width: 480px) {
+  #health .areas {grid-template-columns:1fr}
+  #health .areas a {flex-direction:row}
+  .report-head { align-items:start }
+}

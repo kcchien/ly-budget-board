@@ -269,7 +269,7 @@ function billDrawer(b) {
 <p>${b.slug === '116-general' ? '政府規劃 2027 年要收多少、花多少。歲入是預計收到的錢，歲出是預計要花的錢。8 個委員會還在分組審查，國防預算也在這一案裡。' : b.summary}</p>
 <h3>這案走到哪裡？</h3>${timeline(b)}
 ${b.slug === '116-general' ? budgetReviewers() : ''}
-<p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
+<p><a href="#agenda/${b.billNo}">看送審案的流程與分工 →</a></p><p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
 ${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個真實案例，換你審審看 →</a></p>' : ''}
 <h3>自己核對</h3>
 <p>${link('立法院議案 ' + b.billNo, 'https://ppg.ly.gov.tw/ppg/bills/' + b.billNo + '/details')}</p>
@@ -345,6 +345,7 @@ function renderCommittees() {
   renderSubs()
 }
 function backToBill() {
+  if (/^#agenda\/\d{15}$/.test(location.hash)) return '<button id="backIssue">← 回本案</button>'
   const slug = location.hash.split('/')[1]
   return location.hash.startsWith('#board/') && B.bills.some(b => b.slug === slug)
     ? `<button data-bill="${slug}">← 回預算案</button>` : ''
@@ -526,7 +527,8 @@ function renderSubs() {
           const key = Object.keys(topics).find((k) => topics[k][0] === item)
           const bill = B.bills.find((b) => b.title === item)
           const committee = B.committees.find((c) => c.name === item)
-          const label = key
+          const issue = item.match(/^議案 (\d{15}) /)
+          const label = issue ? `<a href="#agenda/${issue[1]}">${esc(item)}</a>` : key
             ? `<a href="#${key}">${esc(item)}</a><p>${reminders[key]}</p>`
             : bill
               ? `<button data-bill="${bill.slug}">${esc(item)}</button>`
@@ -536,7 +538,7 @@ function renderSubs() {
           return `<li>${label} <button data-watch="${esc(item)}">取消關注</button></li>`
         })
         .join('')
-    : '<li>還沒有關注項目。點開生活議題或預算案就能加入。</li>'
+    : '<li>還沒有關注項目。點開生活議題或議案就能加入。</li>'
   $$('[data-watch]').forEach((b) => {
     const active = mySubs.includes(b.dataset.watch)
     b.textContent = active ? '取消關注' : '關注'

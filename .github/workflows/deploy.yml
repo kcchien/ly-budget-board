@@ -14,7 +14,11 @@ jobs:
           node --check public/learn.js
           node --check public/cases.js
           node --check public/data.js
+          node --check public/agenda.js
+          node --check public/flow.js
           node --test
+      - name: Build verified agenda snapshot
+        run: node scripts/build-agenda.mjs
       - name: Deploy Pages
         uses: cloudflare/wrangler-action@v3
         with:

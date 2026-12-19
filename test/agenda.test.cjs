@@ -1,0 +1,53 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const {readFileSync} = require('node:fs')
+const {runInNewContext} = require('node:vm')
+const events = {addEventListener(){}}
+const api = runInNewContext(['data','flow','agenda'].map(f => readFileSync('public/'+f+'.js','utf8')).join('\n') +
+  '\n;({prepareIssues, budgetTiming, workRole, flowTimeline, board:window.BOARD})',
+  {window:{}, document:events, $:()=>events, esc:String})
+
+test('重新抓取全屆，同號不重算，保留沒會期的法律案與多委員會紀錄', async () => {
+  const {collectAgenda} = await import('../scripts/agenda.mjs')
+  const row = {議案編號:'202110232650000', 屆:11, 議案名稱:'測試', 議案類別:'法律案',
+    '提案單位/提案委員':'測試',議案狀態:'交付審查',議案流程:[{狀態:'排入院會 (交司法及法制、教育及文化兩委員會)'}]}
+  const collect = (items, n) => collectAgenda(async url => Response.json(url.includes('meets?') ? {total:1,meets:[{}]} : url.includes('agg=')
+    ? {total:n,aggs:[{buckets:[{議案類別:'法律案',count:n}]}]}
+    : {bills:items,total:items.length}))
+  const {rows} = await collect([row],1)
+  assert.equal(rows[0].session,null)
+  assert.deepEqual(rows[0].units,['司法及法制、教育及文化兩委員會'])
+  await assert.rejects(collect([row,row],2), /重複/)
+  await assert.rejects(collect([row],2), /筆數/)
+  await assert.rejects(collect([{...row,最新進度日期:'錯誤'}],1), /欄位/)
+})
+
+test('總預算公務部分按議決日或查核日比較，排除同號的其他教學卡', () => {
+  const b = api.board.bills.find(b=>b.slug==='116-general')
+  assert.equal(api.budgetTiming(b,api.board.asOf).days,19)
+  assert.match(api.budgetTiming({...b,dates:[['2026-11-29','三讀']]},api.board.asOf).label,/提前 1 天/)
+  assert.equal(api.budgetTiming(b,'2026-11-28').label,'距期限 2 天')
+  assert.equal(api.budgetTiming(api.board.bills.find(b=>b.slug==='115-general'),api.board.asOf).days,257)
+})
+
+test('紀錄天數按台北日計，同類同狀態才比較，預排、缺日期、審完、撤回排除', () => {
+  const rows=['12-01','12-10','12-22',null,'12-03','12-01','12-01','12-01'].map((d,i)=>({
+    type:i===7?'請願案':'法律案',status:({4:'撤案',5:'審查完畢(逾審查期限)',6:'交付協商'})[i]||'交付審查',
+    units:['財政委員會'],proposers:[],date:d?'2026-'+d:null,
+  }))
+  const data = api.prepareIssues({at:'2026-12-18T16:12:00Z',rows},api.board)
+  assert.equal(data.asOf,'2026-12-19')
+  assert.equal(data.medians.get(rows[0].group).days,13.5)
+  assert.equal(data.medians.size,1)
+  assert.equal(rows[0].late,false)
+  assert.equal(rows[2].future,true)
+  assert.equal(rows[5].late,true)
+  assert.equal(api.workRole(rows[6])[1],'各黨團代表')
+  assert.ok(rows.slice(2,6).every(x=>x.age===null))
+})
+
+test('同一會次多日不當成多次表決，預排分開標示', () => {
+  const s = api.flowTimeline([{日期:['2026-12-18','2026-12-22'],狀態:'排入院會'}],'2026-12-19')
+  assert.equal(s.match(/<li/g).length,1)
+  assert.match(s,/預排 2026\/12\/22/)
+})

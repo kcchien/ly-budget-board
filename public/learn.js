@@ -89,8 +89,9 @@ function results() {
   const count = keys.length + matches.length
   $('#results').innerHTML =
     `<div class="line"><h2>${q ? '找到 ' + count + ' 筆相關內容' : '從生活看預算'}</h2>${q ? '<button id="clear">清除搜尋</button>' : '<a href="#class">立法院入門 →</a>'}</div>
+ ${q ? `<a class="row" href="#agenda/search?${new URLSearchParams({q})}">到議案看板搜尋「${esc(q)}」 →</a>` : ''}
  <div class="matches">${matches.join('')}</div>
- ${count ? rows(keys) : '<p>目前找不到相符內容。試試「租補」、「夜班」或立委姓名。</p>'}`
+ ${count ? rows(keys) : '<p>站內教學和人物沒有符合的結果，可改查上方議案看板。</p>'}`
   if ($('#clear'))
     $('#clear').onclick = () => {
       $('#q').value = ''
@@ -219,10 +220,10 @@ const journey = [
 ]
 function home() {
   main.innerHTML = `<div class="hero">
- <div class="mast"><span>立法院預算案看板</span><i></i><a href="#class">立法院入門 →</a></div>
+ <div class="mast"><span>立法院議案看板</span><i></i><a href="#class">立法院入門 →</a></div>
  <div class="intro"><h1><span>國家的錢</span><br><em>花</em><em>去</em>哪了？</h1>
  <p>從租屋、上學到看病，查查一筆錢怎麼決定。</p>
- <form class="search"><input id="q" aria-label="搜尋生活議題、預算案或立委" type="search" maxlength="200" placeholder="搜議題、預算、立委"><button>搜尋 ↗</button></form>
+ <form class="search"><input id="q" aria-label="搜尋生活議題、法案、預算案或立委" type="search" maxlength="200" placeholder="搜議題、法案、預算、立委"><button>搜尋 ↗</button></form>
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
  <img src="street.svg" alt="" class="street"></div>
  <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，你會先問什麼？</b><span>試審 5 個凍結案 →</span></a>
@@ -611,7 +612,7 @@ function route() {
   const pages = $$('[data-page]')
   const page = pages.find((p) => p.dataset.page === name)
   const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' ? name : 'home'
-  const group = { party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
+  const group = { board: 'agenda', party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
   $$('nav a').forEach((a) => {
     a.removeAttribute('aria-current')
     if (a.hash === '#' + group) a.setAttribute('aria-current', 'page')
@@ -629,6 +630,7 @@ function route() {
       else start()
     } else detail(k, part)
   }
+  if (k === 'agenda') showAgenda(part)
   let pageTitle
   if (k === 'class') {
     if (part !== 'tools' || !$('#course').firstChild) showLesson(part)

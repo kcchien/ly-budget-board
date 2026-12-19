@@ -3,13 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>預算進行式｜立法院預算案看板</title>
+    <title>預算進行式｜立法院議案看板</title>
     <meta
       name="description"
-      content="從租屋、醫療、校園開始，猜一題、玩預算遊戲，查立法院預算審議進度與委員名單。"
+      content="從租屋、醫療、校園開始，猜一題、玩預算遊戲，查立法院法律案、預算案與其他議案的進度與委員名單。"
     />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="lesson.css" />
+    <link rel="stylesheet" href="agenda.css" />
+    <link rel="stylesheet" href="flow.css" />
   </head>
   <body>
     <header>
@@ -21,7 +23,7 @@
           >預算進行式</a
         >
         <nav aria-label="主要功能">
-          <a href="#home">首頁</a><a href="#board">預算看板</a><a href="#game">玩預算</a
+          <a href="#home">首頁</a><a href="#agenda">議案看板</a><a href="#game">玩預算</a
           ><a href="#committees">認識國會</a><a href="#class">公民教室</a><a href="#saved">我的關注</a>
         </nav>
         <button id="fontBtn" aria-pressed="false">大字</button>
@@ -30,9 +32,34 @@
     <main class="wrap">
       <div id="notice" role="status"></div>
       <div id="main"></div>
+      <section data-page="agenda" hidden>
+        <div class="line"><h1>議案看板</h1><a class="budget-link" href="#board">預算專區・看金額與圖表 →</a></div>
+        <p id="agendaInfo" class="note" role="status">正在核對第 11 屆議案…</p>
+        <div id="desk" hidden>
+          <div class="agenda-tools">
+            <input id="findIssue" type="search" maxlength="200" aria-label="搜尋議案、案號、提案人或委員會" placeholder="輸入案名、案號、提案人或委員會" />
+            <select id="issueType" aria-label="議案類別"></select>
+            <select id="issueSession" aria-label="資料所列會期"></select>
+            <button id="issueReset">重設</button>
+          </div>
+          <div id="signals" aria-label="依時間篩選" role="group"></div>
+          <div class="line agenda-line">
+            <select id="issueStage" aria-label="流程分組"></select>
+            <select id="issueOrder" aria-label="排列順序">
+              <option value="recent">最近紀錄優先</option>
+              <option value="old">最久沒新紀錄</option>
+              <option value="new">最近提案優先</option>
+            </select>
+            <b id="issueCount" role="status"></b>
+          </div>
+          <p id="timeHelp" class="note"></p>
+          <div id="lanes"></div>
+        </div>
+      </section>
       <section data-page="board" hidden>
-        <div class="line"><h1>預算看板</h1><button id="showCharts">看收支圖表 ↓</button></div>
-        <p>看板選錄部分預算，同一案號可分卡追蹤。進度整理於 2026 年 12 月 19 日。<a href="https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md#bills">看收錄清單 ↗</a></p>
+        <a class="back" href="#agenda">← 回議案看板</a>
+        <div class="line"><h1>預算專區</h1><button id="showCharts">看收支圖表 ↓</button></div>
+        <p>本區選錄部分預算，同一案號可分卡追蹤。進度整理於 2026 年 12 月 19 日。<a href="https://github.com/kcchien/ly-budget-board/blob/beta/SOURCES.md#bills">看收錄清單 ↗</a></p>
         <div id="stageFilter" role="group" aria-label="選擇審議階段"></div>
         <div class="line board-search">
           <input id="billSearch" type="search" aria-label="搜尋預算案" placeholder="搜尋預算案，例如國防、重建" />
@@ -195,6 +222,8 @@
     <script src="app.js"></script>
     <script src="cases.js"></script>
     <script src="civics.js"></script>
+    <script src="flow.js"></script>
+    <script src="agenda.js"></script>
     <script src="learn.js"></script>
   </body>
 </html>

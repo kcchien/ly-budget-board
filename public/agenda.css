@@ -1,0 +1,61 @@
+.budget-link { background:var(--ink);color:white;padding:.65em 1em;text-decoration:none;border-left:8px solid var(--orange) }
+.budget-link:hover { color:#ffba82 }
+#agendaInfo { margin:0 0 1.1rem }
+#desk select { background:white; font:inherit; color:inherit; border:1px solid var(--rule); min-height:46px; padding: .4rem; max-width:100% }
+.agenda-tools { display:grid; gap:.6rem; grid-template-columns: 1fr auto auto auto }
+#findIssue { border:2px solid var(--ink); width:100% }
+#signals, #lanes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; align-items:start }
+#signals { margin:1rem 0; gap:.4rem; align-items:stretch }
+#signals button { text-align:left; display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; padding:.7rem .95rem; border:0; border-bottom:4px solid transparent; background:#f0ece4; line-height:1.4; font-size:.98rem }
+#signals button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--orange) }
+#signals button:hover:not([aria-pressed=true]) { background:#ffdcc3; color:var(--ink) }
+#signals b { display:block; font-size:1.7rem; line-height:1.25 }
+#signals .seal { color:var(--ink) }
+.agenda-line { justify-content:start; gap:.6em; margin-bottom:.6rem }
+#issueCount { margin-left:auto }
+#timeHelp { margin:0 0 .8rem }
+#lanes { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)) }
+.lane { background:#f3f0ea; border-top:4px solid var(--ink); padding:.6rem; display:grid; gap:.65rem }
+.lane-heading { display:flex; align-items:center; gap:.5rem; line-height:1.4; padding:.2rem 0 }
+.lane-heading h2 { font-size:1.03rem; margin:0 }
+.lane-heading small { font-size:.88rem }
+.lane-heading .seal { width:2.1rem; height:2.1rem }
+.lane-heading .seal svg { width:1.5rem; height:1.5rem }
+.lane-heading b { margin-left:auto; color:var(--rust) }
+button.issue { display:flex; flex-direction:column; align-items:stretch; text-align:left; font-size:1rem; font-weight:500; line-height:1.5; padding:.85rem; gap:.45rem; border:1px solid #cac3b9; box-shadow:0 2px 0 #d9d3c9 }
+button.issue:hover:not(:disabled) { background:#fff8ed; border-color:var(--ink); color:var(--ink); box-shadow:0 3px 0 var(--ink) }
+.issue-kind { display:flex; justify-content:space-between; gap:6px; color:var(--rust);font-weight:750; font-size:.93rem }
+.issue-title, .issue-role>span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+.issue-title {font-size:1.07rem}
+.issue-role>span { -webkit-line-clamp:2 }
+.issue-status { align-self:flex-start; background:#fff0db; font-weight:700; padding:.15rem .45rem; font-size:.94rem }
+.issue-role { display:grid; grid-template-columns:2.4em 1fr; font-size:.95rem }
+.issue-clock { margin-top:.1rem; border-top:1px dashed var(--rule); padding-top:.55rem; font-weight:750 }
+.issue-clock small { display:block; font-weight:500 }
+.issue-clock.late { color:#a7300c }
+.issue-clock.planned { border-top:2px dashed var(--orange) }
+.issue-step { font-size:.93rem; color:#514e47 }
+.issue-name { font-size:1.25rem }
+.issue-focus { padding:.8rem; background:#fff0df; border-left:6px solid var(--orange) }
+.issue-focus strong { display:block; font-size:1.16rem }
+.issue-focus p { margin:.35em 0 0 }
+.who { display:grid; grid-template-columns:auto 1fr; gap:.6em }
+.who dt { font-weight:700 }
+.who dd { margin:0 }
+@media(max-width:940px) {
+  .agenda-tools { grid-template-columns:1fr 1fr auto }
+  #findIssue {grid-column:1/-1}
+  #signals {grid-template-columns:1fr 1fr}
+  #lanes {grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px) {
+  #lanes { grid-template-columns:1fr }
+  .agenda-tools, .agenda-line {display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+  .agenda-tools button, #issueCount { grid-column:1/-1 }
+  #signals button { padding:.55rem; gap:.4rem; font-size:.93rem }
+  #signals b {font-size:1.33rem}
+  #signals .seal {display:none}
+  #issueCount {margin-left:0}
+  .who { grid-template-columns:5em 1fr }
+  .issue-title { -webkit-line-clamp:4 }
+}

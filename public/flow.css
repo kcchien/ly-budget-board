@@ -1,0 +1,49 @@
+.issue-flow {
+  margin: 1rem 0 0 .55rem;
+  padding: 0;
+  list-style: none;
+}
+.issue-flow li {
+  position: relative;
+  padding: 0 0 1.3rem 1.1rem;
+  border-left: 2px dashed var(--rule);
+}
+.issue-flow li:last-child { border-color: transparent }
+.issue-flow li::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: .5rem;
+  height: 12px;
+  width: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--orange);
+}
+.issue-flow li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem .5rem;
+}
+.issue-flow time {
+  padding: .12em .45em;
+  background: var(--ink);
+  color: white;
+  font-size: .94rem;
+  font-weight: 700;
+}
+.issue-flow .planned {
+  color: var(--ink);
+  background: #ffe6cd;
+  border: 1px dashed var(--rust);
+}
+.issue-flow p { margin: .3em 0 0 }
+.issue-flow p + p { border-top: 1px solid #ddd6ca; padding-top: .3em }
+.flow-items { display: flex; gap: .45em .75em; flex-wrap: wrap; margin: .35em 0 1em }
+.flow-items button { padding: .3em .55em }
+.flow-items button:hover small { color: inherit }
+.flow-items .member-name { white-space: normal; max-width: 100% }
+.flow-items .dot { flex: none }
+.flow-links details { margin-top: 0; padding: 0 0 .6em; border: 0 }
+.flow-room { margin-top: .5em; background: #f1ede5; padding: .5em; font-size: .94rem }

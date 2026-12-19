@@ -44,7 +44,9 @@
 
 ## 每一個說法，怎麼查？
 
-看板收錄 **13 張預算卡，對應 10 個立法院議案編號**。同一案可能拆成幾張卡來教學。首頁的四個生活題目依照教學目的排列，國防議題另有專篇。這些案例無法代表全部預算，也不適合拿來替政黨排名。
+[議案看板](https://beta.ly-budget-board.pages.dev/#agenda)依民間資料庫 LYAPI 收錄的第 11 屆案號分卡，涵蓋法律案、預算案、請願案等。點進去看誰提案、哪個單位審、何時開會和文件原文。距離上一筆紀錄多久，和有沒有超過期限，是兩個不同的問題。[收錄範圍與比較方法](SOURCES.md#agenda)
+
+預算專區收錄 **13 張預算卡，對應 10 個立法院議案編號**。同一案可能拆成幾張卡來教學。首頁的四個生活題目依照教學目的排列，國防議題另有專篇。這些案例無法代表全部預算，也不適合拿來替政黨排名。
 
 | 要確認的事 | 我們怎麼找證據 |
 | --- | --- |
@@ -53,7 +55,7 @@
 | 最近有沒有開會 | [每日排程](worker/cron.js)擷取議案狀態與排審資料，透過[公開介面](https://beta.ly-budget-board.pages.dev/api/status)提供給網站。查不到可能是篩選漏列，排入議程也不能證明已經議決。[排程範圍](SOURCES.md#schedule) |
 | 真的產生影響了嗎 | 回到主管機關公告、執行資料或驗收紀錄。缺少原件就保留疑問。遇到說法衝突，要對照各自的日期、統計範圍和版本。 |
 
-**哪些會自動更新？** 程式每天擷取議案狀態，看板進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
+**哪些會自動更新？** 議案看板的快取滿 12 小時後，首次查閱會重新擷取。預算專區每天擷取送審案號狀態，教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
 
 **交叉核對能證明什麼？** 同一機關的不同資料表可用來比對案號、金額和承辦委員會。即使資料一致，也不能當作多個獨立來源證實工程成效。[查看五案的核對方法與缺口](SOURCES.md#practice)
 
@@ -88,6 +90,7 @@ git remote add upstream git@github.com:kcchien/ly-budget-board.git
 git fetch upstream beta
 git switch -c improve-budget upstream/beta
 node --test
+node scripts/build-agenda.mjs
 npx wrangler pages dev public --local
 ```
 

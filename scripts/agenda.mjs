@@ -1,0 +1,74 @@
+// 依議案類別分批。直接按會期抓取會漏掉未填會期的議案。
+export async function collectAgenda(request = fetch) {
+  async function read(filters, limit, group = false) {
+    const q = new URLSearchParams({屆: 11, limit})
+    if (group) q.set('agg', '議案類別,議案狀態')
+    for (const [key, values] of Object.entries(filters))
+      for (const value of values) q.append(key, value)
+    for (const key of '議案編號 屆 會期 議案類別 議案名稱 提案單位/提案委員 議案狀態 最新進度日期 提案日期 議案流程 提案人'.split(' '))
+      q.append('output_fields', key)
+    const r = await request('https://v2.ly.govapi.tw/bills?' + q, {signal: AbortSignal.timeout(20000)})
+    if (!r.ok) throw Error('LYAPI ' + r.status)
+    return r.json()
+  }
+  const summary = await read({}, 1, true)
+  const groups = summary.aggs[0].buckets
+  const batches = []
+  function partition(groups, field, base = {}) {
+    let current
+    for (const group of groups) {
+      if (group.count > 10000) {
+        if (field !== '議案類別') throw Error('議案超過查詢上限')
+        partition(summary.aggs[1].buckets.filter(x => x[field] === group[field]), '議案狀態', {[field]: [group[field]]})
+        continue
+      }
+      if (!current || current.count + group.count > 9000) {
+        current = {filters: {...base, [field]: []}, count: 0}
+        batches.push(current)
+      }
+      current.filters[field].push(group[field])
+      current.count += group.count
+    }
+  }
+  partition(groups, '議案類別')
+  const rooms = new Map()
+  const query = new URLSearchParams({屆:11,limit:10000})
+  for (const field of ['會議代碼','會議資料.日期','會議資料.會議地點']) query.append('output_fields',field)
+  const meetings = await request('https://v2.ly.govapi.tw/meets?' + query, {signal:AbortSignal.timeout(20000)})
+  if (!meetings.ok) throw Error('LYAPI 會議 ' + meetings.status)
+  const {total,meets} = await meetings.json()
+  if (!total || total !== meets.length) throw Error('會議筆數不符')
+  for (const meet of meets) {
+    for (const day of meet.會議資料 || []) {
+      const key = meet.會議代碼 + '/' + day.日期
+      if (day.會議地點) rooms.set(key, rooms.has(key) && rooms.get(key) !== day.會議地點 ? null : day.會議地點)
+    }
+  }
+  const ids = new Set()
+  const rows = []
+  for (const {filters, count} of batches) {
+    const data = await read(filters, count)
+    if (count !== data.total || data.bills.length !== count) throw Error('分批筆數不符')
+    for (const b of data.bills) {
+      const id = b.議案編號
+      if (![b.提案日期, b.最新進度日期].every(d => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)))) ||
+          (b.會期 != null && !Number.isInteger(b.會期)) || !Array.isArray(b.提案人 || []) ||
+          b.屆 !== 11 || !/^\d{15}$/.test(id) || ids.has(id) ||
+          ![b.議案名稱,b.議案類別,b.議案狀態,b['提案單位/提案委員']].every(s => typeof s === 'string' && s.trim()))
+        throw Error('案號重複或欄位錯誤 ' + id)
+      ids.add(id)
+      const units = new Set()
+      for (const step of b.議案流程 || []) {
+        const unit = step.狀態?.match(/^排入院會\s*[（(]交([^()（）]{1,90}委員會)[）)]$/)?.[1]
+        if (unit) units.add(unit)
+      }
+      const last = b.議案流程?.findLast(s => b.最新進度日期 && s.日期?.includes(b.最新進度日期))
+      const latest = last?.['院會/委員會']
+      const room = last?.會議代碼 && rooms.get(last.會議代碼 + '/' + b.最新進度日期)
+      rows.push({id, units:[...units], room:room || null, latest:latest || null, proposers:b.提案人 || [], title:b.議案名稱, org:b['提案單位/提案委員'], type:b.議案類別, status:b.議案狀態.trim(),
+        session:b.會期 || null, start:b.提案日期 || null, date:b.最新進度日期 || null})
+    }
+  }
+  if (!rows.length || rows.length !== summary.total) throw Error('全屆總數不符')
+  return {at: new Date().toISOString(), rows}
+}

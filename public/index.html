@@ -1,89 +1,201 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>立法院預算案看板｜用看專案的方式盯國家預算</title>
-<meta name="description" content="給一般民眾的立法院預算科普看板：預算案進度、8個委員會、圖表、名詞解釋與民眾參與管道。">
-<link rel="stylesheet" href="/styles.css"></head><body>
-<header class="top"><div class="wrap top-in">
-<a class="brand" href="#top">立法院預算案看板</a>
-<nav aria-label="主要分頁">
-<button data-tab="home" class="tab on">首頁</button><button data-tab="board" class="tab">預算看板</button>
-<button data-tab="committees" class="tab">8個委員會</button><button data-tab="party" class="tab">政黨脈絡</button>
-<button data-tab="class" class="tab">科普教室</button><button data-tab="act" class="tab">我能做什麼</button>
-</nav>
-<div class="tools"><button id="fontBtn" aria-pressed="false">特大字</button></div>
-</div></header>
-<main id="top" class="wrap">
-<div class="modebar" role="group" aria-label="閱讀模式">
-<p id="modeText">簡單版：只看重點，數字與名單先收起來。</p>
-<div class="segmented"><button data-mode="simple" class="on" aria-pressed="true">簡單版</button><button data-mode="detail" aria-pressed="false">詳細版</button></div>
-</div>
-<section data-page="home">
-<h1>國家明年的錢，審到哪了？</h1>
-<p class="lead">預算就像家庭的年度收支計畫：行政院先編好，立法院分8組檢查，通過後才能花。這一頁一分鐘看懂現在卡在哪。</p>
-<div class="alert" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3zm0 7v5m0 3v.5"/></svg><p><strong>116年度總預算已逾期。</strong>依法應在2026年11月30日前審完，截至12月19日還在委員會階段，逾期19天。</p></div>
-<article class="hot card" id="hotCard" tabindex="0" role="button" aria-label="熱門追蹤：國防預算，點開看細節">
-<p class="kicker">熱門追蹤</p><h2>國防部初審完成・40案待協商</h2>
-<div class="nums"><div><b>631案</b><span>全數審議完畢</span></div><div><b>凍結215.8億</b><span>報告後才能動支</span></div><div><b>減列1.84億</b><span>直接刪掉</span></div><div><b>40案</b><span>談不攏送協商</span></div></div>
-<p>國防部及所屬編列約6,901億元。新聞說的「出委員會」意思是委員會這關審完、送下一關，不代表預算已通過。<span class="detail-only-inline">整體國防規模（含特別預算與基金）約1兆1,225億元，口徑不同不要混在一起比。</span></p>
-<button class="watch" data-watch="國防部">關注國防部</button></article>
-<h2>預算儀表板</h2><p class="sub">像公司治理一樣看數字。點任一列看說明。<span class="detail-only-inline">來源：行政院主計總處116年度總預算報告。</span></p><p class="simple-only"><button id="chartFold" aria-expanded="false">想看更多數字，再展開圖表</button></p>
-<div class="grid2">
-<div class="card"><h3>錢花去哪？歲出政事別（億元）</h3><div id="chartSpend"></div><p class="note">社會福利最大宗。國防支出6,836億是政事別口徑，與國防部主管6,901億略有不同。</p></div>
-<div class="card chart-extra"><h3>錢從哪來？歲入來源（億元）</h3><div id="chartRevenue"></div><p class="note">近九成靠稅課收入。</p></div>
-<div class="card chart-extra"><h3>歷年總預算逾期天數</h3><div id="chartLate"></div><p class="note">法定完成期限為前一年11月30日；116年度以12月19日計、尚未完成。</p></div>
-<div class="card chart-extra"><h3>刪減與凍結對照（億元）</h3><div id="chartCut"></div><p class="note">114年度凍結口徑有爭議，圖中用行政院事後計算1,381億，另一口徑2,600多億見看板卡片。</p></div>
-<div class="card chart-extra"><h3>國防631案：各黨提案件數</h3><div id="chartDefense"></div><p class="note">國民黨510案、民進黨86案、民眾黨35案（王安祥）。提案金額不等於初審結果，結果見上方熱門追蹤。</p></div>
-<div class="card"><h3>8個委員會審到哪了？</h3><div id="homeCommittees"></div></div>
-</div>
-<p class="note" id="updateNote">資料基準日：2026年12月19日。官方狀態每日自動更新，載入中…</p>
-</section>
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>預算進行式｜立法院預算案看板</title>
+    <meta
+      name="description"
+      content="從租屋、醫療、校園開始，猜一題、玩預算遊戲，查立法院預算審議進度與委員名單。"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="#home"
+          ><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <path fill="#fb5524" d="M0 0h36v36H0z" />
+            <path d="M5 26h26v4H5zm1-4v-7h5v7zm9 0V10h5v12zm9 0V5h5v17z" /></svg
+          >預算進行式</a
+        >
+        <nav aria-label="主要功能">
+          <a href="#home">首頁</a><a href="#board">預算看板</a><a href="#game">玩預算</a
+          ><a href="#committees">認識國會</a><a href="#class">公民教室</a><a href="#saved">我的關注</a>
+        </nav>
+        <button id="fontBtn" aria-pressed="false">大字</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="notice" role="status"></div>
+      <div id="main"></div>
+      <section data-page="board" hidden>
+        <h1>預算看板</h1>
+        <p class="lead">
+          目前收錄 13 張預算卡。看板依 2026 年 12 月 19 日整理的資料分欄，官方議案狀態另列在各案內。
+        </p>
+        <div id="updateNote" role="status" class="note">正在查詢官方資料…</div>
+        <label class="lookup"
+          >搜尋預算案<input id="billSearch" type="search" placeholder="例如：國防、特別預算"
+        /></label>
+        <div id="stageFilter" class="actions" aria-label="選擇審議階段"></div>
+        <div class="board" id="boardCols"></div>
+        <details>
+          <summary>看圖了解收支與八個委員會的進度</summary>
+          <p>資料整理於 2026 年 12 月 19 日。選一列看說明。</p>
+          <div class="grid2">
+            <div class="card">
+              <h3>錢花去哪？歲出政事別（億元）</h3>
+              <div id="chartSpend"></div>
+              <p class="note">
+                社會福利最大宗。國防支出6,836億是政事別口徑，與國防部主管6,901億略有不同。
+              </p>
+            </div>
+            <div class="card">
+              <h3>錢從哪來？歲入來源（億元）</h3>
+              <div id="chartRevenue"></div>
+              <p class="note">近九成靠稅課收入。</p>
+            </div>
+            <div class="card">
+              <h3>歷年總預算逾期天數</h3>
+              <div id="chartLate"></div>
+              <p class="note">法定完成期限為前一年11月30日；116年度以12月19日計、尚未完成。</p>
+            </div>
+            <div class="card">
+              <h3>刪減與凍結對照（億元）</h3>
+              <div id="chartCut"></div>
+              <p class="note">
+                114年度凍結口徑有爭議，圖中用行政院事後計算1,381億，另一口徑2,600多億見看板卡片。
+              </p>
+            </div>
+            <div class="card">
+              <h3>國防631案：各黨提案件數</h3>
+              <div id="chartDefense"></div>
+              <p class="note">
+                國民黨510案、民進黨86案、民眾黨35案（王安祥）。提案金額不等於初審結果，可到政黨脈絡查看初審結果。
+              </p>
+            </div>
+            <div class="card">
+              <h3>8個委員會審到哪了？</h3>
+              <div id="homeCommittees"></div>
+            </div>
+          </div>
+        </details>
+      </section>
 
-<section data-page="board" hidden>
-<h1>預算案敏捷看板</h1><p class="lead">一張卡一個預算案，欄位就是進度。點卡片看細節、時間軸與來源。</p>
-<p class="hint">手機可左右滑動看各欄位。</p>
-<label class="search">搜尋預算案<input id="billSearch" type="search" placeholder="例如：國防、特別預算"></label>
-<div class="board" id="boardCols"></div>
-</section>
+      <section data-page="committees" hidden>
+        <h1>誰在審預算？</h1>
+        <div class="actions">
+          <a href="#party">看政黨脈絡</a><a href="#act">我能做什麼？</a
+          ><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109">立法院委員名單</a>
+        </div>
+        <p class="lead">
+          以下是 116 年度總預算的分組審查情形，整理於 2026 年 12 月 19
+          日。召集委員（召委）負責排審，委員全體參與審查。<span
+            >名單為第11屆第6會期官方名單，共113人，可搜尋與依黨派篩選。</span
+          >
+        </p>
+        <label class="lookup"
+          >搜尋委員<input id="memberSearch" type="search" placeholder="例如：沈伯洋"
+        /></label>
+        <div class="filters" role="group" aria-label="依黨派篩選">
+          <button data-party="" class="on">全部</button><button data-party="民進黨">民進黨</button
+          ><button data-party="國民黨">國民黨</button><button data-party="民眾黨">民眾黨</button
+          ><button data-party="無黨籍">無黨籍</button>
+        </div>
+        <p id="memberResult" class="sub" aria-live="polite"></p>
+        <div id="committeeList"></div>
+      </section>
 
-<section data-page="committees" hidden>
-<h1>8個委員會</h1><p class="lead">總預算拆給8組分工檢查。召集委員（召委）負責排審，委員全體參與審查。<span class="detail-only-inline">名單為第11屆第6會期官方名單，共113人，可搜尋與依黨派篩選。</span><span class="simple-only-inline">委員全名單在詳細版。</span></p>
-<label class="search detail-only">搜尋委員<input id="memberSearch" type="search" placeholder="例如：沈伯洋"></label>
-<div class="filters detail-only" role="group" aria-label="依黨派篩選"><button data-party="" class="on">全部</button><button data-party="民進黨">民進黨</button><button data-party="國民黨">國民黨</button><button data-party="民眾黨">民眾黨</button><button data-party="無黨籍">無黨籍</button></div>
-<p id="memberResult" class="sub detail-only" aria-live="polite"></p>
-<div id="committeeList"></div>
-</section>
+      <section data-page="party" hidden>
+        <h1>政黨脈絡</h1>
+        <a href="#committees">查委員會和立委</a>
+        <p class="lead">
+          資料整理於 2026 年 12 月 19
+          日。以下用同一套公開指標呈現：席次、召委、國防提案、民間評鑑，讓你自己判斷。
+        </p>
+        <div class="grid2">
+          <div class="card">
+            <h3>立法院席次（共113席）</h3>
+            <div id="chartSeats"></div>
+            <p class="note">
+              國民黨52、民進黨51、民眾黨8、無黨籍2。過半需要57席，任何一黨都無法單獨通過預算。
+            </p>
+          </div>
+          <div class="card">
+            <h3>召委分配（16席）</h3>
+            <ul class="list">
+              <li>民進黨 8席：每個委員會一位</li>
+              <li>國民黨 7席</li>
+              <li>民眾黨 1席：司法及法制委員會（國民黨禮讓）</li>
+            </ul>
+            <p class="note">召委決定排審節奏，是進度的關鍵人物。</p>
+          </div>
+          <div class="card">
+            <h3>國防預算631案爭議</h3>
+            <ul class="list">
+              <li>
+                提案：國民黨510案、民進黨86案、民眾黨35案；馬文君主提266案，原提案擬減列約50.2億、凍結約458.6億。
+              </li>
+              <li>初審結果：凍結215.8億、減列1.84億、40案保留（國民黨39案、民進黨1案）。</li>
+              <li>民進黨批評：大額刪凍傷害建軍與國防產業。</li>
+              <li>馬文君回應：原提案金額不是實際刪凍結果，監督把關是立委職責。</li>
+            </ul>
+            <p class="note">原提案金額與初審結果是不同階段，不可混為一談。</p>
+          </div>
+          <div class="card">
+            <h3>民間評鑑（公督盟）</h3>
+            <div id="ccwBox"></div>
+          </div>
+        </div>
+      </section>
 
-<section data-page="party" hidden>
-<h1>政黨脈絡</h1><p class="lead">本站不替任何政黨打分。以下用同一套公開指標呈現：席次、召委、國防提案、民間評鑑，讓你自己判斷。</p>
-<div class="grid2">
-<div class="card"><h3>立法院席次（共113席）</h3><div id="chartSeats"></div><p class="note">國民黨52、民進黨51、民眾黨8、無黨籍2。過半需要57席，任何一黨都無法單獨通過預算。</p></div>
-<div class="card detail-only"><h3>召委分配（16席）</h3><ul class="list"><li>民進黨 8席：每個委員會一位</li><li>國民黨 7席</li><li>民眾黨 1席：司法及法制委員會（國民黨禮讓）</li></ul><p class="note">召委決定排審節奏，是進度的關鍵人物。</p></div>
-<div class="card detail-only"><h3>國防預算631案爭議</h3><ul class="list">
-<li>提案：國民黨510案、民進黨86案、民眾黨35案；馬文君主提266案，原提案擬減列約50.2億、凍結約458.6億。</li>
-<li>初審結果：凍結215.8億、減列1.84億、40案保留（國民黨39案、民進黨1案）。</li>
-<li>民進黨批評：大額刪凍傷害建軍與國防產業。</li>
-<li>馬文君回應：原提案金額不是實際刪凍結果，監督把關是立委職責。</li></ul>
-<p class="note">原提案金額與初審結果是不同階段，不可混為一談。</p></div>
-<div class="card detail-only"><h3>民間評鑑（公督盟）</h3><div id="ccwBox"></div></div>
-<div class="card simple-only"><h3>一句話看懂</h3><p>沒有一黨過半，預算要談判才過得了。召委分配、國防631案各方說法、公督盟評鑑，切到詳細版看。</p></div>
-</div></section>
+      <section data-page="class" hidden>
+        <h1>公民教室</h1>
+        <p>看到「凍結」或「付委」，想知道對這筆錢有什麼影響？</p>
+        <div class="actions">
+          <a href="#budget">讀一段院會紀錄</a><a href="#school">試算校舍補強經費</a
+          ><a href="#act">我能做什麼？</a>
+        </div>
+        <div id="classGrid"></div>
+      </section>
 
-<section data-page="class" hidden>
-<h1>科普教室</h1><p class="lead">把艱深的國家行政，拆成生活裡聽得懂的話。</p>
-<div class="grid2" id="classGrid"></div>
-</section>
-
-<section data-page="act" hidden>
-<h1>我能做什麼？民眾參與管道</h1>
-<div class="card boundary"><h3>先講權限邊界</h3><p>民眾不能直接提案刪預算、也不能表決，刪減／凍結提案與表決是立委和黨團的權力。民眾能做的是<strong>影響立委</strong>，以及<strong>要求行政機關回應</strong>。</p></div>
-<div class="grid2" id="actGrid"></div>
-<div class="card"><h3>我的關注</h3><p class="sub">關注會存在這個網站的伺服器上（匿名代碼，不收集個資），回來時看得到變化。</p><ul class="list" id="myWatch"></ul></div>
-</section>
-</main>
-<footer class="wrap foot"><p class="simple-only">本站為民間科普整理，非立法院官方網站。完整來源與口徑在詳細版。</p><p class="detail-only">資料來源：立法院開放資料平台、立法院議事系統、行政院主計總處、中央社等公開報導；民間評鑑為公民監督國會聯盟。查不到的欄位標「待查」，不編造。本站為民間科普整理，非立法院官方網站。</p></footer>
-
-<div class="scrim" id="scrim" hidden></div>
-<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-<button class="close" id="drawerClose" aria-label="關閉細節"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-<div id="drawerBody"></div></aside>
-<script src="/data.js"></script><script src="/app.js"></script>
-</body></html>
+      <section data-page="act" hidden>
+        <h1>我能做什麼？民眾參與管道</h1>
+        <div class="card boundary">
+          <h3>先講權限邊界</h3>
+          <p>
+            民眾不能直接提案刪預算、也不能表決，刪減／凍結提案與表決是立委和黨團的權力。民眾能做的是<strong>影響立委</strong>，以及<strong>要求行政機關回應</strong>。
+          </p>
+        </div>
+        <div class="grid2" id="actGrid"></div>
+      </section>
+      <section data-page="saved" hidden>
+        <h1>我的關注</h1>
+        <p>清單綁定這個瀏覽器，不會主動發送通知。網站可連線時會用匿名代碼儲存關注項目。</p>
+        <ul class="list" id="myWatch"></ul>
+        <a href="#home">找生活議題</a>　<a href="#board">找預算案</a>
+      </section>
+    </main>
+    <footer class="wrap">
+      <div class="actions">
+        <b>自己查證</b>
+        <a href="https://ppg.ly.gov.tw/">立法院議事系統</a>
+        <a href="https://ivod.ly.gov.tw/">會議影音</a>
+        <a href="https://watchmoney.ccw.org.tw/">READr 預算監督平台</a>
+        <a href="https://ccw.org.tw/">公督盟評鑑</a>
+        <a href="https://www.dgbas.gov.tw/">主計總處</a>
+        <a href="#act">參與管道</a>
+      </div>
+      <p>民間公民教育網站。議事資料與教學情境分開標示，民間評鑑屬於評鑑團體的觀點。</p>
+    </footer>
+    <dialog id="drawer">
+      <button class="close" id="drawerClose" aria-label="關閉細節">關閉</button>
+      <div id="drawerNotice" role="status"></div>
+      <div id="drawerBody"></div>
+    </dialog>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+    <script src="learn.js"></script>
+  </body>
+</html>

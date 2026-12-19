@@ -5,3 +5,10 @@ pages_build_output_dir = "public"
 [[kv_namespaces]]
 binding = "SUBS"
 id = "bb534a2b1d644cea8311442759322586"
+
+[[env.preview.kv_namespaces]]
+binding = "SUBS"
+id = "e4dd9f6f4f1340ce98764052b4cc4f4d"
+
+[env.preview.vars]
+PUBLIC_STATUS_URL = "https://ly-budget-board.pages.dev/api/status"

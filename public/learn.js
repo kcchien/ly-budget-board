@@ -56,7 +56,13 @@ function results() {
             topics[k][3].split(' ').some((t) => q.includes(t) || t.includes(q)),
         )
   const matches = []
+  const parent = $(q ? '#lookup' : '#lessons')
+  if ($('#results').parentElement !== parent) parent.prepend($('#results'))
   if (q) {
+    for (const t of brief?.topics || []) {
+      if ([t.label,t.question,...t.tags,...t.terms].some(word => word.includes(q) || q.includes(word)))
+        matches.push(`<a class="row" href="#topic/${t.id}">議題・${esc(t.label)}（${t.total} 個案號） →</a>`)
+    }
     for (const [id, terms] of [
       ['defense', ['國防預算', '國防部', '631', '馬文君', '458', '林楚茵', '215.8']],
       ['ratings', ['公督盟', '優秀立委', '評鑑', '待觀察']],
@@ -221,11 +227,13 @@ const journey = [
 function home() {
   main.innerHTML = `<div class="hero">
  <div class="mast"><span>立法院議案看板</span><i></i><a href="#class">立法院入門 →</a></div>
- <div class="intro"><h1><span>國家的錢</span><br><em>花</em><em>去</em>哪了？</h1>
- <p>從租屋、上學到看病，查查一筆錢怎麼決定。</p>
+ <div class="intro"><h1><span>今天國會</span><br><em>忙</em>什麼？</h1>
+ <p>從你在意的事，查到誰提案、審到哪一步。</p>
  <form class="search"><input id="q" aria-label="搜尋生活議題、法案、預算案或立委" type="search" maxlength="200" placeholder="搜議題、法案、預算、立委"><button>搜尋 ↗</button></form>
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
- <img src="street.svg" alt="" class="street"></div>
+ <img src="parliament.svg" alt="" class="street"></div>
+ <div id="lookup"></div>
+ <div id="front"><p role="status">正在整理國會焦點與議程…</p><a href="#agenda">直接看全部議案 →</a></div>
  <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，你會先問什麼？</b><span>試審 5 個凍結案 →</span></a>
  <section class="journey">
  <div class="line"><h2>116 年度總預算</h2><small>整理於 ${B.asOf}</small></div>
@@ -233,7 +241,7 @@ function home() {
    `<li ${i === 1 ? 'aria-current="step"' : ''}><button data-journey="${i}" aria-pressed="${i === 1}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}<small>${i === 0 ? '已完成' : i === 1 ? '進行中' : '未到'}</small></button></li>`).join('')}</ol>
  <div class="journey-note"><p aria-live="polite"><b>委員會審查中</b>${journey[1][1]}</p><a href="#board/116-general">看這筆預算 →</a></div>
  </section>
- <div class="grid"><div><div id="results" aria-live="polite"></div>
+ <div class="grid"><div id="lessons"><div id="results" aria-live="polite"></div>
  <details><summary>這些主題怎麼選？</summary>四個教學主題依序帶你查期限、辨識同名給付、核對併案和閱讀決議。生活議題依教學目的選取，沒有按政黨或點閱數排名。搜尋是關鍵字比對，不能判斷新聞真偽。</details></div>
  <div><aside id="quiz"></aside><a class="play" href="#game"><span><b>換你當市長</b><br>10 枚籌碼，3 回合。你會怎麼分？</span><span aria-hidden="true">↗</span></a></div></div>`
   $$('.journey button').forEach((btn, i) => btn.onclick = () => {
@@ -241,6 +249,7 @@ function home() {
     $('.journey-note p').innerHTML = '<b>' + ['行政院提出', '委員會審查中', '彙整與協商', '院會三讀', '總統公布'][i] + '</b>' + journey[i][1]
   })
   quiz(0)
+  showFront()
   $('#q').value = query
   results()
   function show() {
@@ -612,7 +621,7 @@ function route() {
   const pages = $$('[data-page]')
   const page = pages.find((p) => p.dataset.page === name)
   const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' ? name : 'home'
-  const group = { board: 'agenda', party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
+  const group = { topic: 'home', board: 'agenda', party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
   $$('nav a').forEach((a) => {
     a.removeAttribute('aria-current')
     if (a.hash === '#' + group) a.setAttribute('aria-current', 'page')
@@ -630,6 +639,7 @@ function route() {
       else start()
     } else detail(k, part)
   }
+  if (k === 'topic') showTopic(part)
   if (k === 'agenda') showAgenda(part)
   let pageTitle
   if (k === 'class') {
@@ -658,7 +668,7 @@ function route() {
   }
   renderSubs()
   const heading = (page || main).querySelector('h1')
-  document.title = (pageTitle || heading.textContent) + '｜預算進行式'
+  document.title = (pageTitle || heading.textContent) + '｜國會進行式'
   const target = document.getElementById(focusId)
   if (k === 'home' && previous === k && target) {
     scrollTo(0, position)

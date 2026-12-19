@@ -521,6 +521,7 @@ function parseItems(items) {
   return Array.isArray(items) ? items.filter((x) => typeof x === 'string').slice(0, 100) : []
 }
 function renderSubs() {
+  if ($('#watchChanges')) showChanges()
   $('#myWatch').innerHTML = mySubs.length
     ? mySubs
         .map((item) => {
@@ -566,6 +567,10 @@ async function toggleWatch(item, btn) {
   if (pending) return
   revision++
   mySubs = mySubs.includes(item) ? mySubs.filter((x) => x !== item) : [...mySubs, item]
+  if (item.startsWith('議案 ') && mySubs.includes(item)) {
+    const a = agenda?.rows.find(r=>r.id===item.split(' ')[1])
+    if (a) rememberRecord(a)
+  }
   const persisted = storage.set('lybb-subs', JSON.stringify(mySubs))
   storage.set('lybb-unsynced', '1')
   pending = true

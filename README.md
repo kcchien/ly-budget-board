@@ -1,6 +1,12 @@
-# 預算進行式｜從生活看懂立法院預算
+# 國會進行式｜從生活看懂立法院的法案與預算
 
 [體驗新版 Beta](https://beta.ly-budget-board.pages.dev/)　·　[正式站](https://ly-budget-board.pages.dev/)　·　[核對資料來源](SOURCES.md)　·　[一起參與](#join)
+
+新聞說「審查完畢」，法律就改了嗎？從[近期焦點](https://beta.ly-budget-board.pages.dev/)挑一題，對照議案進度、下次開會時間和新聞原文。點開案號就能找提案人和審查分工，也可以直接查[第 11 屆全部案號](https://beta.ly-budget-board.pages.dev/#agenda)。
+
+[![國會進行式 Beta 首頁，從近期焦點找議題](docs/preview.png)](https://beta.ly-budget-board.pages.dev/)
+
+首頁依近期進度、媒體家數、議程、相關案號與分工、讀者推薦排序，快取每三小時或跨日後由首次查閱觸發更新。[查看選題限制與計分方式](SOURCES.md#focus)
 
 [![人行道的錢被凍結，這條路還會修嗎？點圖試審人行道預算](docs/sidewalk.svg)](https://beta.ly-budget-board.pages.dev/#case/walk)
 
@@ -8,7 +14,7 @@
 
 第一版看板讓大家查預算審到哪裡。一位讀者提醒我們，知道凍了多少錢，還是答不出「為什麼凍？」「這樣做有用嗎？」於是我們把立法院的決議和政府的答覆放在一起，讓你先想想，換作你會怎麼決定。
 
-**預算進行式**是為國中生到退休族設計的民間公民教育網站。想跟同學討論、看懂一則新聞，或找出家附近的工程還缺哪份資料，都可以從一個生活問題開始。
+**國會進行式**是為國中生到退休族設計的民間公民教育網站。想跟同學討論、看懂一則新聞，或找出家附近的工程還缺哪份資料，都可以從一個生活問題開始。
 
 ## 換你審，這 150 萬元該先凍結嗎？
 
@@ -29,9 +35,7 @@
 
 ## 你今天想查什麼？
 
-[![新版 Beta 首頁，從搜尋生活議題、試審凍結案或追蹤總預算開始](docs/preview.png)](https://beta.ly-budget-board.pages.dev/)
-
-圖中是 Beta 版，正式站的畫面與功能可能不同。第一次來，試著在首頁搜尋「租補」，比較兩個年度的受理時間，再打開當年度公告核對資格。
+首頁截圖來自 Beta 版，正式站的畫面與功能可能不同。第一次來，試著在首頁搜尋「租補」，比較兩個年度的受理時間，再打開當年度公告核對資格。
 
 | 帶著問題進來 | 試著動手做 |
 | --- | --- |
@@ -69,7 +73,7 @@
 
 <a id="join"></a>
 
-## 一起做一個家人也看得懂的預算網站
+## 一起做一個家人也看得懂的國會網站
 
 **不用會寫程式。** 在 [GitHub Issues](https://github.com/kcchien/ly-budget-board/issues/new) 留下你卡住的那句話，或試著用自己的話改寫。教學現場也歡迎分享學生在哪一步開始有疑問，請先移除可辨識個人的資料。
 
@@ -99,6 +103,7 @@ npx wrangler pages dev public --local
 | 想改哪裡 | 主要檔案 |
 | --- | --- |
 | 版面和操作 | [頁面](public/index.html)、[樣式](public/styles.css)、[圖表、看板與關注](public/app.js) |
+| 首頁與議題 | [焦點與議程](public/front.js)、[配對和計分](scripts/brief.mjs)、[資料來源與限制](SOURCES.md#focus) |
 | 課程與遊戲 | [入門四課](public/civics.js)、[情境插圖](public/civic-art.svg)、[生活議題和遊戲規則](public/learn.js)、[教學樣式](public/lesson.css)、[案例與引用](public/cases.js) |
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
@@ -112,3 +117,5 @@ npx wrangler pages dev public --local
 [關注服務](functions/api/subscribe.js)用隨機識別碼讀寫清單。載入網頁時就可能查詢清單，識別碼會出現在請求網址。**知道識別碼的人可能讀寫你的清單，請勿公開這段網址。** 要清空清單，請移除全部關注並等候同步成功。只清掉瀏覽器資料會留下雲端紀錄。
 
 瀏覽器在 `lybb-id`、`lybb-subs`、`lybb-unsynced` 分別保留識別碼、清單和同步狀態。伺服器以 `sub:` 加識別碼為鍵，保留前 100 項，未設定到期日。Beta 和正式站分開儲存關注清單，Beta 向正式站讀取公開議事狀態。
+
+關注案號的上次查閱狀態與日期只存在這台裝置，供首頁比對。按「推薦這個議題」會送出議題代號，不附關注識別碼。瀏覽器記住推薦日期，伺服器只存每日各題的合計次數，八天後到期。[推薦計分與限制](SOURCES.md#focus)

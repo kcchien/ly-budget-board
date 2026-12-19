@@ -24,3 +24,12 @@ async function recentSnapshot() {
 const data = await recentSnapshot() || await collectAgenda()
 console.log(data.at, data.rows.length, '議案')
 await writeFile('public/agenda.json', JSON.stringify(data))
+
+// 靜態備份可在來源故障或本機預覽時使用。
+const {makeBrief} = await import('./brief.mjs')
+const {collectNews} = await import('./news.mjs')
+const {collectCalendar} = await import('./calendar.mjs')
+const [news,calendar] = await Promise.all([collectNews(),collectCalendar().catch(()=>null)])
+const brief = makeBrief(data,news,calendar)
+console.log('議題', brief.topics.length, '新聞來源', brief.sources.filter(s=>s.ok).length, '預報', brief.meetings.length)
+await writeFile('public/brief.json',JSON.stringify(brief))

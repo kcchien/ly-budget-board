@@ -1,0 +1,60 @@
+#front, [data-page="topic"] { margin-block: 1.8rem 2.6rem }
+#front h2, [data-page="topic"] h2 { margin: .55em 0; font-size: clamp(1.4rem, 2.1vw, 1.85rem); font-weight: 900 }
+.picks { display: grid; grid-template-columns: 1fr 1.22fr; column-gap: 2rem; border-block: 3px solid }
+.pick, .areas a, .entry { text-decoration: none; color: var(--ink) }
+.pick { display: flex; align-items: center; gap: 1rem; padding: .65rem .4rem; border-bottom: 1px dashed var(--rule); line-height: 1.48 }
+.pick:last-child { border: 0 }
+.pick b { font-size: 1.25rem; font-weight: 850 }
+.pick span:last-child { margin-left: auto; font-size: 1.2rem }
+.pick small, .entry small, .areas small { display: block; font-weight: 500 }
+.num { font: 950 2rem/1 system-ui; letter-spacing: -.07em; color: var(--rust) }
+.pick:first-child {
+  grid-row: span 4; background: var(--ink); color: var(--paper); position: relative;
+  display: grid; align-content: center; justify-items: start; gap: .45rem; padding: 1.6rem 7%;
+  border: none; overflow: hidden
+}
+.pick:first-child::before { content: ""; position: absolute; top: 0; right: 0; width: 43%; height: 55%;
+  background: radial-gradient(circle,var(--orange) 1.4px,transparent 1.6px) 0 0 / 6px 6px;
+  mask-image: linear-gradient(220deg,black 0%, transparent 65%); pointer-events:none }
+.pick:first-child .num { font-size: 3.8rem; color: var(--orange); transform: rotate(-5deg) }
+.pick:first-child b { font-size: clamp(1.6rem, 2.45vw, 2.25rem); display: block }
+.pick:first-child strong { color: var(--paper); font-size: 1.1rem; display: block; margin: .3rem 0 .8rem; font-weight: 500 }
+.pick:first-child small { color: #ff995e }
+.pick:first-child span:last-child { position: absolute; right: 7%; top: 6%; font-size: 2rem }
+.pick:hover b, .entry:hover b { text-decoration: underline; text-decoration-color: var(--orange) }
+.credit { margin-top: .8rem }
+.digest { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; margin: 2.5rem 0 }
+.digest section { border-top: 5px solid var(--ink) }
+.choices { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: 1rem }
+.choices button { line-height: 1.35; padding: .52em .65em; border-radius: 0; flex: 1 0 auto }
+.choices [aria-pressed=true] { box-shadow: inset 0 -4px var(--orange) }
+.entry { display: grid; gap: .2rem; padding: .9rem 0; border-top: 1px solid var(--rule); line-height: 1.55 }
+.entry span { color: var(--rust); font-size: .95rem; font-weight: 650 }
+.areas { display: grid; grid-template-columns: repeat(4,1fr); gap: .8rem }
+.areas a { padding: .9rem; display: flex; align-items: flex-start; gap: .6rem; background: #f1ede6; font-size: 1.12rem; font-weight: 850 }
+.areas a:hover, a.entry:hover, .pick:not(:first-child):hover { background: #ffe6d4; color: var(--ink) }
+.ask { background: var(--orange); padding: .7rem 1.5rem 1.2rem; margin-bottom: 1rem; font-weight: 650 }
+.factors { display: flex; gap: .45rem; flex-wrap: wrap }
+.factors div { flex: 1 0 8em; padding: .8rem; border-top: 4px solid var(--orange); background: #f1ede6 }
+.factors b { display: block; font-size: 1.22rem }
+@media(max-width: 1000px) {
+  .areas { grid-template-columns: repeat(2,1fr) }
+}
+@media(max-width: 800px) {
+  .picks, .digest { grid-template-columns: 1fr; gap: 0 }
+  .digest section + section { margin-top: 1.8rem }
+  .pick:first-child { padding: 1.2rem }
+  .pick:first-child .num { font-size: 2.4rem }
+  .pick { gap: .85rem }
+  #front .line { gap: .4rem }
+  .choices button { font-size: .97rem; padding: .55rem .4rem }
+  .street { width: 69% }
+}
+@media(max-width: 540px) {
+  .areas { gap: .55rem }
+  .areas a { flex-direction: column; padding: .7rem }
+  #front { margin-top: .85rem }
+  .areas small { font-size: .92rem }
+  .pick small { margin-top: .25rem }
+}
+@media(max-width: 360px) { .areas { grid-template-columns: 1fr } .areas a { flex-direction: row } }

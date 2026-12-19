@@ -16,6 +16,7 @@ jobs:
           node --check public/data.js
           node --check public/agenda.js
           node --check public/flow.js
+          node --check public/front.js
           node --test
       - name: Build verified agenda snapshot
         run: node scripts/build-agenda.mjs

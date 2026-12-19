@@ -63,7 +63,7 @@ const signals = [
   ['距紀錄滿 90 天','talk',a => a.age >= 90,'只列排案或審查中的案號。90 天是方便追查的篩選條件，並非法定期限。'],
   ['有逾期紀錄','scale',a => a.late,'含已結束的審查。依來源的「逾審查期限」或已核對的總預算期限，不推定誰造成延誤。'],
 ]
-let agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
+let issueTopic, agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
 function issueTime(a) {
   if (a.timing) return '公務預算・' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
   if (a.late) return '曾逾審查期限・審查已結束'
@@ -138,7 +138,9 @@ function renderIssues() {
   const session = $('#issueSession').value
   const stage = $('#issueStage').value
   const order = $('#issueOrder').value
-  const matches = agenda.rows.filter(a => (!type || a.type === type) &&
+  $('#topicFilter').innerHTML = issueTopic ? `<p><a href="#topic/${issueTopic.id}">← ${esc(issueTopic.label)}</a> ・ 只看相關案號　<a href="#agenda">顯示全部議題</a></p>` : ''
+  const matches = agenda.rows.filter(a => (!issueTopic || (['法律案','中央政府總預算案','條約案'].includes(a.type) && issueTopic.terms.some(term=>a.title.includes(term)))) &&
+    (!type || a.type === type) &&
     (!session || String(a.session) === session) && (!stage || String(a.lane) === stage) &&
     q.every(term => a.search.includes(term)))
   signals.forEach(([, , test], i) => {
@@ -166,6 +168,7 @@ function renderIssues() {
   $('#lanes').innerHTML = columns.join('') || '<p>這組條件找不到議案。請重設篩選或換個關鍵字。</p>'
 }
 function resetIssues() {
+  issueTopic = null
   for (const id of ['findIssue','issueType','issueSession','issueStage']) $('#'+id).value = ''
   $('#issueOrder').value = 'recent'
   signal = 0
@@ -187,14 +190,14 @@ function initIssues(data, warning) {
     issueLimit = 4
     renderIssues()
   }
-  $('#issueReset').onclick = () => { resetIssues(); renderIssues() }
+  $('#issueReset').onclick = () => { history.replaceState(null,'','#agenda'); resetIssues(); renderIssues() }
   const filter = () => {issueLimit = 4; renderIssues()}
   $('#findIssue').oninput = filter
   for (const select of $$('#desk select')) select.onchange = filter
   $('#lanes').onclick = e => {
     const id = e.target.closest('[data-issue]')?.dataset.issue
     if (id) {
-      issueOrigin = {id, top:scrollY}
+      issueOrigin = {id, top:scrollY, hash:location.hash}
       history.replaceState(null,'','#agenda/'+id)
       issueDrawer(id)
     }
@@ -224,9 +227,17 @@ async function loadAgenda() {
   $('#retryIssues').onclick = () => {agendaLoading=null; showAgenda(location.hash.split('/')[1])}
 }
 async function showAgenda(part) {
-  await Promise.all([rosterReady, agendaLoading ||= loadAgenda()])
+  const byTopic = part?.startsWith('topic?')
+  await Promise.all([rosterReady, agendaLoading ||= loadAgenda(), byTopic && getBrief()])
   if (!agenda || location.hash.split('/')[0] !== '#agenda' || part !== location.hash.split('/')[1]) return
   if (!/^\d{15}$/.test(part)) issueOrigin = null
+  if (byTopic || ['planned','old','late'].includes(part) || (!part && (issueTopic || signal))) {
+    resetIssues()
+    if (byTopic) {
+      issueTopic = brief?.topics.find(t=>t.id === new URLSearchParams(part.slice(6)).get('id'))
+      if (!issueTopic) $('#notice').textContent = '議題載入失敗，以下顯示全部議案。'
+    } else signal = ['planned','old','late'].indexOf(part)+1
+  }
   if (part?.startsWith('search?')) {
     resetIssues()
     $('#findIssue').value = new URLSearchParams(part.slice(7)).get('q') || ''
@@ -264,6 +275,7 @@ function issueDrawer(id) {
   const a = agenda.rows.find(x => x.id === id)
   const original = link('立法院議案原文', 'https://ppg.ly.gov.tw/ppg/bills/'+id+'/details')
   if (!a) return openDrawer(`<h2 id="drawerTitle">本次清單查無這個案號</h2>${original}`)
+  if (mySubs.some(s=>s.startsWith('議案 '+id+' '))) rememberRecord(a)
   const session = a.session ? '第 '+a.session+' 會期' : '會期未列'
   const unit = reviewUnit(a)
   const [role, handler] = workRole(a)
@@ -307,7 +319,7 @@ document.addEventListener('click', e => {
 $('#drawer').addEventListener('close', () => {
   if ($('#drawer').open || !/^#agenda\/\d{15}$/.test(location.hash)) return
   const id = location.hash.split('/')[1]
-  history.replaceState(null,'','#agenda')
+  history.replaceState(null,'',issueOrigin?.hash || '#agenda')
   const origin = issueOrigin && $(`[data-issue="${issueOrigin.id}"]`)
   if (origin) {
     scrollTo(0,issueOrigin.top)

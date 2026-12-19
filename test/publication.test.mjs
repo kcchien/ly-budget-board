@@ -227,7 +227,7 @@ test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與�
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     calls.push(url)
     assert.equal(options.headers,undefined)
-    assert.equal(options.redirect,'error')
+    assert.equal(options.redirect,'manual')
     return new Response('public',{headers:{'X-Snapshot':'release'}})
   })
   const request=new Request('https://preview.example.test/api/health?id=preview',{headers:{cookie:'test'}})
@@ -238,4 +238,11 @@ test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與�
     await assert.rejects(serve(env,name),/非公開/)
   assert.deepEqual((await (await subscriptions({env,request})).json()).items,['test'])
   assert.deepEqual(calls,['health','agenda','status','brief'].map(name=>origin+'/api/'+name))
+})
+
+test('預覽站拒絕上游重新導向，不把瀏覽器轉往其他網址',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.redirect('https://example.test/other'))
+  const r=await serve({PUBLIC_DATA_ORIGIN:'https://example.test'},'agenda')
+  assert.equal(r.status,502)
+  assert.equal(r.headers.has('Location'),false)
 })

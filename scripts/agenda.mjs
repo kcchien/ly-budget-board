@@ -1,3 +1,5 @@
+import {readJSON} from './source.mjs'
+
 // 依議案類別分批。直接按會期抓取會漏掉未填會期的議案。
 export async function collectAgenda(request = fetch) {
   async function read(filters, limit, group = false) {
@@ -7,9 +9,7 @@ export async function collectAgenda(request = fetch) {
       for (const value of values) q.append(key, value)
     for (const key of '議案編號 屆 會期 議案類別 議案名稱 提案單位/提案委員 議案狀態 最新進度日期 提案日期 議案流程 提案人'.split(' '))
       q.append('output_fields', key)
-    const r = await request('https://v2.ly.govapi.tw/bills?' + q, {signal: AbortSignal.timeout(20000)})
-    if (!r.ok) throw Error('LYAPI ' + r.status)
-    return r.json()
+    return readJSON(request, 'https://v2.ly.govapi.tw/bills?' + q, 'LYAPI 議案')
   }
   const summary = await read({}, 1, true)
   const groups = summary.aggs[0].buckets
@@ -34,9 +34,7 @@ export async function collectAgenda(request = fetch) {
   const rooms = new Map()
   const query = new URLSearchParams({屆:11,limit:10000})
   for (const field of ['會議代碼','會議資料.日期','會議資料.會議地點']) query.append('output_fields',field)
-  const meetings = await request('https://v2.ly.govapi.tw/meets?' + query, {signal:AbortSignal.timeout(20000)})
-  if (!meetings.ok) throw Error('LYAPI 會議 ' + meetings.status)
-  const {total,meets} = await meetings.json()
+  const {total,meets} = await readJSON(request, 'https://v2.ly.govapi.tw/meets?' + query, 'LYAPI 會議')
   if (!total || total !== meets.length) throw Error('會議筆數不符')
   for (const meet of meets) {
     for (const day of meet.會議資料 || []) {

@@ -1,3 +1,4 @@
+import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {collectNews} from '../scripts/news.mjs'
@@ -42,9 +43,15 @@ export function validate(data,old) {
 }
 
 async function collect(store,now) {
-  const agenda = await collectAgenda()
-  const status = await officialReport(agenda,now)
-  const calendar = await collectCalendar(fetch,now)
+  // 預留新聞、寫入及通知時間，避免重試拖到下一次兩分鐘排程。
+  const deadline = AbortSignal.timeout(95000)
+  const request = (url,{signal}) => {
+    if (deadline.aborted) throw new SourceError('議事資料擷取超過 95 秒', true)
+    return fetch(url,{signal:AbortSignal.any([deadline,signal])})
+  }
+  const agenda = await collectAgenda(request)
+  const status = await officialReport(agenda,now,request)
+  const calendar = await collectCalendar(request,now)
   if (!calendar.rows) throw Error('立法院會議資料全空')
   const news = await collectNews(fetch,now)
   const brief = makeBrief(agenda,news,calendar,now,await votes(store,now))
@@ -72,7 +79,8 @@ export async function publish(db,state,data,now) {
   const version={id,at,hashes,revised,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     committees:Object.keys(status.schedule.committees).length,meetings:brief.meetings.length,
-    news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length}
+    news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
+    missingNews:brief.sources.filter(s=>!s.ok).map(s=>s.name)}
   return version
 }
 
@@ -136,8 +144,12 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
         delete state.badReads
       } catch (error) {
         // 不公開第三方錯誤或憑證。
-        state.failure=verifyOnly?'線上讀回不符，正在複查':'更新未通過來源或完整性檢查，保留上次資料'
-        state.retry=now.getTime()+(verifyOnly?5:15)*60000
+        const sourceFailure = error instanceof SourceError
+        const quickRetry = sourceFailure && error.transient && !state.failure
+        state.failure = verifyOnly ? '線上讀回不符，正在複查'
+          : sourceFailure ? error.message+'，保留上次資料'
+          : '更新未通過來源或完整性檢查，保留上次資料'
+        state.retry=now.getTime()+(verifyOnly ? 5 : quickRetry ? 4 : 15)*60000
         if (verifyOnly && (state.badReads=(state.badReads||0)+1)>=2 && state.previous?.verified) {
           discard=cur
           state.current=state.previous

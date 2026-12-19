@@ -165,3 +165,52 @@ test('導覽列顯示台灣跨日時間，切到備份和舊版時使用實際�
   assert.match(target.innerHTML,/沿用舊資料.*2026\/12\/19 22:00/)
   assert.equal(ctx.localStamp('invalid'),'尚無紀錄')
 })
+
+test('收到 HTTP 200 但中途逾時，只重抓中斷的資料且使用新計時器',async()=>{
+  const {readJSON}=await import('../scripts/source.mjs')
+  const signals=[]
+  const request=async(url,{signal})=>{
+    signals.push(signal)
+    if (signals.length===1) return {ok:true,json:async()=>{throw new DOMException('slow body','TimeoutError')}}
+    return Response.json({dataList:[1]})
+  }
+  assert.deepEqual(await readJSON(request,'https://example.test','會議預報'),{dataList:[1]})
+  assert.equal(signals.length,2)
+  assert.notEqual(signals[0],signals[1])
+})
+
+test('來源拒絕、要求等候或資料格式不符，都不可立即重送',async()=>{
+  const {readJSON}=await import('../scripts/source.mjs')
+  for (const response of [new Response(null,{status:403}),new Response(null,{status:503,headers:{'Retry-After':'120'}}),new Response('not json')]){
+    let calls=0
+    await assert.rejects(readJSON(async()=>{calls++;return response},'https://example.test','測試來源'), /測試來源/)
+    assert.equal(calls,1)
+  }
+})
+
+test('連線持續失敗時保留原版，只公開來源與原因，首次提早重跑後恢復退避',async()=>{
+  const {readJSON}=await import('../scripts/source.mjs')
+  const {run}=sandbox()
+  await run(0)
+  const old=await run(2)
+  const offline=()=>readJSON(async()=>{throw new DOMException('PRIVATE','TimeoutError')},'https://example.test','會議預報')
+  const first=await run(180,offline)
+  assert.equal(first.current.id,old.current.id)
+  assert.match(first.failure,/會議預報.*逾時/)
+  assert.doesNotMatch(JSON.stringify(first),/PRIVATE/)
+  assert.equal(first.retry,start+184*60000)
+  assert.deepEqual(await run(182,()=>assert.fail()),first)
+  const next=await run(184,offline)
+  assert.equal(next.retry,start+199*60000)
+  assert.equal((await run(200)).failure,undefined)
+})
+
+test('單一新聞失效時正常發布，標明缺少哪一家，不誤報所有議事資料中斷',async()=>{
+  const {run}=sandbox()
+  const partial=data()
+  partial.brief.sources.push({name:'測試報',ok:false})
+  await run(0,()=>partial)
+  const state=await run(2)
+  assert.ok(state.current.verified)
+  assert.deepEqual(alerts(state,start+120000),['測試報無可用標題'])
+})

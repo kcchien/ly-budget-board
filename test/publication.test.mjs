@@ -220,8 +220,8 @@ test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與�
   const {onRequestGet:subscriptions}=await import('../functions/api/subscribe.js')
   const origin='https://example.test'
   const env={PUBLIC_DATA_ORIGIN:origin,SUBS:{get:async key=>{
-    assert.equal(key,'sub:preview')
-    return '["test"]'
+    assert.match(key,/^watch:v2:[a-f0-9]{64}$/)
+    return ['test']
   }}}
   const calls=[]
   t.mock.method(globalThis,'fetch',async(url,options)=>{
@@ -236,7 +236,8 @@ test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與�
     assert.equal((await serve(env,name)).headers.get('X-Snapshot'),'release')
   for(const name of ['interest','subscribe','../subscribe'])
     await assert.rejects(serve(env,name),/非公開/)
-  assert.deepEqual((await (await subscriptions({env,request})).json()).items,['test'])
+  const local=new Request('https://preview.example.test/api/subscribe',{headers:{'X-Watch':'1',cookie:'__Host-lybb='+'a'.repeat(64)}})
+  assert.deepEqual((await (await subscriptions({env,request:local})).json()).items,['test'])
   assert.deepEqual(calls,['health','agenda','status','brief'].map(name=>origin+'/api/'+name))
 })
 

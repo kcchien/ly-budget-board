@@ -2,36 +2,56 @@ name: Deploy to Cloudflare Pages
 on:
   push:
     branches: [main, beta]
+  pull_request:
+    branches: [main, beta]
+
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  verify:
+    name: security-and-tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Check frontend scripts
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan history and proposed files with Gitleaks
         run: |
-          node --check public/app.js
-          node --check public/civics.js
-          node --check public/learn.js
-          node --check public/cases.js
-          node --check public/data.js
-          node --check public/agenda.js
-          node --check public/flow.js
-          node --check public/front.js
-          node --check public/health.js
-          node --check worker/cron.js
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tgz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --log-opts=--all --redact=100 --no-banner
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner .
+      - name: Check scripts and run tests
+        run: |
+          for file in public/*.js functions/api/*.js scripts/*.mjs worker/*.js; do
+            node --check "$file"
+          done
           node --test
+  deploy:
+    if: github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build verified agenda snapshot
         run: node scripts/build-agenda.mjs
       - name: Deploy Pages
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
           command: pages deploy public --project-name=ly-budget-board --branch=${{ github.ref_name }}
       - name: Deploy cron worker
         if: github.ref == 'refs/heads/main'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
           command: deploy --config worker/wrangler.toml

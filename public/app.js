@@ -512,8 +512,8 @@ const storage = {
     }
   },
 }
-const clientId = storage.get('lybb-id') || crypto.randomUUID?.()
-const online = location.protocol !== 'file:' && clientId && storage.set('lybb-id', clientId)
+const online = location.protocol !== 'file:'
+try { localStorage.removeItem('lybb-id') } catch {}
 let mySubs = [],
   pending = false,
   revision = 0
@@ -552,11 +552,12 @@ async function loadSubs() {
     mySubs = parseItems(JSON.parse(storage.get('lybb-subs')))
   } catch {}
   renderSubs()
-  if (!online || storage.get('lybb-unsynced') === '1') return
+  // 以這台裝置已存的清單為準，避免舊版升級或快取延遲時被空清單覆蓋。
+  if (!online || storage.get('lybb-subs') !== null || storage.get('lybb-unsynced') === '1') return
   try {
-    const r = await fetch('/api/subscribe?id=' + encodeURIComponent(clientId))
+    const r = await fetch('/api/subscribe', {headers:{'X-Watch':'1'}, cache:'no-store', signal:AbortSignal.timeout(10000)})
     const d = await r.json()
-    if (!revision && r.ok && d.ok && Array.isArray(d.items)) {
+    if (!revision && r.ok && d.ok && Array.isArray(d.items) && d.items.length) {
       mySubs = parseItems(d.items)
       storage.set('lybb-subs', JSON.stringify(mySubs))
       renderSubs()
@@ -565,6 +566,11 @@ async function loadSubs() {
 }
 async function toggleWatch(item, btn) {
   if (pending) return
+  const feedback = btn.closest('dialog') ? $('#drawerNotice') : $('#notice')
+  if (mySubs.length >= 100 && !mySubs.includes(item)) {
+    feedback.textContent = '最多可關注 100 項，請先取消一項。'
+    return
+  }
   revision++
   mySubs = mySubs.includes(item) ? mySubs.filter((x) => x !== item) : [...mySubs, item]
   if (item.startsWith('議案 ') && mySubs.includes(item)) {
@@ -580,8 +586,9 @@ async function toggleWatch(item, btn) {
     if (online) {
       const r = await fetch('/api/subscribe', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: clientId, items: mySubs }),
+        headers: { 'content-type': 'application/json', 'X-Watch': '1' },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ items: mySubs }),
       })
       if (r.ok && (await r.json()).ok) {
         storage.set('lybb-unsynced', '0')
@@ -592,7 +599,6 @@ async function toggleWatch(item, btn) {
   } finally {
     pending = false
     renderSubs()
-    const feedback = btn.closest('dialog') ? $('#drawerNotice') : $('#notice')
     feedback.textContent = message
     setTimeout(() => {
       feedback.textContent = ''

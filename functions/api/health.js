@@ -1,6 +1,7 @@
-import {indexKey,alerts,nextRun} from '../../scripts/publication.mjs'
+import {indexKey,alerts,nextRun,readPublicData} from '../../scripts/publication.mjs'
 
 export async function onRequestGet({env}) {
+  if (env.PUBLIC_DATA_ORIGIN) return readPublicData(env.PUBLIC_DATA_ORIGIN,'health')
   const state=await env.SUBS.get(indexKey,'json') || {}
   const issues=alerts(state)
   if (state.notificationFailed) issues.push('維護通知重試中')

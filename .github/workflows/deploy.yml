@@ -29,8 +29,9 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy public --project-name=ly-budget-board --branch=${{ github.ref_name }}
       - name: Deploy cron worker
+        if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy --config worker/wrangler.toml ${{ github.ref_name == 'beta' && '--env beta' || '' }}
+          command: deploy --config worker/wrangler.toml

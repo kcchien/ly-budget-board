@@ -59,7 +59,7 @@
 | 最近有沒有開會 | [雲端排程](worker/cron.js)擷取議案狀態與排審資料，透過[公開介面](https://beta.ly-budget-board.pages.dev/api/status)提供給網站。查不到可能是篩選漏列，排入議程也不能證明已經議決。[排程範圍](SOURCES.md#schedule) |
 | 真的產生影響了嗎 | 回到主管機關公告、執行資料或驗收紀錄。缺少原件就保留疑問。遇到說法衝突，要對照各自的日期、統計範圍和版本。 |
 
-**哪些會自動更新？** Beta 每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。更新後會從網站讀回比對，詳見[核對與還原機制](SOURCES.md#health)。教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
+**哪些會自動更新？** 正式站每三小時、跨日及台北時間 05:48 更新議案、預算狀態、排審、新聞與焦點。更新後會從網站讀回比對，詳見[核對與還原機制](SOURCES.md#health)。教學卡進度則由編輯依文件整理，兩者可能有時間差。排程不會改寫[教學案例](public/cases.js)。另可執行 `node scripts/check-cases.mjs` [核對五案的索引欄位與金額](scripts/check-cases.mjs)。程式無法判斷機關有沒有答到重點，或刪凍是否合理。網站不會即時請 AI 替讀者下結論。
 
 **交叉核對能證明什麼？** 同一機關的不同資料表可用來比對案號、金額和承辦委員會。即使資料一致，也不能當作多個獨立來源證實工程成效。[查看五案的核對方法與缺口](SOURCES.md#practice)
 
@@ -108,7 +108,9 @@ npx wrangler pages dev public --local
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
 
-[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `beta` 或 `main` 後檢查前端腳本語法並執行測試。通過後，兩個分支分別發布網站與自己的排程。自行部署需設定 GitHub Secrets 中的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。Beta 維護通知使用排程程式的 `DISCORD_WEBHOOK_URL` 秘密設定。自行部署時請另設收件通道，勿把網址寫入倉庫。本機測試不需憑證。
+[GitHub Actions](.github/workflows/deploy.yml) 在推送到 `main` 或 `beta` 後執行檢查與測試。只有 `main` 會發布正式站與更新排程，並在異常與恢復時通知 Discord。`beta` 只發布預覽網站，沿用正式站的公開資料，不另跑排程。
+
+自行部署時，請換成自己的 Pages 專案名稱、儲存空間與站台網址（含 [預覽站資料來源](wrangler.toml) 和[部署備份](scripts/build-agenda.mjs)），並設定 GitHub Secrets 的 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。正式站排程使用 `DISCORD_WEBHOOK_URL` 秘密設定，勿把網址寫入倉庫。本機測試不需憑證。
 
 ## 我的資料存在哪裡？
 
@@ -116,6 +118,6 @@ npx wrangler pages dev public --local
 
 [關注服務](functions/api/subscribe.js)用隨機識別碼讀寫清單。載入網頁時就可能查詢清單，識別碼會出現在請求網址。**知道識別碼的人可能讀寫你的清單，請勿公開這段網址。** 要清空清單，請移除全部關注並等候同步成功。只清掉瀏覽器資料會留下雲端紀錄。
 
-瀏覽器在 `lybb-id`、`lybb-subs`、`lybb-unsynced` 分別保留識別碼、清單和同步狀態。伺服器以 `sub:` 加識別碼為鍵，保留前 100 項，未設定到期日。Beta 和正式站的清單、議事資料及更新排程彼此獨立。
+瀏覽器在 `lybb-id`、`lybb-subs`、`lybb-unsynced` 分別保留識別碼、清單和同步狀態。伺服器以 `sub:` 加識別碼為鍵，保留前 100 項，未設定到期日。Beta 只讀取正式站的公開議案、審查狀態、焦點和更新紀錄。兩站的關注清單與議題推薦分開儲存，Beta 的推薦不影響正式站排序。
 
 關注案號的上次查閱狀態與日期只存在這台裝置，供首頁比對。按「推薦這個議題」會送出議題代號，不附關注識別碼。瀏覽器記住推薦日期，伺服器只存每日各題的合計次數，八天後到期。[推薦計分與限制](SOURCES.md#focus)

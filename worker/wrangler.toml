@@ -21,7 +21,7 @@ workers_dev = false
 preview_urls = false
 
 [env.beta.triggers]
-crons = ["*/2 * * * *"]
+crons = []
 
 [[env.beta.kv_namespaces]]
 binding = "SUBS"

@@ -31,8 +31,16 @@ export function alerts(state,now=Date.now()) {
   return errors
 }
 
+// 預覽站只讀正式站公開資料，不帶入訪客的查詢參數、Cookie 或關注識別碼。
+export async function readPublicData(origin,name) {
+  if (name!=='health' && !feeds.includes(name)) throw Error('非公開資料')
+  const response = await fetch(origin+'/api/'+name,{redirect:'manual',signal:AbortSignal.timeout(20000)})
+  return response.ok ? response : Response.json({ok:false},{status:502})
+}
+
 // 後端只回傳固定名稱的公開資料，不能依網址任意讀取 KV。
 export async function serve(env,name) {
+  if (env.PUBLIC_DATA_ORIGIN) return readPublicData(env.PUBLIC_DATA_ORIGIN,name)
   const db = env.SUBS
   const state=await db.get(indexKey,'json')
   for (const version of [state?.current,state?.previous]) {

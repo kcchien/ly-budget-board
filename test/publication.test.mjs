@@ -214,3 +214,35 @@ test('單一新聞失效時正常發布，標明缺少哪一家，不誤報所�
   assert.ok(state.current.verified)
   assert.deepEqual(alerts(state,start+120000),['測試報無可用標題'])
 })
+
+test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與推薦轉送正式站',async t=>{
+  const {onRequestGet:health}=await import('../functions/api/health.js')
+  const {onRequestGet:subscriptions}=await import('../functions/api/subscribe.js')
+  const origin='https://example.test'
+  const env={PUBLIC_DATA_ORIGIN:origin,SUBS:{get:async key=>{
+    assert.equal(key,'sub:preview')
+    return '["test"]'
+  }}}
+  const calls=[]
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    calls.push(url)
+    assert.equal(options.headers,undefined)
+    assert.equal(options.redirect,'manual')
+    return new Response('public',{headers:{'X-Snapshot':'release'}})
+  })
+  const request=new Request('https://preview.example.test/api/health?id=preview',{headers:{cookie:'test'}})
+  await health({env,request})
+  for(const name of ['agenda','status','brief'])
+    assert.equal((await serve(env,name)).headers.get('X-Snapshot'),'release')
+  for(const name of ['interest','subscribe','../subscribe'])
+    await assert.rejects(serve(env,name),/非公開/)
+  assert.deepEqual((await (await subscriptions({env,request})).json()).items,['test'])
+  assert.deepEqual(calls,['health','agenda','status','brief'].map(name=>origin+'/api/'+name))
+})
+
+test('預覽站拒絕上游重新導向，不把瀏覽器轉往其他網址',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.redirect('https://example.test/other'))
+  const r=await serve({PUBLIC_DATA_ORIGIN:'https://example.test'},'agenda')
+  assert.equal(r.status,502)
+  assert.equal(r.headers.has('Location'),false)
+})

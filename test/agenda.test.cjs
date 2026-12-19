@@ -59,3 +59,21 @@ test('交審委員會召委須同會期，不依提案人黨籍或本人所在�
   assert.equal(api.reviewContacts({...a,session:5},api.board.committees).length,0)
   assert.equal(api.reviewContacts({...a,status:'交付查照'},api.board.committees).length,0)
 })
+
+test('同一案點回來沿用同一查詢，錯案與限流回應不得快取', async () => {
+  let hits=0
+  const id='202110259680000'
+  const read=runInNewContext(readFileSync('public/flow.js','utf8')+'\nreadFlow',{
+    AbortSignal,fetch:async()=>{
+      hits++
+      if (hits===1) return new Response(null,{status:429})
+      return Response.json({data:{議案編號:hits===2?'其他':id}})
+    },
+  })
+  await assert.rejects(read(id))
+  await assert.rejects(read(id))
+  const [a,b]=await Promise.all([read(id),read(id)])
+  assert.equal(hits,3)
+  assert.equal(a,b)
+  assert.equal(a.data.議案編號,id)
+})

@@ -69,18 +69,37 @@ function flowLinks(data) {
     ${reason}${flowList('提案文件', files, 4)}${flowList('相關議案', related, 3)}</div>`
 }
 
+// 從人物、預算專區返回原案時重用同一份資料，避免連續重抓會議紀錄。
+const flowCache = new Map()
+async function readFlow(path) {
+  const entry = flowCache.get(path)
+  if (entry && Date.now() - entry.time < 300000) return entry.request
+  const request = fetch('https://v2.ly.govapi.tw/bills/' + path, {
+    signal:AbortSignal.timeout(10000), referrerPolicy:'no-referrer', redirect:'error',
+  }).then(async r => {
+    if (!r.ok) throw Error('議案查詢失敗')
+    const result = await r.json()
+    if (result.error || (path.includes('/') ? !Array.isArray(result.meets) : result.data?.議案編號 !== path))
+      throw Error('議案資料不符')
+    return result
+  })
+  if (flowCache.size >= 12) flowCache.delete(flowCache.keys().next().value)
+  flowCache.set(path, {request, time:Date.now()})
+  try { return await request }
+  catch (error) {
+    if (flowCache.get(path)?.request === request) flowCache.delete(path)
+    throw error
+  }
+}
+
 // 同一會次可跨多天、不同場地。只補入案號、會議代碼和日期都對得上的資料。
-async function flowMeetings(body, id, signal) {
+async function flowMeetings(body, id) {
   const query = new URLSearchParams({limit: '5'})
   for (const field of ['會議代碼', '會議資料.會議編號', '會議資料.日期', '會議資料.會議地點', '公報會議資訊'])
     query.append('output_fields', field)
   const note = body.querySelector('.flow-meet-note')
   try {
-    const response = await fetch(`https://v2.ly.govapi.tw/bills/${id}/meets?${query}`, {
-      signal, referrerPolicy: 'no-referrer', redirect: 'error',
-    })
-    if (!response.ok) throw Error('無法讀取會議')
-    const {meets} = await response.json()
+    const {meets} = await readFlow(id + '/meets?' + query)
     let found = false
     for (const li of body.querySelectorAll('[data-meeting]')) {
       const meet = meets.find(m => m.會議代碼 && m.會議代碼 === li.dataset.meeting &&
@@ -101,7 +120,14 @@ async function flowMeetings(body, id, signal) {
     }
     note.textContent = found ? '最多對照 5 個會次。主席主持當天會議，無法單憑主持身分判斷誰造成延誤。' : '未查得可對應的會議地點與主席。'
   } catch {
-    note.textContent = '暫時查不到會議地點與主席，請查立法院原文。'
+    note.textContent = '暫時無法核對各次會議地點與主席，仍可查立法院原文。'
+    const retry = document.createElement('button')
+    retry.textContent = '重查會議'
+    retry.onclick = () => {
+      note.textContent = '正在比對會議地點與主席…'
+      flowMeetings(body, id)
+    }
+    note.append(retry)
   }
 }
 
@@ -110,30 +136,21 @@ async function showFlow(el, id, asOf) {
   body.textContent = '正在查詢議案紀錄…'
   body.setAttribute('role', 'status')
   el.replaceChildren(body)
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 10000)
   try {
     if (!/^\d{15}$/.test(id)) throw Error('案號格式錯誤')
-    const response = await fetch('https://v2.ly.govapi.tw/bills/' + id, {
-      signal: controller.signal, referrerPolicy: 'no-referrer', redirect: 'error',
-    })
-    if (!response.ok) throw Error('連線失敗')
-    const {error, data} = await response.json()
-    if (error || data?.議案編號 !== id) throw Error('案號不符')
+    const {data} = await readFlow(id)
     const list = flowTimeline(data.議案流程 || [], asOf)
     body.removeAttribute('role')
     body.innerHTML = `${flowLinks(data)}<h3>議案時間軸</h3>
       ${list ? `<p class="note">同一次會議可能開好幾天。排入議程不代表已經表決。</p>
       <p class="note flow-meet-note">正在比對會議地點與主席…</p>
       <ol class="issue-flow">${list}</ol>` : '這個案號還沒有列出流程與會議資料，請到立法院查原文。'}`
-    if (list) await flowMeetings(body, id, controller.signal)
+    if (list && body.isConnected) await flowMeetings(body, id)
   } catch {
     body.textContent = '暫時讀不到議案流程，請查立法院原文。 '
     const retry = document.createElement('button')
     retry.textContent = '重新查詢'
     retry.onclick = () => showFlow(el, id, asOf)
     body.append(retry)
-  } finally {
-    clearTimeout(timer)
   }
 }

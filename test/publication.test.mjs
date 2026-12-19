@@ -259,7 +259,7 @@ test('更新紀錄一分鐘內合併請求，成功和失敗都不顯示重新�
       Response.json({issues:[],history:[]}):new Response(null,{status:503})}
   runInNewContext(readFileSync('public/health.js','utf8'),ctx)
   await Promise.all([ctx.loadHealth(),ctx.loadHealth()])
-  assert.match(box.innerHTML,/上次成功更新/)
+  assert.match(box.innerHTML,/暫無可用資料/)
   assert.doesNotMatch(box.innerHTML,/重新查詢/)
   now+=59999
   await ctx.loadHealth()
@@ -285,4 +285,38 @@ test('縮小新聞收錄範圍後，下一輪就重算，讀回後維持原更�
   assert.equal(idle.current.id,updated.current.id)
   assert.ok(idle.current.verified)
   assert.equal(idle.failure,undefined)
+})
+
+test('健康頁只摘要最近一次異常，跨日和多次重試都要等到讀回相符',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {runInNewContext}=await import('node:vm')
+  const src=readFileSync('public/health.js','utf8')
+  const log=[
+    ['20T01:30','讀回相符'],['20T01:28','更新完成'],
+    ['20T00:22','讀回相符'],['20T00:20','更新完成'],
+    ['20T00:04','異常'],['19T23:48','異常'],
+    ['19T21:00','讀回相符'],['19T20:45','異常'],
+  ].map(([time,event])=>({at:'2026-12-'+time+':00+08:00',event,detail:'逐筆紀錄'}))
+  const render=async (issues,verified)=>{
+    const box={}
+    const ctx={location:{hash:'#health'},$:id=>id==='#health'?box:{},AbortSignal,
+      history:{},stamp:()=>'',link:()=>'',docs:'',esc:String,
+      fetch:async()=>Response.json({issues,history:log,current:{at:log[1].at,verified,total:7,compared:6,annotated:0,different:1}})}
+    runInNewContext(src,ctx)
+    await ctx.loadHealth()
+    assert.doesNotMatch(box.innerHTML,/<details[^>]* open/)
+    assert.match(box.innerHTML,/<details id="comparison">.*?比對/s)
+    assert.match(box.innerHTML,/<details><summary>查看最近的更新紀錄（8 筆）.*?逐筆紀錄/s)
+    return box.innerHTML.split('<details')[0]
+  }
+  const normal=await render([],log[0].at)
+  assert.match(normal,/資料已更新並完成核對/)
+  assert.match(normal,/12\/19 23:48 至 12\/20 00:22/)
+  assert.doesNotMatch(normal,/逐筆紀錄|12\/19 20:45/)
+  const partial=await render(['部分新聞來源無可用標題'],log[0].at)
+  assert.match(partial,/部分新聞來源無可用標題/)
+  assert.doesNotMatch(partial,/已恢復|已更新並完成核對/)
+  const pending=await render([])
+  assert.match(pending,/正在核對/)
+  assert.doesNotMatch(pending,/已恢復/)
 })

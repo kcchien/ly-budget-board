@@ -65,3 +65,20 @@ test('真實案例逐案對到來源文件、頁碼和凍結金額', () => {
     if (c.record) assert.ok(source.includes(c.record))
   }
 })
+
+test('四堂入門課的網址、插圖、解題提示與查證連結', () => {
+  const {readFileSync} = require('node:fs')
+  const source = readFileSync('public/civics.js', 'utf8')
+  const lessons = require('node:vm').runInNewContext(source + '\nlessons')
+  const art = readFileSync('public/civic-art.svg', 'utf8')
+  const references = readFileSync('SOURCES.md', 'utf8')
+  assert.ok(references.includes('id="civics"'))
+  assert.deepEqual(Array.from(lessons, l => l.id), ['work', 'calendar', 'people', 'news'])
+  for (const lesson of lessons) {
+    assert.ok(art.includes('<symbol id="' + lesson.id + '"'))
+    assert.equal(lesson.choices.length, 2)
+    assert.ok(lesson.choices[lesson.answer])
+    assert.ok(lesson.hint && lesson.why && lesson.hint !== lesson.why)
+    assert.ok(references.includes(lesson.source[1]))
+  }
+})

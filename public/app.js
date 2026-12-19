@@ -142,7 +142,7 @@ document.addEventListener('click', (e) => {
     )
 })
 /* progress */
-const STAGES = ['詢答（問答）', '處理提案', '初審完成／待協商', '審竣送院會']
+const STAGES = ['立委問、官員答', '逐案討論', '初審完，等協商', '送院會決定']
 function progress(idx) {
   return `<div class="progress" role="img" aria-label="審查階段：${STAGES[idx]}">${STAGES.map((s, i) => `<div class="seg ${i < idx ? 'done' : i === idx ? 'now' : ''}">${i < idx ? check : i === idx ? dotSvg : ''}</div>`).join('')}</div><div class="seg-labels">${STAGES.map((s) => `<span>${s}</span>`).join('')}</div>`
 }
@@ -156,7 +156,7 @@ $('#homeCommittees').innerHTML = B.committees
 /* board */
 const COLS = [
   ['committee', '委員會審查中', '立委分組逐筆看', 'book'],
-  ['consolidation', '彙整與協商', '整理結果、談分歧', 'talk'],
+  ['consolidation', '彙整與協商', '整理結果、談爭議', 'talk'],
   ['third', '三讀通過', '院會已做決定', 'vote'],
   ['promulgated', '總統公布', '可查正式公布文件', 'notice'],
 ]
@@ -229,7 +229,7 @@ function statusText(b) {
 const milestone = {
   '行政院函送立法院': '行政院把下一年的收支計畫送到立法院。',
   '函送立法院': '行政院送來預算，請立委審查。',
-  '一讀付委': '院會決定交給委員會仔細看。',
+  '一讀付委': '全體立委開會，決定把預算交給各組仔細看。',
   '分送各委員會': '8 個委員會按業務分工，分別審查。',
   '法定完成期限': '這是依法應審完的日期，實際進度要看三讀紀錄。',
   '委員會完成國防部預算初審': '外交及國防委員會先審完這部分，還有 40 案留待協商。',
@@ -253,7 +253,7 @@ function memberName(name, party) {
 }
 function budgetReviewers() {
   return `<h3>116 年總預算的分組召委</h3>
-    <p class="note">第 11 屆第 6 會期・選一組看委員和排審，或<a href="#party">看各黨席次</a>。</p>
+    <p class="note"><a href="#class/calendar">第 11 屆第 6 會期</a>・選一組看誰審、何時審，或<a href="#party">看各黨席次</a>。</p>
     <div class="party-key">召委黨籍${[...new Set(B.committees.flatMap(c => c.conveners.map(([, party]) => party)))].map(party =>
       `<span><span class="dot p-${party}" aria-hidden="true"></span>${party}</span>`).join('')}</div>
     <div class="reviewers">${B.committees.map(c =>
@@ -264,7 +264,7 @@ function billDrawer(b) {
   url.hash = 'board/' + b.slug
   if (location.href !== url.href) history.replaceState(null, '', url)
   openDrawer(`<p class="kicker">${b.type} · ${COLS.find(([id]) => id === b.stage)[1]}</p><h2 id="drawerTitle">${b.title}</h2>
-<div class="nums"><div><b>${b.amount}</b><span>${b.note}</span></div><div><b id="billStatus" data-slug="${b.slug}">${esc(statusText(b))}</b><span>立法院送審時的紀錄，進度可能較舊（編號 ${b.billNo}）</span></div></div>
+<div class="nums"><div><b>${b.amount}</b><span>${b.note}</span></div><div><b id="billStatus" data-slug="${b.slug}">${esc(statusText(b))}</b><span>立法院議案頁的狀態，可能比實際進度慢（編號 ${b.billNo}）</span></div></div>
 <p class="note">看板和時間軸整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '此案號含多筆預算，各自的審查進度可能不同。' : ''}</p>
 <p>${b.slug === '116-general' ? '政府規劃 2027 年要收多少、花多少。歲入是預計收到的錢，歲出是預計要花的錢。8 個委員會還在分組審查，國防預算也在這一案裡。' : b.summary}</p>
 <h3>這案走到哪裡？</h3>${timeline(b)}
@@ -422,15 +422,15 @@ signs('#whoLinks', [
   ['building', 'https://www.ly.gov.tw/Pages/List.aspx?nodeid=109', '找立委聯絡方式', '到立法院查官方名單'],
 ])
 signs('#studyLinks', [
-  ['book', '#budget', '讀一段院會紀錄', '看懂先予動支'],
+  ['book', '#budget', '讀一段院會紀錄', '交報告就能解凍嗎？'],
   ['calc', '#school', '算算校舍補強費', '兩份提案能加起來嗎？'],
   ['talk', '#act', '我能做什麼？', '把問題交給立委'],
 ])
 const lifeCycle = [
   ['calc', '編列', '行政院提出明年的收支計畫。'],
-  ['book', '一讀付委', '院會交給委員會，立委問、官員答，叫做詢答。'],
+  ['book', '一讀付委與分組審查', '全體立委開會，把預算交給各組。審查時立委問、官員答，叫做詢答。'],
   ['talk', '彙整與協商', '財政委員會整理各組結果。談不攏的提案可先保留，讓黨團再談。'],
-  ['vote', '二讀、三讀', '院會審議、做決定。看到刪減提案，還要查最後通過多少。'],
+  ['vote', '二讀、三讀', '二讀討論細節，還能修改內容。三讀決定整份預算過不過。'],
   ['notice', '公布與執行', '總統公布後，機關按規定使用經費。'],
   ['scale', '決算與審核', '政府整理實際收支，審計部再查帳。'],
 ]

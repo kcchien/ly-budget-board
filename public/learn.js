@@ -69,6 +69,10 @@ function results() {
       if ([c.name, c.title, c.tag, c.use, c.issue, c.bill].some(t => t.includes(q)) || q.includes(c.name))
         matches.push(`<a class="row" href="#case/${c.slug}">真實案例・${c.title}</a>`)
     }
+    for (const lesson of lessons) {
+      if ([lesson.name, lesson.title, ...lesson.terms.split(' ')].some(t => t.includes(q) || q.includes(t)))
+        matches.push(`<a class="row" href="#class/${lesson.id}">公民教室・${lesson.title}</a>`)
+    }
     B.bills
       .filter((b) => matchesBill(b, q))
       .forEach((b) => matches.push(`<button data-bill="${b.slug}">預算案・${b.title}</button>`))
@@ -84,7 +88,7 @@ function results() {
   }
   const count = keys.length + matches.length
   $('#results').innerHTML =
-    `<div class="line"><h2>${q ? '找到 ' + count + ' 筆相關內容' : '從生活看預算'}</h2>${q ? '<button id="clear">清除搜尋</button>' : '<a href="#class">名詞解說 ↗</a>'}</div>
+    `<div class="line"><h2>${q ? '找到 ' + count + ' 筆相關內容' : '從生活看預算'}</h2>${q ? '<button id="clear">清除搜尋</button>' : '<a href="#class">立法院入門 →</a>'}</div>
  <div class="matches">${matches.join('')}</div>
  ${count ? rows(keys) : '<p>目前找不到相符內容。試試「租補」、「夜班」或立委姓名。</p>'}`
   if ($('#clear'))
@@ -208,14 +212,14 @@ function caseLesson(slug) {
 
 const journey = [
   ['提出', '行政院先把明年想做的事和需要的錢列成清單，送到立法院。', '<path d="M5 2h10l4 4v16H5zM14 2v5h5M8 11h8m-8 4h8m-8 4h5"/>'],
-  ['審查', '8 個委員會分頭審查。即使其中一組審完了，整份預算還沒過關。', '<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6M10 7v6"/>'],
-  ['彙整', '財政委員會把各組的結果整理在一起。有爭議的部分，可能還要由黨團協商。', '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>'],
-  ['三讀', '院會審議後，三讀通過才能確定立法院最後同意的金額。', '<path d="M5 12l5 5L20 6M3 21h18"/>'],
+  ['審查', '立委分成 8 組，各組叫「委員會」。其中一組先審完，整份預算還沒過關。', '<circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6M10 7v6"/>'],
+  ['彙整', '財政委員會把各組的結果整理在一起。大家談不攏的地方，可能要請各黨團派代表再談。', '<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>'],
+  ['三讀', '全體立委開會作最後決定。三讀通過，才知道立法院同意花多少錢。', '<path d="M5 12l5 5L20 6M3 21h18"/>'],
   ['公布', '總統公布預算後，還要看各筆經費的使用條件。例如被凍結的錢，得先解凍才能用。', '<path d="M2 9h5l13-6v16L7 13H2zM7 9v4l2 8H5l-2-8"/>'],
 ]
 function home() {
   main.innerHTML = `<div class="hero">
- <div class="mast"><span>立法院預算案看板</span><i></i><span>公民小教室</span></div>
+ <div class="mast"><span>立法院預算案看板</span><i></i><a href="#class">立法院入門 →</a></div>
  <div class="intro"><h1><span>國家的錢</span><br><em>花</em><em>去</em>哪了？</h1>
  <p>從租屋、上學到看病，查查一筆錢怎麼決定。</p>
  <form class="search"><input id="q" aria-label="搜尋生活議題、預算案或立委" type="search" maxlength="200" placeholder="搜議題、預算、立委"><button>搜尋 ↗</button></form>
@@ -625,6 +629,18 @@ function route() {
       else start()
     } else detail(k, part)
   }
+  let pageTitle
+  if (k === 'class') {
+    if (part !== 'tools' || !$('#course').firstChild) showLesson(part)
+    if (part) {
+      const target = part === 'tools' ? $('.money-lab h2') : $('#course h2')
+      const start = part === 'tools' ? $('.money-lab') : $('#courseSteps')
+      pageTitle = target.textContent
+      target.tabIndex = -1
+      target.focus({preventScroll:true})
+      start.scrollIntoView({block:'start'})
+    }
+  }
   if (k === 'board' && part) {
     const bill = B.bills.find(b => b.slug === part)
     if (bill) {
@@ -640,7 +656,7 @@ function route() {
   }
   renderSubs()
   const heading = (page || main).querySelector('h1')
-  document.title = heading.textContent + '｜預算進行式'
+  document.title = (pageTitle || heading.textContent) + '｜預算進行式'
   const target = document.getElementById(focusId)
   if (k === 'home' && previous === k && target) {
     scrollTo(0, position)

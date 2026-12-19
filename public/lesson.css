@@ -150,3 +150,128 @@
   .city .wallet { justify-content: center }
   #coins i { width: 16px }
 }
+
+/* 立法院入門 */
+.classroom-head a { margin-bottom: 1em }
+.course-head { margin: .4em 0 .7em; gap: 4px }
+#courseProgress { font-size: .95rem; color: #514e47 }
+#courseSteps, .course-guide, .answers, .week ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+}
+#courseSteps { grid-template-columns: repeat(4, 1fr); gap: 4px; scroll-margin-top: 1rem }
+#courseSteps a, .answers button {
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  text-decoration: none;
+  text-align: left;
+  padding: .7em 1em;
+}
+#courseSteps a { background: #eee9df }
+#courseSteps a span, .answers span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 1.9em;
+  height: 1.9em;
+  flex: none;
+  color: white;
+  font-size: .9em;
+  font-weight: 800;
+  background: var(--ink);
+}
+#courseSteps [aria-current] { background: var(--orange) }
+#courseSteps a:hover, #courseSteps a:focus-visible { color: var(--ink); text-decoration: underline }
+#courseSteps a:focus-visible { z-index: 1 }
+#course {
+  max-width: none;
+  border-top: 3px solid;
+  border-bottom: 2px solid;
+  margin: 0 0 2.5rem;
+}
+.course-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr min(32%,320px);
+  align-items: center;
+  padding: 1.15rem 3%;
+  gap: 1rem;
+  background: #fff1df;
+}
+.course-intro::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--orange);
+  clip-path: polygon(83% 0, 100% 0, 100% 100%, 65% 100%);
+}
+.course-intro svg { width: 100%; display: block }
+.course-intro b { background: var(--ink); color: white; font-size: .9rem; padding: .22rem .6rem; display: inline-block }
+.course-intro h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); margin: .35em 0 .25em; line-height: 1.3; text-wrap: balance }
+.course-intro p { font-size: 1.12rem; max-width: 34em; margin: 0 }
+.course-guide { grid-template-columns: repeat(3, 1fr); margin-top: 1.4rem }
+.course-guide li { padding: 0 1.35rem; border-left: 1px dashed #a39d94 }
+.course-guide li:first-child { border: none; padding-left: 0 }
+.course-guide li:last-child { padding-right: 0 }
+.course-guide b { color: var(--rust); font-size: 1rem }
+.course-guide h3 { margin: 0; font-size: 1.32rem }
+.course-guide p { margin: .25em 0 0 }
+.course-note { border-left: 5px solid var(--orange); padding: .3em .8em; margin: 1.15em 0 }
+.challenge { background: #f1ede5; padding: 1.2rem }
+.challenge h3 { font-size: 1.23rem }
+.answers { grid-template-columns: 1fr 1fr; gap: .6em }
+.answers button { border: 1.5px solid var(--ink); font-size: 1.05rem }
+.answers span { background: var(--orange); color: var(--ink) }
+#explain:not(:empty) { margin-top: 1em }
+#explain b { color: #9c310c; margin-right: .5em }
+.course-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 1.2rem 0 }
+.course-foot .note { margin-top: .4em }
+.forward { background: var(--ink); color: white; padding: .8em 1em; text-decoration: none }
+.forward:hover { color: #ffad7c }
+.week { padding: .9em 1em; margin-top: 1rem; border: 2px solid }
+.week ol { grid-template-columns: repeat(5,1fr); gap: 3px; margin-top: .5em }
+.week li { background: #f1ede5; text-align: center; padding: .3em 0 }
+.week span { display: block; font-weight: 700 }
+.week :is(li:nth-child(2),li:last-child) { background: var(--ink); color: var(--paper) }
+.week p { margin: .5em 0 0 }
+@media (max-width: 54rem) {
+  #courseSteps { grid-template-columns: 1fr 1fr }
+  .course-guide, .answers { grid-template-columns: 1fr }
+  .course-guide { margin-top: .6rem }
+  .course-guide li, .course-guide li:first-child { padding: .7rem 0 }
+  .course-guide li + li { border: 0; border-top: 1px dashed #a39d94 }
+  .course-guide h3, .course-guide b { display: inline; margin-right: .5em }
+  .course-intro::before { clip-path: polygon(85% 0,100% 0,100% 100%,67% 100%) }
+}
+@media (max-width: 38rem) {
+  #courseSteps a { font-size: 1rem; gap: .4em; padding: .65em .5em }
+  .course-intro { display: block; padding: 1rem }
+  .course-intro::before { display: none }
+  .course-intro h2 { margin: .55em 0 .3em }
+  .course-intro p { font-size: 1.02rem }
+  .course-intro > svg { position: absolute; width: 28%; top: .35em; right: 2% }
+  .course-intro b { max-width: 71%; margin-bottom: min(6vw,32px) }
+  .challenge, .week { padding: .8em }
+  .week ol { font-size: .95rem }
+  .week span { font-size: .92em }
+  .course-foot .forward { width: 100%; text-align: center }
+}
+
+[data-page="class"] { container-type: inline-size }
+@container (max-width: 18rem) {
+  #courseSteps { grid-template-columns: 1fr }
+  .week ol { grid-template-columns: 1fr }
+  .week li { display: flex; justify-content: space-evenly }
+  .answers button { padding: .45em; gap: .45em }
+  .course-intro { padding: .65rem }
+  .course-intro h2 { font-size: 1.35rem }
+  .course-intro b { max-width: 100%; margin: 0 }
+  .course-intro > svg { position: static; width: 55%; margin: .5rem auto 0 }
+}
+.mast a { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0 }
+.mast a:hover { color: var(--ink) }

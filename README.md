@@ -35,6 +35,7 @@
 
 | 帶著問題進來 | 試著動手做 |
 | --- | --- |
+| 第一次看立法院新聞，從哪開始？ | [立法院入門四堂課](https://beta.ly-budget-board.pages.dev/#class)從教室漏水開始，分清楚誰提預算、何時審、誰能決定，再練習判讀一則真實報導。[課程依據](SOURCES.md#civics) |
 | 下個月還有夜班津貼嗎？ | [查夜班獎勵](https://beta.ly-budget-board.pages.dev/#health)，先分清楚薪資單上哪筆是院方自訂津貼、哪筆來自政府計畫。 |
 | 總預算審完了嗎？ | [打開 116 年度總預算](https://beta.ly-budget-board.pages.dev/#board/116-general)，對照關鍵日期和原始議案。 |
 | 誰安排審查？誰參與？ | [按姓名或黨派找委員](https://beta.ly-budget-board.pages.dev/#committees)，查召集委員和其他委員的分工。 |
@@ -95,7 +96,7 @@ npx wrangler pages dev public --local
 | 想改哪裡 | 主要檔案 |
 | --- | --- |
 | 版面和操作 | [頁面](public/index.html)、[樣式](public/styles.css)、[圖表、看板與關注](public/app.js) |
-| 課程與遊戲 | [生活議題和遊戲規則](public/learn.js)、[教學樣式](public/lesson.css)、[案例與引用](public/cases.js) |
+| 課程與遊戲 | [入門四課](public/civics.js)、[情境插圖](public/civic-art.svg)、[生活議題和遊戲規則](public/learn.js)、[教學樣式](public/lesson.css)、[案例與引用](public/cases.js) |
 | 預算與國會 | [看板及委員會摘要](public/data.js)、[立委名單](public/members.json) |
 | 資料更新 | [排程設定](worker/wrangler.toml)、[排程程式](worker/cron.js)、[狀態查詢](functions/api/status.js)、[Pages 設定](wrangler.toml) |
 

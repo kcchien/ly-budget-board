@@ -84,9 +84,9 @@
       <section data-page="committees" hidden>
         <h1>誰在審預算？</h1>
         <p>116 年總預算由 8 個委員會分組審查。<b>召集委員（召委）</b>安排議程，委員一起審，召委不能單獨決定刪多少。</p>
-        <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能交給黨團協商，再由院會決定。</p>
+        <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能交給黨團協商，再由院會決定。<a href="#class/people">召委、總召、院長，誰說了算？</a></p>
         <div class="signs" id="whoLinks"></div>
-        <p class="note">第 11 屆第 6 會期共 113 位立委，整理於 2026 年 12 月 19 日。搜尋姓名或選黨派，看看他們在哪一組。</p>
+        <p class="note"><a href="#class/calendar">第 11 屆第 6 會期</a>共 113 位立委，整理於 2026 年 12 月 19 日。搜尋姓名或選黨派，看看他們在哪一組。</p>
         <label class="lookup"
           >搜尋委員<input id="memberSearch" type="search" placeholder="例如：沈伯洋"
         /></label>
@@ -142,7 +142,14 @@
       </section>
 
       <section data-page="class" hidden>
-        <h1>公民教室</h1>
+        <div class="line classroom-head">
+          <h1>公民教室</h1>
+          <a href="#class/tools">直接試算刪減和凍結 ↓</a>
+        </div>
+        <div class="line course-head"><b>立法院入門・選一課開始</b><span id="courseProgress"></span></div>
+        <div id="courseSteps" role="navigation" aria-label="立法院入門四堂課"></div>
+        <article id="course"></article>
+        <h2>動手試試看</h2>
         <a class="case-start" href="#case/walk"><b>換你審預算</b><span>從 5 個真實案例開始 →</span></a>
         <div class="signs" id="studyLinks"></div>
         <div id="classGrid"></div>
@@ -187,6 +194,7 @@
     <script src="data.js"></script>
     <script src="app.js"></script>
     <script src="cases.js"></script>
+    <script src="civics.js"></script>
     <script src="learn.js"></script>
   </body>
 </html>

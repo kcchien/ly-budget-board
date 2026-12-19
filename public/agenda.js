@@ -121,7 +121,7 @@ function issueCard(a) {
   return `<button class="issue" data-issue="${a.id}">
     <span class="issue-kind">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></span>
     <b class="issue-title">${esc(a.title)}</b>
-    <span class="issue-status">${esc(a.status)}</span>
+    <span class="issue-status">${esc(a.status)}${statusCheck(a) && !a.status.includes('(三讀)') ? '・來源不同，待核對' : ''}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
     <span class="issue-role"><small>${role}</small><span>${esc(unit)}</span></span>
     ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>拍板</small>立法院院會</span>' : ''}
@@ -246,6 +246,20 @@ function timingNote(a) {
     ? `第 11 屆同類、同狀態且有過去或當日紀錄的 ${m.size.toLocaleString()} 個案號，依距紀錄天數排在中間的是 ${m.days} 天。這只能用來挑出值得再查的案子。` : ''
   return comparison + (a.type === '法律案' ? '一般法律案沒有統一的三讀期限。' : '個案期限未核對。') + '沒有新紀錄不代表沒有人處理。'
 }
+// 只列查核當天有程序差異的紀錄，不把歷史查核當成即時狀態。
+function statusCheck(a) {
+  const original = {
+    '202110172930000':'交付審查','202110196280000':'排入院會(討論事項)',
+    '202110223180000':'審查完畢','202110222760000':'審查完畢','202110223610000':'審查完畢',
+    '201110222850000':'審查完畢','202110222890000':'審查完畢','202110223790000':'審查完畢',
+    '202110225030000':'審查完畢','202110232620000':'排入院會(討論事項)',
+  }[a.id]
+  if (a.status === '審查完畢(三讀)')
+    return '這是 LYAPI 的分類。併案時，各版本的文字不一定都獲通過，請核對院會議事錄。'
+  if (original && original !== a.status)
+    return '2026-12-19 查立法院資料集 20 時記為「' + original + '」，與看板的 LYAPI 狀態不同，請核對原文。'
+  return ''
+}
 function issueDrawer(id) {
   const a = agenda.rows.find(x => x.id === id)
   const original = link('立法院議案原文', 'https://ppg.ly.gov.tw/ppg/bills/'+id+'/details')
@@ -261,6 +275,7 @@ function issueDrawer(id) {
     <p class="note">案號 ${id}　${original}</p>
     <div class="issue-focus"><b>${esc(a.status)}</b><strong>${issueTime(a)}</strong>
     <p>下一步　${a.next}</p></div>
+    ${statusCheck(a) ? `<p class="note">${statusCheck(a)} ${link('比對方法',docs+'#agenda')}</p>` : ''}
     <dl class="who">
       <dt>提案或來文</dt><dd>${issueOrg(a)}</dd>
       <dt>${role === '流程' ? '流程所列' : role + '單位'}</dt><dd>${esc(handler)}</dd>

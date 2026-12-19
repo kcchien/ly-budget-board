@@ -219,7 +219,7 @@ $('#showCharts').onclick = () => {
   $('#charts').scrollIntoView()
 }
 renderBoard()
-let official = null
+let official = null, statusReady
 function statusText(b) {
   const status = official?.items?.[b.billNo]
   return status
@@ -604,7 +604,7 @@ async function loadStatus() {
   note.textContent = '未連上官方資料快取，顯示 ' + B.asOf + ' 整理的內容。'
   if (location.protocol === 'file:') return
   try {
-    const response = await fetch('/api/status')
+    const response = await fetch('/api/status',{signal:AbortSignal.timeout(8000)})
     if (!response.ok) return
     const d = await response.json()
     if (response.headers.has('X-Agenda-Stale')) { d.ok=false; if (d.schedule) d.schedule.ok=false }
@@ -628,7 +628,7 @@ async function loadStatus() {
 }
 async function init() {
   loadSubs()
-  loadStatus()
+  statusReady = loadStatus()
   try {
     MEMBERS = window.inlineMembers || (await (await fetch('members.json', {signal:AbortSignal.timeout(8000)})).json())
     renderCommittees()

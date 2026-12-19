@@ -118,10 +118,11 @@ function issueCard(a) {
   const [role, unit] = workRole(a)
   const median = agenda.medians.get(a.group)
   const compare = median && a.age !== null ? '同類同進度案件，距上次紀錄的中位數為 ' + median.days + ' 天' : ''
+  const mismatch = statusCheck(a)
   return `<button class="issue" data-issue="${a.id}">
     <span class="issue-kind">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></span>
     <b class="issue-title">${esc(a.title)}</b>
-    <span class="issue-status">${esc(a.status)}${statusCheck(a) && !a.status.includes('(三讀)') ? '・來源不同，待核對' : ''}</span>
+    <span class="issue-status">${mismatch ? '來源不同，待核對' : esc(a.status)}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
     <span class="issue-role"><small>${role}</small><span>${esc(unit)}</span></span>
     ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>拍板</small>立法院院會</span>' : ''}
@@ -129,7 +130,7 @@ function issueCard(a) {
     <span class="issue-clock ${a.late ? 'late' : a.future ? 'planned' : ''}">${issueTime(a)}
       ${(a.room || a.age !== null) ? `<small>${[a.age !== null || a.timing || a.late ? a.date : '',a.room].filter(Boolean).map(esc).join('・')}</small>` : ''}
       ${compare ? `<small>${compare}</small>` : ''}</span>
-    <span class="issue-step">${a.next}</span>
+    <span class="issue-step">${mismatch?'點開比對兩邊進度，查院會議事錄':a.next}</span>
   </button>`
 }
 function renderIssues() {
@@ -228,7 +229,7 @@ async function loadAgenda() {
 }
 async function showAgenda(part) {
   const byTopic = part?.startsWith('topic?')
-  await Promise.all([rosterReady, agendaLoading ||= loadAgenda(), byTopic && getBrief()])
+  await Promise.all([rosterReady, statusReady, agendaLoading ||= loadAgenda(), byTopic && getBrief()])
   if (!agenda || location.hash.split('/')[0] !== '#agenda' || part !== location.hash.split('/')[1]) return
   if (!/^\d{15}$/.test(part)) issueOrigin = null
   if (byTopic || ['planned','old','late'].includes(part) || (!part && (issueTopic || signal))) {
@@ -262,7 +263,7 @@ function statusCheck(a) {
   if (official?.check) {
     const diff=official.check.differences.find(x=>x.id===a.id)
     if (!diff) return ''
-    return esc('立法院資料集 20 列「'+diff.status+'」，LYAPI 列「'+diff.other+'」。請核對院會議事錄，併案不等於每個版本的文字都通過。')
+    return esc('立法院資料集 20 列「'+diff.status+'」，LYAPI 列「'+diff.other+'」。請查院會議事錄，才能確認最後通過了哪些內容。')
   }
   const original = {
     '202110172930000':'交付審查','202110196280000':'排入院會(討論事項)',
@@ -270,10 +271,9 @@ function statusCheck(a) {
     '201110222850000':'審查完畢','202110222890000':'審查完畢','202110223790000':'審查完畢',
     '202110225030000':'審查完畢','202110232620000':'排入院會(討論事項)',
   }[a.id]
-  if (a.status === '審查完畢(三讀)')
-    return '這是 LYAPI 的分類。併案時，各版本的文字不一定都獲通過，請核對院會議事錄。'
+
   if (original && original !== a.status)
-    return '2026-12-19 查立法院資料集 20 時記為「' + original + '」，與看板的 LYAPI 狀態不同，請核對原文。'
+    return '2026-12-19 查立法院資料集 20 時記為「' + original + '」，LYAPI 列「' + esc(a.status) + '」，請核對原文。'
   return ''
 }
 function issueDrawer(id) {
@@ -285,14 +285,15 @@ function issueDrawer(id) {
   const unit = reviewUnit(a)
   const [role, handler] = workRole(a)
   const related = B.bills.filter(b => b.billNo === id)
+  const mismatch=statusCheck(a)
   const watch = '議案 ' + id + ' ' + a.title.slice(0,42) + (a.title.length > 42 ? '…' : '')
   openDrawer(`<p class="kicker">${esc(issueTypeName(a.type))}・${session}</p>
     <h2 id="drawerTitle" class="issue-name">${esc(a.title.slice(0,84))}${a.title.length > 84 ? '…' : ''}</h2>
     ${a.title.length > 84 ? `<details><summary>完整案名</summary>${esc(a.title)}</details>` : ''}
     <p class="note">案號 ${id}　${original}</p>
-    <div class="issue-focus"><b>${esc(a.status)}</b><strong>${issueTime(a)}</strong>
-    <p>下一步　${a.next}</p></div>
-    ${statusCheck(a) ? `<p class="note">${statusCheck(a)} ${link('比對方法',docs+'#agenda')}</p>` : ''}
+    <div class="issue-focus">${mismatch
+      ? `<b>兩邊紀錄不同，待核對</b><p>${mismatch}</p><p>${link('比對方法',docs+'#health')}</p>`
+      : `<b>${esc(a.status)}</b><strong>${issueTime(a)}</strong><p>下一步　${a.next}</p>`}</div>
     <dl class="who">
       <dt>提案或來文</dt><dd>${issueOrg(a)}</dd>
       <dt>${role === '流程' ? '流程所列' : role + '單位'}</dt><dd>${esc(handler)}</dd>

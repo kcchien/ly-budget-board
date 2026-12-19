@@ -15,14 +15,14 @@ async function loadHealth() {
     const warning=issues.length>0
     banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
     if (!visible) return
-    const heading=warning?'請留意資料時間':c?.verified?'線上資料已核對':'等待讀回確認'
+    const heading=warning?'請留意資料時間':c?.verified?'網站內容與發布版本相符':'等待比對網站與發布版本'
     box.innerHTML=`<div class="line"><a href="#home">← 回首頁</a><button id="recheck">重新查詢</button></div>
       <div class="report-head ${warning?'warn':''}">${stamp(warning?'notice':'vote')}<div><h2>${heading}</h2>
         ${issues.map(x=>'<p>'+esc(x)+'</p>').join('')}
-        <p>這裡檢查網站收到的資料有沒有缺漏、發布後是否一致。兩個來源對進度的說法仍有可能不同。</p></div></div>
+        <p>這裡檢查資料有沒有完整上線。想知道法案有沒有通過，還要查院會議事錄。</p></div></div>
       <div class="factors">
         <div>上次成功更新<b>${localStamp(c?.at)}</b></div>
-        <div>線上核對完成<b>${localStamp(c?.verified)}</b></div>
+        <div>網站比對完成<b>${localStamp(c?.verified)}</b></div>
         <div>${retry?'預計重試':'下次預定更新'}<b>${localStamp(retry||next)}</b></div>
       </div>
       <p class="note">台灣時間 ・ 每 2 分鐘檢查是否到期。最近一次更新或核對 ${localStamp(attemptedAt)}，上一版 ${localStamp(previous)}。</p>
@@ -48,6 +48,7 @@ async function loadHealth() {
       const list=$('#diffList')
       const buttons=[$('#diff'),$('#extra')]
       buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',Boolean(i)===extra))
+      list.tabIndex=0
       list.textContent='正在讀取兩邊的紀錄…'
       try {
         const r=await fetch('/api/status',{signal:AbortSignal.timeout(10000)})
@@ -68,14 +69,16 @@ async function loadHealth() {
             const a=e.target.closest('a')
             if (a) history.replaceState({extra,page:n,focus:a.hash,top:scrollY},'')
           }
-          if (focus) list.querySelector('a')?.focus()
-          else restoreFront(box)
+          const waiting=document.activeElement===list
+          list.tabIndex=-1
+          if (focus || waiting) list.querySelector('a')?.focus()
+          else if (history.state?.focus) restoreFront(box)
         }
         show(page*size<rows.length?page:0,false)
       } catch { list.textContent='無法讀到同一版本，請重新查詢。' }
     }
-    $('#diff').onclick=()=>differences(false)
-    $('#extra').onclick=()=>differences(true)
+    $('#diff').onclick=()=>{history.replaceState(null,'');differences(false)}
+    $('#extra').onclick=()=>{history.replaceState(null,'');differences(true)}
     if (history.state?.focus && location.hash==='#health') differences(history.state.extra,history.state.page)
   } catch {
     banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'

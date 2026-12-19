@@ -37,6 +37,7 @@ function pick(t,i) {
     <small>${topicReason(t)}</small></span><span aria-hidden="true">↗</span></a>`
 }
 function briefEntry(a,note='') {
+  if (official?.check?.differences.some(x=>x.id===a.id)) note='兩邊紀錄不同，點開核對進度'
   return `<a class="entry" href="#agenda/${a.id}">
     <small>${esc(a.date || '日期未列')} ・ ${esc(a.org)}</small><b>${esc(a.title)} →</b>
     <span>${esc(note || a.status)}</span></a>`

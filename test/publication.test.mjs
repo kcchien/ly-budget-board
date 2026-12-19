@@ -108,3 +108,42 @@ test('新案不能抵消消失的舊案號，三讀消失須保留原版',()=>{
   assert.throws(()=>checkChanges(old,[{id:'a',status:'交付審查'}]),/三讀/)
   assert.equal(checkChanges(old,[{id:'a',status:'三讀'}]),1)
 })
+
+test('以台北時間模擬整天排程，跨日與每天 05:48 都會發布且兩分鐘後讀回',async()=>{
+  const {run}=sandbox()
+  const releases=[]
+  let last
+  for(let minute=0;minute<=1442;minute+=2) {
+    const state=await run(minute)
+    if (state.current.id!==last) {
+      last=state.current.id
+      releases.push(minute)
+      assert.equal(state.current.verified,undefined)
+    } else assert.ok(state.current.verified)
+    assert.equal(state.failure,undefined)
+  }
+  assert.deepEqual(releases,[0,180,360,540,720,900,1080,1092,1272,1440])
+})
+
+test('同一版資料讀回後，模擬來源中斷再恢復，只在新版本核對成功後報平安',async()=>{
+  const {env}=sandbox()
+  const calls=[]
+  env.DISCORD_WEBHOOK_URL='https://example.test/test'
+  const send=(env,state,now)=>notify(env,state,now,async(url,init)=>{
+    calls.push(JSON.parse(init.body).content)
+    return new Response('ok')
+  })
+  const read=async(site,v)=>verify(site,v,url=>serve(env,new URL(url).pathname.split('/').pop()))
+  const run=(m,collect=data)=>tick(env,{scheduledTime:start+m*60000,cron:'*/2 * * * *'},collect,read,send)
+  const offline=()=>{throw Error('來源連線失敗')}
+  await run(0)
+  await run(2)
+  await run(180,offline)
+  await run(196,offline)
+  await run(212)
+  assert.equal(calls.length,1)
+  await run(214)
+  assert.equal(calls.length,2)
+  assert.match(calls[0],/異常/)
+  assert.match(calls[1],/恢復/)
+})

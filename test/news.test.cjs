@@ -9,7 +9,8 @@ function cna(id, date, title='原標題') {
 test('新聞只收台北當日及前六天，來源各取一次，單一失效不影響其他來源', async () => {
   const {collectNews} = await import('../scripts/news.mjs')
   const seen = []
-  const result = await collectNews(async url => {
+  const result = await collectNews(async (url,options) => {
+    assert.equal(options.redirect,"manual")
     seen.push(url)
     if (url.endsWith('/politics')) return new Response(`<rss><channel>
       ${cna(100,'Sat, 12 Dec 2026 16:00:00 GMT','第七天 &amp; &#x5831;導')}

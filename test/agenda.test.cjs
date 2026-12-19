@@ -77,3 +77,10 @@ test('同一案點回來沿用同一查詢，錯案與限流回應不得快取',
   assert.equal(a,b)
   assert.equal(a.data.議案編號,id)
 })
+
+test('同號預算已核對公務部分三讀，後續提示不能要求重新查排審',()=>{
+  const a = {id:'301110065670000',type:'中央政府總預算案',status:'交付審查',units:[],proposers:[]}
+  api.prepareIssues({at:'2026-12-19T00:00:00Z',rows:[a]},api.board)
+  assert.match(a.next,/公務部分已三讀/)
+  assert.doesNotMatch(a.next,/排審/)
+})

@@ -22,12 +22,12 @@ const weekDay = d => '日一二三四五六'[new Date(d).getUTCDay()]
 const briefError = '<p>暫時讀不到議題與議程。<a href="#agenda">先去議案看板查原案 →</a></p>'
 function sourceTime(b) {
   const ok = b.sources.filter(s=>s.ok).length
-  return `<small>${b.stale?'更新未確認，顯示上次整理。':''}整理於 ${b.day} ・ 議案截至 ${b.asOf} ・ 新聞來源 ${ok}/${b.sources.length} 家${b.calendarOK?'':' ・ 議程讀取失敗'}</small>`
+  return `<small>${b.stale?'更新未確認，顯示上次整理。':''}整理於 ${b.day} ・ 議案截至 ${b.asOf} ・ 新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':' ・ 議程讀取失敗'}</small>`
 }
 function topicReason(t) {
   return [
     t.recent && `近 7 天・${t.recent} 個案號有紀錄`,
-    t.dates.length ? `${shortDay(t.dates[0].date)} 預定開會` : t.first && `${shortDay(t.first.date)} 預排`,
+    t.dates.length ? `${shortDay(t.dates[0].date)} 有相關會議` : t.first && `${shortDay(t.first.date)} 預排`,
     t.outlets && `${t.outlets} 家媒體提及`,
   ].filter(Boolean).join(' ・ ') || '查看過去的議案'
 }
@@ -54,7 +54,7 @@ function dayPicker(box,b) {
     $('#dayList').innerHTML = b.meetings.filter(m=>m.date===d).map(meeting).join('') || '<p>這一週查無預報。</p>'
   }
   $$('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))
-  choose(dates[0])
+  choose(dates.includes(history.state?.day) ? history.state.day : dates[0])
 }
 function rememberRecord(a) {
   storage.set('seen-'+a.id, JSON.stringify([a.status,a.date]))
@@ -80,6 +80,7 @@ async function showChanges() {
   }
   const missing = ids.size-changed.length-same.length
   box.innerHTML = `<p>截至 ${agenda.asOf}，和這台裝置上次點開時相比，${changed.length} 筆日期或狀態有變。${missing?missing+' 筆查無案號。':''}</p>` + changed.join('') + same.slice(0,3).join('')
+  restoreFront(box)
 }
 function highlights(b) {
   const box = $('#highlights')
@@ -98,7 +99,7 @@ function highlights(b) {
     if (i===2) showChanges()
   }
   $$('#switches button').forEach((btn,i)=>btn.onclick=()=>select(i))
-  select(0)
+  select(history.state?.tab || 0)
 }
 async function showFront() {
   const box = $('#front')
@@ -120,14 +121,15 @@ async function showFront() {
   highlights(b)
   dayPicker($('#week'),b)
   if ($('#q').value) results()
+  restoreFront(main)
 }
 function scoring(b,t) {
   const factors = ['最近進度','媒體家數','預定議程','案號與分工','讀者推薦']
   return `<h2>焦點怎麼選？</h2>
     <p>從第 11 屆的法律案、中央政府總預算案和條約案，挑出符合編輯關鍵字的議題。近 7 天有紀錄、新聞或近期預排才入選，最多列 5 題。分數反映這裡收錄的動態，不能代表民意或重要性。</p>
-    <div class="factors">${[30,25,20,15,10].map((max,i)=>`<div>${factors[i]}<b>${t?t.points[i]+' / ':''}${max} 分</b></div>`).join('')}</div>
+    <div class="factors">${[30,25,20,15,10].map((max,i)=>`<div>${factors[i]}<b>${i===1 && !b.sources.some(s=>s.ok)?'暫不計分':(t?t.points[i]+' / ':'')+max+' 分'}</b></div>`).join('')}</div>
     ${t?`<p>本題合計 <b>${t.score} 分</b> ・ 案名與議程找「${esc(t.terms.join('、'))}」，新聞標題找「${esc(t.tags.join('、'))}」。</p>`:''}
-    <p>新聞來源 ・ ${b.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（讀取失敗）')).join('、') || '暫無資料'}。每家最多計一次，標題相符也可能是不同事件。</p>
+    <p>新聞來源 ・ ${b.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。每家最多計一次，標題相符也可能是不同事件。</p>
     <p>${link('核對計分公式和限制',docs+'#focus')}</p>`
 }
 function voting(t) {
@@ -164,6 +166,7 @@ async function showTopic(part) {
   if (!t) {
     box.innerHTML=head+(area?'':scoring(b)) + b.topics.filter(x=>!area || x.area===part).map(x=>
       `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.total} 個案號 →</b>${esc(x.question)}<small>${topicReason(x)}${!area?' ・ '+x.score+' 分':''}</small></a>`).join('')
+    restoreFront(box)
     return
   }
   const parent = b.areas.find(a=>a[0]===t.area)
@@ -173,10 +176,30 @@ async function showTopic(part) {
     <div class="digest">
     <section><h2>立法院有什麼紀錄？</h2><p>每種進度各選最近一案，最多三案。點案名看誰提案、誰審查。不同案號可能是不同版本，也可能是不同的事。</p>
     ${t.picks.map(a=>briefEntry(a,a.status+' ・ '+procedure(a.status)[1])).join('') || '沒有已到日期的紀錄。'}
-    ${t.dates.length || t.first?'<h3>接下來的預排，仍可能變動</h3>'+t.dates.map(meeting).join('')+(t.first?briefEntry(t.first,'預排日期，等會後再確認'):''):''}</section>
+    ${t.dates.length || t.first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+t.dates.map(meeting).join('')+(t.first?briefEntry(t.first,'預排日期，等會後再確認'):''):''}</section>
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
-    ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${link(a.title,a.url)}</div>`).join('') || '<p>本次讀到的標題沒有配對到這個議題。</p>'}</section></div>
+    ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${link(a.title,a.url)}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
     ${scoring(b,t)}
-    <div class="actions"><button class="primary" id="recommend">推薦這個議題</button><small id="voteNote" role="status">只送出議題代號，與私人關注分開計算。每天每台瀏覽器一次。</small></div>`
+    <div class="actions"><button class="primary" id="recommend">推薦這個議題</button><small id="voteNote" role="status">只送出議題代號，與私人關注分開計算。每個瀏覽器每天限一次。</small></div>`
   voting(t)
+  restoreFront(box)
+}
+
+// 用瀏覽器的歷史項目保存出發位置。從外部直接開案號仍回完整看板。
+document.addEventListener('click',e=>{
+  const a = e.target.closest('#front a, [data-page="topic"] a, #lookup a')
+  if (!a || !a.hash || a.target || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return
+  const state = {focus:a.hash,top:scrollY,
+    tab:Math.max(0,$$('#switches button').findIndex(b=>b.getAttribute('aria-pressed')==='true')),
+    day:$('#week button[aria-pressed="true"]')?.dataset.date}
+  history.replaceState(state,'')
+})
+function restoreFront(box) {
+  const state = history.state
+  if (!state?.focus) return
+  const link = [...box.querySelectorAll('a')].find(a=>a.hash===state.focus)
+  if (!link) return
+  scrollTo(0,state.top)
+  link.focus({preventScroll:true})
+  link.scrollIntoView({block:'nearest'})
 }

@@ -16,7 +16,7 @@ async function votes(store,now) {
 export async function onRequestGet(ctx) {
   const store = ctx.env.SUBS
   const now = new Date()
-  const key = 'brief:v1'
+  const key = 'brief:v2'
   const headers = {'cache-control':'public, max-age=300'}
   const old = await store.get(key,'json')
   if (old && old.day === taipeiDay(now) && now-Date.parse(old.at)<3*3600000)

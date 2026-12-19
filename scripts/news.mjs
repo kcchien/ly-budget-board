@@ -25,7 +25,7 @@ export async function collectNews(request = fetch, now = new Date()) {
   const results = await Promise.all(feeds.map(async ([name, url, valid]) => {
     const articles = new Map()
     try {
-      const response = await request(url, {redirect:'error', signal:AbortSignal.timeout(8000)})
+      const response = await request(url, {redirect:'manual', signal:AbortSignal.timeout(8000)})
       if (!response.ok) throw Error('讀取失敗')
       const xml = await response.text()
       if (xml.length > 1_000_000 || !/<\/(rss|feed)>/i.test(xml)) throw Error('格式不符')

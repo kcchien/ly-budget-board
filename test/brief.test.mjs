@@ -52,3 +52,10 @@ test('推薦只接受同站、已知議題和明示動作，儲存每日總數�
   assert.match(written[0],/^topic-vote:\d{4}-\d\d-\d\d:housing$/)
   assert.deepEqual(written.slice(1),['1',{expirationTtl:691200,metadata:{count:1}}])
 })
+
+test('勞退公聽會不能視為國民年金修法的排審',()=>{
+  const b = makeBrief({...agenda,rows:[row('01','2026-12-13','國民年金法修正草案'),row('02','2026-12-14','勞工退休金條例')]},null,
+    {meetings:[{date:'2026-12-21',title:'勞工退休金公聽會'}]},now)
+  assert.equal(b.topics.find(t=>t.id==='retire').dates.length,1)
+  assert.equal(b.topics.find(t=>t.id==='pension').dates.length,0)
+})

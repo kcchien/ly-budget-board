@@ -36,8 +36,8 @@ function prepareIssues(data, board) {
   for (const a of data.rows) {
     const [lane, next] = procedure(a.status)
     a.lane = lane
-    a.next = next
     a.timing = budgetTiming(budgets.get(a.id), board.asOf)
+    a.next = a.timing?.vote ? '公務部分已三讀，查公布及執行情形。同案號其他預算須分開核對。' : next
     a.late = a.status.includes('逾審查期限') || a.timing?.days > 0
     a.future = !!a.date && a.date > asOf
     a.age = a.date && !a.future && a.lane < 2 && !a.timing ? diffDays(asOf, a.date) : null
@@ -318,6 +318,7 @@ document.addEventListener('click', e => {
 })
 $('#drawer').addEventListener('close', () => {
   if ($('#drawer').open || !/^#agenda\/\d{15}$/.test(location.hash)) return
+  if (history.state?.returnToFront) return history.back()
   const id = location.hash.split('/')[1]
   history.replaceState(null,'',issueOrigin?.hash || '#agenda')
   const origin = issueOrigin && $(`[data-issue="${issueOrigin.id}"]`)

@@ -199,7 +199,9 @@ function renderBoard() {
         <span class="amt">${b.amount}</span>
         <span class="slip-end"><span class="pins" aria-hidden="true">${COLS.map((_, n) => n < step ? '●' : '○').join(' ')}</span>${label}<span aria-hidden="true">↗</span></span></button>`
     }))
-  $('#boardCount').textContent = `顯示 ${cards.length} 張預算卡`
+  $('#boardCount').textContent = q || stage
+    ? `顯示 ${cards.length} / ${B.bills.length} 張預算卡`
+    : `收錄 ${B.bills.length} 張預算卡，對應 ${new Set(B.bills.map(b => b.billNo)).size} 個送審案號`
   $('#boardCols').innerHTML = cards.join('') || '<p>找不到預算案，試試其他關鍵字或選「全部」。</p>'
 }
 $('#stageFilter').innerHTML = [['', '全部', '按進度篩選'], ...COLS]
@@ -249,18 +251,13 @@ function timeline(b) {
 function memberName(name, party) {
   return `<span class="member-name"><span class="dot p-${esc(party)}" role="img" aria-label="${esc(party)}" title="${esc(party)}"></span>${esc(name)}</span>`
 }
-function people(b) {
-  const current = b.slug === '116-general'
-  return `<h3>${current ? '誰在審這筆錢？' : '預算由誰審？'}</h3>
-    <p><b>召集委員（召委）</b>安排開會審哪些項目。委員可以提案、問官員，召委不能單獨決定刪多少。</p>
-    ${current ? `<p class="note">第 11 屆第 6 會期・選一組看全體委員和排審。</p>
+function budgetReviewers() {
+  return `<h3>116 年總預算的分組召委</h3>
+    <p class="note">第 11 屆第 6 會期・選一組看委員和排審，或<a href="#party">看各黨席次</a>。</p>
     <div class="party-key">召委黨籍${[...new Set(B.committees.flatMap(c => c.conveners.map(([, party]) => party)))].map(party =>
       `<span><span class="dot p-${party}" aria-hidden="true"></span>${party}</span>`).join('')}</div>
     <div class="reviewers">${B.committees.map(c =>
-      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name, party]) => memberName(name, party)).join('')}</small></span></button>`).join('')}</div>` :
-      '<p class="note">這張卡沒有逐筆核對當時的審查名單。下方連到第 11 屆第 6 會期，不能據此推論誰投了哪一票。</p>'}
-    <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能留給黨團協商，再交院會決定。</p>
-    <div class="actions"><a href="#party">看各黨席次與召委分配 →</a><a href="#committees">查委員與排審 →</a></div>`
+      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name, party]) => memberName(name, party)).join('')}</small></span></button>`).join('')}</div>`
 }
 function billDrawer(b) {
   const url = new URL(location.href)
@@ -268,10 +265,10 @@ function billDrawer(b) {
   if (location.href !== url.href) history.replaceState(null, '', url)
   openDrawer(`<p class="kicker">${b.type} · ${COLS.find(([id]) => id === b.stage)[1]}</p><h2 id="drawerTitle">${b.title}</h2>
 <div class="nums"><div><b>${b.amount}</b><span>${b.note}</span></div><div><b id="billStatus" data-slug="${b.slug}">${esc(statusText(b))}</b><span>立法院送審時的紀錄，進度可能較舊（編號 ${b.billNo}）</span></div></div>
-<p class="note">看板和時間軸整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '幾筆預算共用案號，要分開看各自審到哪一步。' : ''}</p>
+<p class="note">看板和時間軸整理於 ${B.asOf}。${B.bills.filter((x) => x.billNo === b.billNo).length > 1 ? '此案號含多筆預算，各自的審查進度可能不同。' : ''}</p>
 <p>${b.slug === '116-general' ? '政府規劃 2027 年要收多少、花多少。歲入是預計收到的錢，歲出是預計要花的錢。8 個委員會還在分組審查，國防預算也在這一案裡。' : b.summary}</p>
 <h3>這案走到哪裡？</h3>${timeline(b)}
-${people(b)}
+${b.slug === '116-general' ? budgetReviewers() : ''}
 <p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
 ${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個真實案例，換你審審看 →</a></p>' : ''}
 <h3>自己核對</h3>

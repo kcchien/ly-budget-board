@@ -67,7 +67,7 @@
 
 [g0v 的預算視覺化](https://g0v.tw/intl/zh-TW/portfolio/)啟發我們用圖說明數字，[READr 的製作紀錄](https://www.readr.tw/post/3056)讓我們注意到整理提案單時容易重複計算。本站聚焦在第一次讀預算的人如何從生活問題找到原件。想自行研究更多議案，可以接著用 [OpenFun](https://openfun.tw/) 或[公督盟預算開放資料](https://github.com/Citizen-Congress-Watch/budget_data)。本站排程沒有匯入這份公督盟資料。
 
-橘紅、墨黑、紙白和斜切構圖參考印刷海報與「台北大洋流」活動視覺。[城市插畫](public/street.svg)、[人行道插畫](docs/sidewalk.svg)和[紙張顆粒](public/grain.svg)另行繪製。橘色提示操作與進度，黨派資料另列名稱和數字。視覺參考不作為選案或議事判讀依據。
+橘紅、墨黑、紙白和斜切構圖參考印刷海報與「台北大洋流」活動視覺。[議場插畫](public/parliament.svg)參照[議場外觀照片](https://static-cdn.nextapple.tw/prod/2023-06/D008A1749248103EF7BAC09DBC69889A/826145560c806dd0940861c21aa801cc_1280.webp)重新繪製。[城市插畫](public/street.svg)、[人行道插畫](docs/sidewalk.svg)和[紙張顆粒](public/grain.svg)另行繪製。橘色提示操作與進度，黨派資料另列名稱和數字。視覺參考不作為選案或議事判讀依據。
 
 引用機關與民間團體的資料，不代表對方參與製作或背書。AI 也協助寫程式與模擬操作，這些測試無法代替各年齡層的真人體驗。歡迎大家直接檢查選案、措辭與資料缺口。
 

@@ -82,3 +82,52 @@ test('四堂入門課的網址、插圖、解題提示與查證連結', () => {
     assert.ok(references.includes(lesson.source[1]))
   }
 })
+
+test('每位立委有獨立的立法院個人頁，公開帳號不重複且平台正確', () => {
+  const hosts = {
+    facebook: ['www.facebook.com'], instagram: ['www.instagram.com'], threads: ['www.threads.com'],
+    youtube: ['www.youtube.com'], line: ['page.line.me','lin.ee'],
+    website: ['www.shesinging.tw','chiao.tw','www.pumashen.com','www.kuantingvision.com',
+      'hope-chiu2012.blogspot.com','juchunko.com','hung-mong-kai.vercel.app','www.jackylone.com.tw'],
+  }
+  const seen = new Set()
+  assert.equal(members.length,113)
+  assert.equal(new Set(members.map(m=>m.name)).size,113)
+  for (const m of members) {
+    assert.ok(m.district)
+    assert.match(m.checkedAt,/^\d{4}-\d{2}-\d{2}$/)
+    assert.match(m.profile,/^https:\/\/www\.ly\.gov\.tw\/Pages\/List\.aspx\?nodeid=\d{5}$/)
+    assert.ok(!seen.has(m.profile),m.name)
+    seen.add(m.profile)
+    for (const [kind,raw] of Object.entries(m.links)) {
+      const url = new URL(raw)
+      assert.equal(url.protocol,'https:')
+      assert.ok(hosts[kind]?.includes(url.host),raw)
+      assert.ok(!url.username && !url.password && !url.hash)
+      if (url.search) assert.match(raw,/^https:\/\/www\.facebook\.com\/profile\.php\?id=\d+$/)
+      assert.ok(!seen.has(raw),raw)
+      seen.add(raw)
+    }
+  }
+})
+
+test('同案的多位委員、姓名異體字及前立委連往正確資料卡', () => {
+  const source = require('node:fs').readFileSync('public/directory.js','utf8')
+  const ctx = {B:window.BOARD, MEMBERS:require('../public/members.json'), ICONS:{},
+    esc: s=>s.replaceAll('<','&lt;'),memberName: name=>name}
+  const {people,roster,memberText,socialLinks} = require('node:vm').runInNewContext(
+    source+'\nindexMembers();({people,roster,memberText,socialLinks})',ctx)
+  assert.equal(roster.length,113)
+  assert.equal(new Set([...people.values()].filter(p=>p.left)).size,10)
+  for (const m of roster) {
+    assert.equal(people.get(m.name).profile,m.profile)
+    assert.ok(memberText(m.name).includes('data-member="'+m.name+'"'))
+    for (const url of Object.values(m.links)) assert.ok(socialLinks(m).includes(url))
+  }
+  assert.equal(people.get('鄭天財Sra Kacaw'),people.get('鄭天財SraKacaw'))
+  assert.equal(people.get('陳秀寶'),people.get('陳秀寳'))
+  assert.equal(people.get('洪申翰').left,'2024-11-25')
+  const html=memberText('委員張雅琳、許宇甄、鄭天財Sra Kacaw等人 <script>')
+  assert.deepEqual([...html.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),['張雅琳','許宇甄','鄭天財SraKacaw'])
+  assert.ok(!html.includes('<script>'))
+})

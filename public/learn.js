@@ -86,9 +86,9 @@ function results() {
       if (c.name.includes(q) || c.agencies.some((a) => a.includes(q)))
         matches.push(`<button data-committee="${c.slug}">${c.name}</button>`)
       for (const m of MEMBERS[c.slug] || [])
-        if (m.name.includes(q) || q.includes(m.name))
+        if (normalizeMember(m.name).includes(normalizeMember(q)) || normalizeMember(q).includes(normalizeMember(m.name)))
           matches.push(
-            `<button data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}<span aria-hidden="true">・${m.party}</span>・${c.short}委員會</button>`,
+            `<button data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}<span aria-hidden="true">・${m.party}</span>・${c.short}委員會</button>`,
           )
     }
   }
@@ -169,7 +169,7 @@ function caseLesson(slug) {
       <p>下面兩段都出自同一份機關報告。決議和事後答覆可以對照，不能當成兩份獨立證據。${link('怎麼核對？', docs + '#practice')}</p>
     </div>
     <div class="case-voices">
-      <div><h2>審查時問了什麼？</h2><p>${item.issue}</p>${link('決議摘要第 ' + item.issuePage + ' 頁', pdf + '#page=' + item.issuePage)}</div>
+      <div><h2>審查時問了什麼？</h2><p>${item.issue.replace('徐巧芯',personButton('徐巧芯'))}</p>${link('決議摘要第 ' + item.issuePage + ' 頁', pdf + '#page=' + item.issuePage)}</div>
       <div><h2>機關後來怎麼答？</h2><p>${item.reply}</p>${link('機關報告第 ' + item.replyPage + ' 頁', pdf + '#page=' + item.replyPage)}</div>
     </div>
     <section id="vote"><h2 tabindex="-1">如果是你，這筆錢該怎麼審？</h2>
@@ -621,7 +621,7 @@ function route() {
   const pages = $$('[data-page]')
   const page = pages.find((p) => p.dataset.page === name)
   const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' ? name : 'home'
-  const group = { topic: 'home', board: 'agenda', party: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
+  const group = { topic: 'home', board: 'agenda', party: 'committees', directory: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
   $$('nav a').forEach((a) => {
     a.removeAttribute('aria-current')
     if (a.hash === '#' + group) a.setAttribute('aria-current', 'page')
@@ -641,6 +641,7 @@ function route() {
   }
   showUpdateTime()
   if (k === 'health') loadHealth()
+  if (k === 'directory') renderDirectory()
   if (k === 'topic') showTopic(part)
   if (k === 'agenda') showAgenda(part)
   let pageTitle

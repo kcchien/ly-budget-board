@@ -37,11 +37,8 @@ function flowTimeline(rows, asOf) {
 }
 
 function flowPerson(name) {
-  for (const [slug, members] of Object.entries(MEMBERS)) {
-    const person = members.find(m => m.name === name)
-    if (person) return `<button data-member="${esc(name)}" data-c="${esc(slug)}">${memberName(name, person.party)} <small>${esc(person.party)}</small></button>`
-  }
-  return `<span>${esc(name)}</span>`
+  const m = people.get(name)
+  return m ? personButton(name,m.party,` <small>${esc(m.party)}</small>`) : `<span>${memberText(name)}</span>`
 }
 
 function flowList(title, items, count) {
@@ -57,15 +54,15 @@ function flowLinks(data) {
   const related = (data.關連議案 || []).filter(b => /^\d{15}$/.test(b.議案編號) && b.議案編號 !== data.議案編號).map(b => {
     const id = b.議案編號
     const label = (b.議案名稱 || '').slice(0, 52) + (b.議案名稱?.length > 52 ? '…' : '') + ' ' + id
-    return id.slice(3, 5) === '11' ? `<a href="#agenda/${id}">${esc(label)} →</a>`
+    return id.slice(3, 5) === '11' ? issueLink(id,label)
       : link(label, 'https://ppg.ly.gov.tw/ppg/bills/' + id + '/details')
   })
   const files = (data.相關附件 || []).filter(f => /^https:\/\/ppg\.ly\.gov\.tw\/ppg\/download\//.test(f.網址))
-    .map(f => link(f.名稱 || '附件', f.網址))
+    .map(f => namedSource(f.名稱 || '附件', f.網址,'附件'))
   const reason = data.案由 && !data.案由.includes(data.議案名稱)
-    ? `<p><b>案由原文${data.案由.length > 120 ? '節錄' : ''}</b><br>${esc(data.案由.slice(0, 120))}${data.案由.length > 120 ? '…' : ''}</p>` : ''
+    ? `<p><b>案由原文${data.案由.length > 120 ? '節錄' : ''}</b><br>${memberText(data.案由.slice(0, 120))}${data.案由.length > 120 ? '…' : ''}</p>` : ''
   return `<div class="flow-links">${names ? `<h3>誰提出、誰連署？</h3>${names}
-    <p class="note">連署不代表最後會投贊成票。黨籍依 2026/12/19 第 11 屆第 6 會期名單，提案當時可能不同。</p>` : ''}
+    <p class="note">連署不代表最後會投贊成票。黨籍依第 11 屆第 6 會期名單，已離職者採任內黨籍。提案當時可能不同。</p>` : ''}
     ${reason}${flowList('提案文件', files, 4)}${flowList('相關議案', related, 3)}</div>`
 }
 
@@ -114,7 +111,7 @@ async function flowMeetings(body, id) {
         const chair = [...new Set(names)].join('、') || '未查得'
         const source = /^https:\/\/ppg\.ly\.gov\.tw\/ppg\/sittings\/\d+\/details\?/.test(day.ppg_url)
           ? link('會議資料', day.ppg_url) : ''
-        li.insertAdjacentHTML('beforeend', `<div class="flow-room">${dateTime.slice(5).replace('-', '/')}　${esc(day.會議地點 || '地點未列')}　${source}<br>公報主席　${esc(chair)}</div>`)
+        li.insertAdjacentHTML('beforeend', `<div class="flow-room">${dateTime.slice(5).replace('-', '/')}　${esc(day.會議地點 || '地點未列')}　${source}<br>公報主席　${memberText(chair)}</div>`)
         found = true
       }
     }

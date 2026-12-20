@@ -22,9 +22,10 @@
 .lane-heading .seal { width:2.1rem; height:2.1rem }
 .lane-heading .seal svg { width:1.5rem; height:1.5rem }
 .lane-heading b { margin-left:auto; color:var(--rust) }
-button.issue { display:flex; flex-direction:column; align-items:stretch; text-align:left; font-size:1rem; font-weight:500; line-height:1.5; padding:.85rem; gap:.45rem; border:1px solid #cac3b9; box-shadow:0 2px 0 #d9d3c9 }
-button.issue:hover:not(:disabled) { background:#fff8ed; border-color:var(--ink); color:var(--ink); box-shadow:0 3px 0 var(--ink) }
-.issue-kind { display:flex; justify-content:space-between; gap:6px; color:var(--rust);font-weight:750; font-size:.93rem }
+.issue { position:relative; background:white; border-radius:3px; display:flex; flex-direction:column; align-items:stretch; text-align:left; font-size:1rem; font-weight:500; line-height:1.5; padding:.85rem; gap:.45rem; border:1px solid #cac3b9; box-shadow:0 2px 0 #d9d3c9 }
+.issue:hover, .issue:focus-within { background:#fff8ed; border-color:var(--ink); color:var(--ink); box-shadow:0 3px 0 var(--ink) }
+.issue-kind::after { content:''; position:absolute; inset:0 }
+.issue-kind { border:0; background:none; min-height:0; padding:0; display:flex; justify-content:space-between; gap:6px; color:var(--rust);font-weight:750; font-size:.93rem }
 .issue-title, .issue-role>span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
 .issue-title {font-size:1.07rem}
 .issue-role>span { -webkit-line-clamp:2 }

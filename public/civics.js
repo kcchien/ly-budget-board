@@ -105,7 +105,7 @@ function showLesson(part) {
   lessonNav(id)
   $('#course').innerHTML = `
     <div class="course-intro">
-      <div><b>${label}</b><h2 tabindex="-1">${title}</h2><p>${lead}</p></div>
+      <div><b>${label}</b><h2 tabindex="-1">${title}</h2><p>${lead.replace('馬文君',personButton('馬文君'))}</p></div>
       <svg viewBox="0 0 320 200" aria-hidden="true"><use href="civic-art.svg#${id}"/></svg>
     </div>
     <ol class="course-guide">${cards.map(([plain, term, text]) =>
@@ -138,7 +138,7 @@ function showLesson(part) {
     }
     const result = $('#explain')
     result.innerHTML = right
-      ? `<b>${completedLessons.size === lessons.length ? '答對了，四堂課都完成了！' : '答對了！'}</b>${why}`
+      ? `<b>${completedLessons.size === lessons.length ? '答對了，四堂課都完成了！' : '答對了！'}</b>${why.replace('馬文君',personButton('馬文君'))}`
       : `<b>這次沒答對，再選一次。</b>${hint}`
     if (result.getBoundingClientRect().bottom > innerHeight)
       result.scrollIntoView({block: 'nearest'})

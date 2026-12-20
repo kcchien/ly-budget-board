@@ -8,6 +8,7 @@
       name="description"
       content="看近期國會焦點與未來七天議程，從生活議題查立法院法案、預算案和各類議案的進度、審查分工與原文。"
     />
+    <link rel="alternate" type="application/json" title="第 11 屆第 6 會期立委與公開連結" href="members.json" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="lesson.css" />
     <link rel="stylesheet" href="agenda.css" />
@@ -125,7 +126,7 @@
         <p>116 年總預算由 8 個委員會分組審查。<b>召集委員（召委）</b>安排議程，委員一起審，召委不能單獨決定刪多少。</p>
         <p><b>黨團</b>是立委在院內組成的團隊。有爭議的項目可能交給黨團協商，再由院會決定。<a href="#class/people">召委、總召、院長，誰說了算？</a></p>
         <div class="signs" id="whoLinks"></div>
-        <p class="note"><a href="#class/calendar">第 11 屆第 6 會期</a>共 113 位立委，整理於 2026 年 12 月 19 日。搜尋姓名或選黨派，看看他們在哪一組。</p>
+        <p class="note"><a href="#class/calendar">第 11 屆第 6 會期</a>共 113 位立委，整理於 2026 年 12 月 19 日。點姓名看個人資料和公開社群，或到<a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109">立法院查聯絡方式</a>。</p>
         <label class="lookup"
           >搜尋委員<input id="memberSearch" type="search" placeholder="例如：沈伯洋"
         /></label>
@@ -136,6 +137,29 @@
         </div>
         <p id="memberResult" class="sub" aria-live="polite"></p>
         <div id="committeeList"></div>
+      </section>
+
+      <section data-page="directory" hidden>
+        <a href="#committees">← 回到委員會</a>
+        <div class="directory-head">
+          <div><h1>立委社群一覽</h1><p>點姓名看資料卡，點平台到委員的公開頁面。</p></div>
+          <div id="dirStats"></div>
+        </div>
+        <div id="dirFilters" role="search" aria-label="查詢立委社群">
+          <label>姓名或選區<input id="dirQuery" type="search" placeholder="例如：張雅琳、台南、不分區"></label>
+          <label><span>公開連結</span><select id="dirSite"><option value="all">全部立委</option><option value="listed">有公開連結</option><option value="missing">尚未核實</option></select></label>
+          <label><span>委員會</span><select id="dirTeam"><option value="">全部委員會</option></select></label>
+          <label><span>黨籍</span><select id="dirParty"><option value="">全部黨籍</option></select></label>
+          <button type="button" id="dirReset">清除篩選</button>
+        </div>
+        <div class="dir-meta" id="dirSummary"><b id="dirCount" role="status">正在載入名單…</b>
+          <button type="button" id="dirTop">↑ 回篩選</button>
+        </div>
+        <div class="note">第 11 屆第 6 會期 ・ 2026/12/20 整理 ・ <a href="members.json">JSON</a></div>
+        <ul id="dirRows"></ul>
+        <p class="note">每個平台選列一個公開頁面，尚未核實不代表沒有帳號。社群內容由各帳號發布。
+          <a href="https://github.com/kcchien/ly-budget-board/blob/main/SOURCES.md#people">收錄方式</a> ・
+          <a href="https://github.com/kcchien/ly-budget-board/issues/new">回報錯誤</a></p>
       </section>
 
       <section data-page="party" hidden>
@@ -166,8 +190,8 @@
             <h3>國防預算631案爭議</h3>
             <p>116 年度國防部預算，提案金額與初審結果有何不同？</p>
             <ul class="list">
-              <li><a href="https://www.cna.com.tw/news/aipl/202612030333.aspx">12 月 3 日・質疑</a>　民進黨立委林楚茵質疑刪凍提案影響建軍。</li>
-              <li><a href="https://www.cna.com.tw/news/aipl/202612040124.aspx">12 月 4 日・回應</a>　國民黨立委馬文君說明 266 案擬減列約 50.2 億、凍結約 458.6 億，提案仍待審查。</li>
+              <li><a href="https://www.cna.com.tw/news/aipl/202612030333.aspx">12 月 3 日・質疑</a>　民進黨立委<button class="person" data-member="林楚茵">林楚茵</button>質疑刪凍提案影響建軍。</li>
+              <li><a href="https://www.cna.com.tw/news/aipl/202612040124.aspx">12 月 4 日・回應</a>　國民黨立委<button class="person" data-member="馬文君">馬文君</button>說明 266 案擬減列約 50.2 億、凍結約 458.6 億，提案仍待審查。</li>
               <li><a href="https://news.ltn.com.tw/news/politics/breakingnews/5672641">12 月 14 日・初審報導</a>　整體 631 案中有 40 案保留送協商，公開部分凍結約 215.8 億、減列約 1.8 億。</li>
             </ul>
             <p class="note">前者是個人提案，後者是委員會整體初審，不能相減推算個人提案通過多少。本站缺逐筆撤併案紀錄，無法獨立重算各黨件數。</p>
@@ -233,6 +257,7 @@
     </dialog>
     <script src="data.js"></script>
     <script src="app.js"></script>
+    <script src="directory.js"></script>
     <script src="cases.js"></script>
     <script src="civics.js"></script>
     <script src="flow.js"></script>

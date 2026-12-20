@@ -40,12 +40,12 @@ function pick(t,i) {
 }
 function briefEntry(a,note='') {
   if (official?.check?.differences.some(x=>x.id===a.id)) note='兩邊紀錄不同，點開核對進度'
-  return `<a class="entry" href="#agenda/${a.id}">
-    <small>${esc(a.date || '日期未列')} ・ ${esc(a.org)}</small><b>${esc(a.title)} →</b>
-    <span>${esc(note || a.status)}</span></a>`
+  return `<div class="entry">
+    <small>${esc(a.date || '日期未列')} ・ ${issueOrg(a)}</small>
+    ${issueLink(a.id,a.title)}<span>${esc(note || a.status)}</span></div>`
 }
 function meeting(m) {
-  return `<div class="entry"><small>${shortDay(m.date)} 週${weekDay(m.date)} ・ ${esc(m.unit)}${m.room?' ・ '+esc(m.room):''}</small>${link(m.title,m.url)}</div>`
+  return `<div class="entry"><small>${shortDay(m.date)} 週${weekDay(m.date)} ・ ${esc(m.unit)}${m.room?' ・ '+esc(m.room):''}</small>${namedSource(m.title,m.url,"會議預報")}</div>`
 }
 function dayPicker(box,b) {
   const dates = [...new Set(b.meetings.map(m=>m.date))]
@@ -106,7 +106,7 @@ function highlights(b) {
 }
 async function showFront() {
   const box = $('#front')
-  const b = await getBrief()
+  const [b] = await Promise.all([getBrief(),rosterReady])
   if (!box.isConnected) return
   if (!b) {box.innerHTML=briefError;return}
   const picks = b.topics.filter(t=>t.points.slice(0,4).some(Boolean)).slice(0,5)
@@ -157,7 +157,7 @@ function voting(t) {
 async function showTopic(part) {
   const box = $('[data-page="topic"]')
   box.innerHTML='<h1>生活議題</h1><p role="status">正在找相關議案…</p>'
-  const b = await getBrief()
+  const [b] = await Promise.all([getBrief(),rosterReady])
   if (location.hash !== '#topic/'+part) return
   const back = '<a href="#home">← 回首頁</a>'
   if (!b) {box.innerHTML=back+briefError;return}
@@ -182,7 +182,7 @@ async function showTopic(part) {
     ${t.dates.length || t.first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+t.dates.map(meeting).join('')+(t.first?briefEntry(t.first,'預排日期，等會後再確認'):''):''}</section>
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
     <p class="note">只收錄可追溯原始出處的新聞。具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。</p>
-    ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${link(a.title,a.url)}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
+    ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,"新聞原文")}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
     ${scoring(b,t)}
     <div class="actions"><button class="primary" id="recommend">推薦這個議題</button><small id="voteNote" role="status">只送出議題代號，與私人關注分開計算。每個瀏覽器每天限一次。</small></div>`
   voting(t)

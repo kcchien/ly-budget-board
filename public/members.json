@@ -2,469 +2,1350 @@
  "interior": [
   {
    "name": "丁學忠",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "雲林縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46752",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/ding.ding0628",
+    "instagram": "https://www.instagram.com/ding.ding0628/"
+   }
   },
   {
    "name": "王美惠",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "嘉義市選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46761",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/ahueimoto",
+    "instagram": "https://www.instagram.com/ahueimoto/",
+    "threads": "https://www.threads.com/@ahueimoto"
+   }
   },
   {
    "name": "王鴻薇",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺北市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46762",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/hungwei.org",
+    "instagram": "https://www.instagram.com/wang_hungwei/",
+    "threads": "https://www.threads.com/@wang_hungwei",
+    "youtube": "https://www.youtube.com/channel/UCrsZzaXB2dDPDhZbUWZyqxQ"
+   }
   },
   {
    "name": "吳琪銘",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第10選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46771",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/wuqiming519",
+    "instagram": "https://www.instagram.com/chiming0224/"
+   }
   },
   {
    "name": "李柏毅",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46774",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/poyi2014",
+    "instagram": "https://www.instagram.com/poyilee__/",
+    "threads": "https://www.threads.com/@poyilee__"
+   }
   },
   {
    "name": "徐欣瑩",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新竹縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46797",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/shesinging.tw",
+    "instagram": "https://www.instagram.com/shesingingtw/",
+    "threads": "https://www.threads.com/@shesingingtw",
+    "youtube": "https://www.youtube.com/channel/UC_mLG7dOTRAvm2sOx-DHIgA",
+    "website": "https://www.shesinging.tw/"
+   }
   },
   {
    "name": "高金素梅",
-   "party": "無黨籍"
+   "party": "無黨籍",
+   "district": "山地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46801",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/giwas888",
+    "instagram": "https://www.instagram.com/ciwasali/",
+    "threads": "https://www.threads.com/@ciwasali",
+    "youtube": "https://www.youtube.com/channel/UCe12QZEUfPIxQpj11-DZrVw"
+   }
   },
   {
    "name": "張宏陸",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46802",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/hunglueball",
+    "instagram": "https://www.instagram.com/hunglutw/",
+    "threads": "https://www.threads.com/@hunglutw"
+   }
   },
   {
    "name": "張智倫",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第8選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46804",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/allenihelp",
+    "instagram": "https://www.instagram.com/allenihelp/",
+    "threads": "https://www.threads.com/@allenihelp"
+   }
   },
   {
    "name": "黃捷",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46833",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/KaohsiungHuangjie",
+    "instagram": "https://www.instagram.com/huangjie_official/",
+    "threads": "https://www.threads.com/@huangjie_official",
+    "youtube": "https://www.youtube.com/channel/UCQ67G3JRq6Y_smRxKpDRXmA"
+   }
   },
   {
    "name": "廖先翔",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第12選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46839",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/LIAOHSIENHSIANG",
+    "instagram": "https://www.instagram.com/fiwqazyes/",
+    "threads": "https://www.threads.com/@fiwqazyes"
+   }
   },
   {
    "name": "蘇巧慧",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46860",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/chiaohui.su",
+    "instagram": "https://www.instagram.com/su.chiaohui/",
+    "threads": "https://www.threads.com/@su.chiaohui",
+    "youtube": "https://www.youtube.com/channel/UCBybqVtDU2YgADc8tBqUz5A",
+    "line": "https://page.line.me/suchiaohui",
+    "website": "https://chiao.tw"
+   }
   },
   {
    "name": "許忠信",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56585",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/hsuchunghsin",
+    "youtube": "https://www.youtube.com/channel/UC3Gu-4bGtS4jwcFYDmkUv8A"
+   }
   }
  ],
  "foreign-defense": [
   {
    "name": "牛煦庭",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46757",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/18NIUstart",
+    "instagram": "https://www.instagram.com/niu_2024/",
+    "threads": "https://www.threads.com/@niu_2024",
+    "youtube": "https://www.youtube.com/channel/UCtUBTUpZ_rEAzZvhYWnwlsA"
+   }
   },
   {
    "name": "王定宇",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46760",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/wdy19690305",
+    "instagram": "https://www.instagram.com/tingyu_wang1969/",
+    "threads": "https://www.threads.com/@tingyu_wang1969",
+    "youtube": "https://www.youtube.com/channel/UCih8UbQ-kB5vQMTblgKx08Q"
+   }
   },
   {
    "name": "沈伯洋",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46775",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/pumashen",
+    "instagram": "https://www.instagram.com/pumashen/",
+    "threads": "https://www.threads.com/@pumashen",
+    "youtube": "https://www.youtube.com/channel/UC49EKUpNvS_fzdk5SKvipQg",
+    "website": "https://www.pumashen.com/"
+   }
   },
   {
    "name": "林楚茵",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46786",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/setchuyinlin",
+    "instagram": "https://www.instagram.com/linchuyin1010/",
+    "threads": "https://www.threads.com/@linchuyin1010"
+   }
   },
   {
    "name": "徐巧芯",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺北市第7選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46796",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/HsuChiaoHsin",
+    "instagram": "https://www.instagram.com/chiaohsinhsu/",
+    "threads": "https://www.threads.com/@chiaohsinhsu",
+    "youtube": "https://www.youtube.com/channel/UCso4V4XfSj3OY-G8wc2RNTQ"
+   }
   },
   {
    "name": "馬文君",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "南投縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46800",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "youtube": "https://www.youtube.com/channel/UCFubX59V8-BXVVA1cDZm6FA"
+   }
   },
   {
    "name": "陳永康",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46812",
+   "checkedAt": "2026-12-20",
+   "links": {}
   },
   {
    "name": "陳俊宇",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "宜蘭縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46816",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/chunyuyilan",
+    "instagram": "https://www.instagram.com/chunyu168/",
+    "threads": "https://www.threads.com/@chunyu168"
+   }
   },
   {
    "name": "陳冠廷",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "嘉義縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46817",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Kuantingvision",
+    "instagram": "https://www.instagram.com/twktchen/",
+    "threads": "https://www.threads.com/@twktchen",
+    "youtube": "https://www.youtube.com/channel/UCT6Q00Sq5uuWvg7HbXY43Dw",
+    "website": "https://www.kuantingvision.com/"
+   }
   },
   {
    "name": "黃仁",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "平地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46827",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/kincyang1"
+   }
   },
   {
    "name": "黃建賓",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺東縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46829",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/HCPTaitung",
+    "youtube": "https://www.youtube.com/channel/UC299N2h1t4Lh5HUV1kBEghA"
+   }
   },
   {
    "name": "韓國瑜",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46854",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/twherohan",
+    "instagram": "https://www.instagram.com/vegetable.han/",
+    "youtube": "https://www.youtube.com/channel/UCLC2sK9RE4qncomjLlEkEqQ"
+   }
   },
   {
    "name": "羅美玲",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46858",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/lowmeiling0501"
+   }
   },
   {
    "name": "王義川",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=55855",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "instagram": "https://www.instagram.com/ycwangriver1/",
+    "threads": "https://www.threads.com/@ycwangriver1",
+    "youtube": "https://www.youtube.com/channel/UCLO_gZbWCRWVM09-sD4LUsw"
+   }
   },
   {
    "name": "王安祥",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56418",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61553639986147"
+   }
   }
  ],
  "economy": [
   {
    "name": "呂玉玲",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46862",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/yuling616"
+   }
   },
   {
    "name": "邱志偉",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46788",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/weilovekh",
+    "instagram": "https://www.instagram.com/weilovekh/",
+    "threads": "https://www.threads.com/@weilovekh",
+    "website": "https://hope-chiu2012.blogspot.com/"
+   }
   },
   {
    "name": "邱議瑩",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46791",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/denjen2020",
+    "instagram": "https://www.instagram.com/einn.chiu/",
+    "threads": "https://www.threads.com/@einn.chiu",
+    "youtube": "https://www.youtube.com/channel/UCFKmuLOqV6eKKL2ADaTNcKw"
+   }
   },
   {
    "name": "張嘉郡",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46806",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Sweet.Yunlin",
+    "instagram": "https://www.instagram.com/dr.chiachunchang/",
+    "threads": "https://www.threads.com/@dr.chiachunchang",
+    "youtube": "https://www.youtube.com/channel/UC23vGwFkMAmp5QLwvk_rUiA"
+   }
   },
   {
    "name": "陳亭妃",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46815",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/fififans",
+    "instagram": "https://www.instagram.com/chen_tingfei/",
+    "threads": "https://www.threads.com/@chen_tingfei",
+    "youtube": "https://www.youtube.com/channel/UCLaZg5OlVbqLZmz3Zwu42sw"
+   }
   },
   {
    "name": "陳超明",
-   "party": "無黨籍"
+   "party": "無黨籍",
+   "district": "苗栗縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46822",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/amingo1217"
+   }
   },
   {
    "name": "楊瓊瓔",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46835",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/YangChiungYing",
+    "youtube": "https://www.youtube.com/channel/UC8djfW9HzTDkBh4jwB5zq7Q"
+   }
   },
   {
    "name": "蔡易餘",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "嘉義縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46843",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/chiayionefish",
+    "instagram": "https://www.instagram.com/chiayionefish/",
+    "threads": "https://www.threads.com/@chiayionefish",
+    "youtube": "https://www.youtube.com/channel/UCKhjW0S8jIw0R3q0dOIzKBQ"
+   }
   },
   {
    "name": "鄭天財SraKacaw",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "平地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46844",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/srakacaw"
+   }
   },
   {
    "name": "鄭正鈐",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新竹市選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46845",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/CCCHsinchu",
+    "instagram": "https://www.instagram.com/rickcheng0531/",
+    "threads": "https://www.threads.com/@rickcheng0531",
+    "youtube": "https://www.youtube.com/channel/UClhQQN5-aAI_xfMG2Wl5MpQ"
+   }
   },
   {
    "name": "賴瑞隆",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第8選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46850",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/zenolai2",
+    "instagram": "https://www.instagram.com/zenolai/",
+    "threads": "https://www.threads.com/@zenolai"
+   }
   },
   {
    "name": "謝衣鳯",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "彰化縣第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46851",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/HsiehYifong",
+    "youtube": "https://www.youtube.com/channel/UC0rqNMU67HEbYdMma_obexA"
+   }
   },
   {
    "name": "鍾佳濱",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "屏東縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46853",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/cafe1965",
+    "instagram": "https://www.instagram.com/cafe_pingtung/",
+    "threads": "https://www.threads.com/@cafe_pingtung",
+    "youtube": "https://www.youtube.com/channel/UCqOr6VYDthMPhCbqcG1zWqQ"
+   }
   },
   {
    "name": "洪毓祥",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56378",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61574801496666",
+    "instagram": "https://www.instagram.com/prof.hong2025/"
+   }
   }
  ],
  "finance": [
   {
    "name": "王世堅",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺北市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46758",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/shihchien888",
+    "instagram": "https://www.instagram.com/shihchien0101/",
+    "threads": "https://www.threads.com/@shihchien0101",
+    "youtube": "https://www.youtube.com/channel/UCJWp3-w2ZLQagzLsm2XyluA"
+   }
   },
   {
    "name": "吳秉叡",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46768",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Wubray",
+    "instagram": "https://www.instagram.com/braywu55/",
+    "threads": "https://www.threads.com/@bingrui.w",
+    "youtube": "https://www.youtube.com/channel/UC5z2hgjJSXgoNmiSVogIGxg"
+   }
   },
   {
    "name": "李彥秀",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺北市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46773",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/ashow.tpe",
+    "instagram": "https://www.instagram.com/leeyenhsiu/",
+    "threads": "https://www.threads.com/@leeyenhsiu"
+   }
   },
   {
    "name": "林岱樺",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46780",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/LinDaiHua",
+    "instagram": "https://www.instagram.com/lindaihua_official/",
+    "threads": "https://www.threads.com/@lindaihua_official"
+   }
   },
   {
    "name": "林思銘",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新竹縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46782",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/linsm.hc",
+    "youtube": "https://www.youtube.com/channel/UC3oRy5siTAoC5I1hv-6yKVw"
+   }
   },
   {
    "name": "林德福",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第9選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46787",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/lintefu"
+   }
   },
   {
    "name": "郭國文",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46811",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/gogowin2010",
+    "instagram": "https://www.instagram.com/gogowin.tainan/",
+    "threads": "https://www.threads.com/@gogowin.tainan",
+    "youtube": "https://www.youtube.com/channel/UC45JLfvUrAAY452H8bh0mrg"
+   }
   },
   {
    "name": "陳玉珍",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "金門縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46813",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/KinmenMyLove",
+    "instagram": "https://www.instagram.com/lovekinmen/",
+    "threads": "https://www.threads.com/@lovekinmen",
+    "youtube": "https://www.youtube.com/channel/UCrZ93hpb0idyyZZoxRUfjPQ"
+   }
   },
   {
    "name": "賴士葆",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺北市第8選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46848",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/abao.tw",
+    "youtube": "https://www.youtube.com/channel/UCrCwcYkgan58Qly-LbegRAw"
+   }
   },
   {
    "name": "賴惠員",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46849",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/liahuiyuan",
+    "instagram": "https://www.instagram.com/tainanlai_dpp/",
+    "threads": "https://www.threads.com/@tainanlai_dpp"
+   }
   },
   {
    "name": "顏寬恒",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46855",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/kuanheng99",
+    "youtube": "https://www.youtube.com/channel/UCtRfK2tQjxc_4OPxB_F3wJA"
+   }
   },
   {
    "name": "羅明才",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第11選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46857",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/mtlo.tw",
+    "youtube": "https://www.youtube.com/channel/UC-wERDyZyI90z5zRGlKWl8Q"
+   }
   },
   {
    "name": "李坤城",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46863",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/NewTaipeiCityCouncilor",
+    "instagram": "https://www.instagram.com/lee_kuencheng/",
+    "threads": "https://www.threads.com/@lee_kuencheng"
+   }
   },
   {
    "name": "劉書彬",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=77699",
+   "checkedAt": "2026-12-20",
+   "links": {}
   }
  ],
  "education-culture": [
   {
    "name": "伍麗華",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "山地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46763",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/SaidaiWinForUS",
+    "instagram": "https://www.instagram.com/saidai_reseres/",
+    "threads": "https://www.threads.com/@saidai_reseres"
+   }
   },
   {
    "name": "吳沛憶",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺北市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46766",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Pay1Pay1",
+    "instagram": "https://www.instagram.com/pay1pay1/",
+    "threads": "https://www.threads.com/@pay1pay1",
+    "youtube": "https://www.youtube.com/channel/UCXNZatgjIO7ldMQCVPc8XcQ"
+   }
   },
   {
    "name": "吳思瑤",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺北市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46769",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "instagram": "https://www.instagram.com/wusuyao541/",
+    "threads": "https://www.threads.com/@wusuyao541",
+    "youtube": "https://www.youtube.com/channel/UC4eyGVO-1RLDvc8PbNOBorg"
+   }
   },
   {
    "name": "林宜瑾",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46779",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/ichin0825",
+    "instagram": "https://www.instagram.com/ichin870/",
+    "threads": "https://www.threads.com/@ichin870",
+    "youtube": "https://www.youtube.com/channel/UCW1g8lPelPIqhyGiKW6dIVw"
+   }
   },
   {
    "name": "柯志恩",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46792",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/KoChihEn",
+    "instagram": "https://www.instagram.com/prof.kochihen/",
+    "threads": "https://www.threads.com/@prof.kochihen",
+    "youtube": "https://www.youtube.com/channel/UCmDcMkSjhyj2R91z0FlGjAA"
+   }
   },
   {
    "name": "郭昱晴",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46810",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/jeankuo329",
+    "instagram": "https://www.instagram.com/jeans_tiny_world/"
+   }
   },
   {
    "name": "陳秀寳",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "彰化縣第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46814",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/showpowerchen",
+    "instagram": "https://www.instagram.com/showpower1011/"
+   }
   },
   {
    "name": "陳培瑜",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46819",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/peiyu901",
+    "instagram": "https://www.instagram.com/peiyu901/",
+    "threads": "https://www.threads.com/@peiyu901"
+   }
   },
   {
    "name": "葉元之",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第7選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46837",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/yeh.seafood",
+    "instagram": "https://www.instagram.com/yeh.seafood/",
+    "threads": "https://www.threads.com/@yeh.seafood",
+    "youtube": "https://www.youtube.com/channel/UCl11pIf4gsX51q20JDELgCw"
+   }
   },
   {
    "name": "葛如鈞",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46838",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Dr.JuChunKO",
+    "instagram": "https://www.instagram.com/dr.juchunko/",
+    "threads": "https://www.threads.com/@dr.juchunko",
+    "youtube": "https://www.youtube.com/channel/UCqPQsqdc55PZ24qZ9mYlMHQ",
+    "website": "https://juchunko.com/"
+   }
   },
   {
    "name": "謝龍介",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46852",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/TEL062268268",
+    "instagram": "https://www.instagram.com/hsiehlungchieh/",
+    "threads": "https://www.threads.com/@hsiehlungchieh",
+    "youtube": "https://www.youtube.com/channel/UCwmpCYMVf3j9D_-dToJxPNw",
+    "line": "https://page.line.me/06-2268268"
+   }
   },
   {
    "name": "羅廷瑋",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46856",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/taichunglolo",
+    "instagram": "https://www.instagram.com/abcd60531/",
+    "threads": "https://www.threads.com/@abcd60531",
+    "youtube": "https://www.youtube.com/channel/UCxGdg-x_saHc6gUClBBx6Pw"
+   }
   },
   {
    "name": "羅智強",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺北市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46859",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/debatelo",
+    "instagram": "https://www.instagram.com/debate.locc/",
+    "threads": "https://www.threads.com/@debate.locc",
+    "youtube": "https://www.youtube.com/channel/UCgpYLDHD6MmBxSHcjuDkY_Q"
+   }
   },
   {
    "name": "蔡春綢",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56398",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/TsaiChunChou"
+   }
   }
  ],
  "transport": [
   {
    "name": "陳雪生",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "連江縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46820",
+   "checkedAt": "2026-12-20",
+   "links": {}
   },
   {
    "name": "洪孟楷",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "新北市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46794",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/MongKaiHUNG",
+    "instagram": "https://www.instagram.com/mongkai.hung/",
+    "threads": "https://www.threads.com/@mongkai.hung",
+    "youtube": "https://www.youtube.com/channel/UC-fmU5XUwiTerx_kpQ7bqqQ",
+    "line": "https://lin.ee/S9YiEMR",
+    "website": "https://hung-mong-kai.vercel.app/"
+   }
   },
   {
    "name": "魯明哲",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第3選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46846",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/taoyuan.jackru",
+    "instagram": "https://www.instagram.com/jackruegg/",
+    "threads": "https://www.threads.com/@jackruegg",
+    "youtube": "https://www.youtube.com/channel/UCNiR-M5zSZlWA_e7daUSIQQ"
+   }
   },
   {
    "name": "萬美玲",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46836",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/wanmeiling.tw",
+    "youtube": "https://www.youtube.com/channel/UCTk18nP9kJeZR5Wddwy2sqA"
+   }
   },
   {
    "name": "黃健豪",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46831",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/garyh0613"
+   }
   },
   {
    "name": "邱若華",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第6選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46789",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Tai.Chill2022"
+   }
   },
   {
    "name": "游顥",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "南投縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46826",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/nantou.yuhao",
+    "instagram": "https://www.instagram.com/yuhao_nantou/",
+    "threads": "https://www.threads.com/@yuhao_nantou"
+   }
   },
   {
    "name": "李昆澤",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46772",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/power2tw",
+    "instagram": "https://www.instagram.com/kuntse_lee/",
+    "threads": "https://www.threads.com/@kuntse_lee"
+   }
   },
   {
    "name": "陳素月",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "彰化縣第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46818",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/chengSayYes",
+    "instagram": "https://www.instagram.com/sayyessayhi/",
+    "threads": "https://www.threads.com/@sayyessayhi",
+    "youtube": "https://www.youtube.com/channel/UCtf1MZTQQdI2ZjM5US4LU-w"
+   }
   },
   {
    "name": "林俊憲",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺南市第5選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46781",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/seeklin",
+    "instagram": "https://www.instagram.com/letsgolin/",
+    "threads": "https://www.threads.com/@letsgolin",
+    "youtube": "https://www.youtube.com/channel/UC6B3ca4b1X_VZtkarAsSuwA"
+   }
   },
   {
    "name": "許智傑",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "高雄市第7選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46809",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/leer0105",
+    "instagram": "https://www.instagram.com/leer0105/",
+    "threads": "https://www.threads.com/@leer0105"
+   }
   },
   {
    "name": "何欣純",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺中市第7選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46765",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/94achun",
+    "instagram": "https://www.instagram.com/a_chun1973/",
+    "threads": "https://www.threads.com/@a_chun1973",
+    "youtube": "https://www.youtube.com/channel/UCFcDN6t7tJ7qObwtyBQHdRg"
+   }
   },
   {
    "name": "徐富癸",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "屏東縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46798",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61550108731805",
+    "instagram": "https://www.instagram.com/pingtungmrhsu/"
+   }
   },
   {
    "name": "陳清龍",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56458",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/jackylone",
+    "youtube": "https://www.youtube.com/channel/UCsXdfHv3UvbetpZYcaT-vXQ",
+    "website": "https://www.jackylone.com.tw/"
+   }
   }
  ],
  "judiciary": [
   {
    "name": "江啟臣",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第8選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46764",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/johnnyccchiang",
+    "youtube": "https://www.youtube.com/channel/UCiEDxhFdhncL7bzw5RtllJg"
+   }
   },
   {
    "name": "傅崐萁",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "花蓮縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46824",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Fu.KunChi"
+   }
   },
   {
    "name": "翁曉玲",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46754",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61555223878555",
+    "instagram": "https://www.instagram.com/hsiao_ling_weng/",
+    "threads": "https://www.threads.com/@hsiao_ling_weng"
+   }
   },
   {
    "name": "吳宗憲",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46767",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/jameswu88"
+   }
   },
   {
    "name": "林倩綺",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46783",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/cclinchienchi"
+   }
   },
   {
    "name": "林沛祥",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "基隆市選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46778",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/keelungup",
+    "youtube": "https://www.youtube.com/channel/UCRa3vWUR6BjWN-pW9CMP_dw"
+   }
   },
   {
    "name": "許宇甄",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46808",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61568111112968",
+    "instagram": "https://www.instagram.com/jennyhsu56999/",
+    "threads": "https://www.threads.com/@jennyhsu56999"
+   }
   },
   {
    "name": "柯建銘",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46793",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/kerchenming",
+    "youtube": "https://www.youtube.com/channel/UCPoCLUCoY_qxTrV2aFnQgjg"
+   }
   },
   {
    "name": "莊瑞雄",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46807",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/dpp.ptbear",
+    "instagram": "https://www.instagram.com/chuangjuihsiung/",
+    "threads": "https://www.threads.com/@chuangjuihsiung"
+   }
   },
   {
    "name": "蔡其昌",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "臺中市第1選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46842",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/tsaimimi0416",
+    "instagram": "https://www.instagram.com/tsaimimi0416/",
+    "threads": "https://www.threads.com/@tsaimimi0416",
+    "youtube": "https://www.youtube.com/channel/UCVgEP3wiIwqOhZry-r96BAQ"
+   }
   },
   {
    "name": "沈發惠",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46776",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/shenfahui"
+   }
   },
   {
    "name": "范雲",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46795",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/daan4fanyun",
+    "instagram": "https://www.instagram.com/fanyunig/",
+    "threads": "https://www.threads.com/@fanyunig",
+    "youtube": "https://www.youtube.com/channel/UCywIJYgGCNQNfEr8eed7WIQ"
+   }
   },
   {
    "name": "張雅琳",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46805",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/NgalimTiunn",
+    "instagram": "https://www.instagram.com/ngalimtw/",
+    "threads": "https://www.threads.com/@ngalimtw"
+   }
   },
   {
    "name": "陳昭姿",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46755",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "instagram": "https://www.instagram.com/ccz.tpp2024/",
+    "threads": "https://www.threads.com/@ccz.tpp2024",
+    "youtube": "https://www.youtube.com/channel/UCiocMNOLsVl5HRtvx8nZzdw"
+   }
   }
  ],
  "welfare-environment": [
   {
    "name": "王育敏",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46759",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/WYMALICIA",
+    "instagram": "https://www.instagram.com/iam_wangyumin/",
+    "threads": "https://www.threads.com/@iam_wangyumin"
+   }
   },
   {
    "name": "林月琴",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46777",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/yuehchin2023"
+   }
   },
   {
    "name": "林淑芬",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "新北市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46785",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/linshufen.fans",
+    "instagram": "https://www.instagram.com/linshufen.tw/",
+    "threads": "https://www.threads.com/@linshufen.tw",
+    "youtube": "https://www.youtube.com/channel/UCoWiG4k_5SJ0vMSt8LVaHSQ"
+   }
   },
   {
    "name": "邱鎮軍",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "苗栗縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46790",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/chengchun1207",
+    "instagram": "https://www.instagram.com/cheng_chun1207/",
+    "threads": "https://www.threads.com/@cheng_chun1207"
+   }
   },
   {
    "name": "涂權吉",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "桃園市第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46799",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/agi0511"
+   }
   },
   {
    "name": "陳菁徽",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46821",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/Dr.ChingHuiChen",
+    "youtube": "https://www.youtube.com/channel/UCwV7uPzLkRSkT9DbsbvpoHw"
+   }
   },
   {
    "name": "陳瑩",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "平地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46823",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/11YIG",
+    "instagram": "https://www.instagram.com/asenayig/",
+    "threads": "https://www.threads.com/@asenayig"
+   }
   },
   {
    "name": "黃秀芳",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "彰化縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46828",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/smilefangfang",
+    "instagram": "https://www.instagram.com/fangfang7280980/",
+    "threads": "https://www.threads.com/@fangfang7280980",
+    "youtube": "https://www.youtube.com/channel/UCIcAHFFAEEMnOmNXKzyfZng"
+   }
   },
   {
    "name": "楊曜",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "澎湖縣選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46834",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/penghu.yao"
+   }
   },
   {
    "name": "廖偉翔",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "臺中市第4選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46840",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/seanliao76",
+    "instagram": "https://www.instagram.com/seanliao.24/",
+    "threads": "https://www.threads.com/@seanliao.24"
+   }
   },
   {
    "name": "劉建國",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "雲林縣第2選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46841",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/liucnko",
+    "instagram": "https://www.instagram.com/liu.cn.ko/",
+    "threads": "https://www.threads.com/@liu.cn.ko",
+    "youtube": "https://www.youtube.com/channel/UCYKA-TLtRQbgss3LDNYrW2A"
+   }
   },
   {
    "name": "盧縣一",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "山地原住民選舉區",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46847",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/sasuyu.ruljuwan"
+   }
   },
   {
    "name": "蘇清泉",
-   "party": "國民黨"
+   "party": "國民黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=46861",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/ptdrsu",
+    "youtube": "https://www.youtube.com/channel/UCv_Tm2euOJx34LlDXZXoUeQ"
+   }
   },
   {
    "name": "王正旭",
-   "party": "民進黨"
+   "party": "民進黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=55030",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/wch1956"
+   }
   },
   {
    "name": "邱慧洳",
-   "party": "民眾黨"
+   "party": "民眾黨",
+   "district": "全國不分區及僑居國外國民",
+   "profile": "https://www.ly.gov.tw/Pages/List.aspx?nodeid=56438",
+   "checkedAt": "2026-12-20",
+   "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=61587319024264",
+    "instagram": "https://www.instagram.com/joy20260203/",
+    "threads": "https://www.threads.com/@joy20260203",
+    "youtube": "https://www.youtube.com/channel/UCqAvpWVWq36nCmzUyPjgd0g"
+   }
   }
  ]
 }

@@ -111,7 +111,7 @@ async function loadHealth() {
         const size=10
         function show(n,focus) {
           const from=n*size
-          list.innerHTML=rows.slice(from,from+size).map(x=>`<a class="entry" href="#agenda/${x.id}"><b>${esc(x.title||'查閱原案')} →</b><small>案號 ${x.id}</small><span>立法院 ・ ${esc(x.status)}</span>LYAPI ・ ${esc(x.other)}</a>`).join('')||'這一類沒有差異。'
+          list.innerHTML=rows.slice(from,from+size).map(x=>`<div class="entry">${issueLink(x.id,x.title||'查閱原案')}<small>案號 ${x.id}</small><span>立法院 ・ ${esc(x.status)}</span>LYAPI ・ ${esc(x.other)}</div>`).join('')||'這一類沒有差異。'
           if (rows.length>size) {
             list.insertAdjacentHTML('beforeend',`<div class="line"><button id="prevDiff" ${n===0?'disabled':''}>上一頁</button>第 ${n+1} / ${Math.ceil(rows.length/size)} 頁<button id="nextDiff" ${from+size>=rows.length?'disabled':''}>下一頁</button></div>`)
             $('#prevDiff').onclick=()=>show(n-1,true)

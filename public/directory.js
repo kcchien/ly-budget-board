@@ -42,7 +42,6 @@ const platforms = {
   instagram:['Instagram','<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.1"/>'],
   threads:['Threads','<path d="M20 8C18-1 3-1 3 12s15 12 16 5c1-6-10-8-10-3s8 3 6-4c-.6-2.5-4-3-6-1"/>'],
   youtube:['YouTube','<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'],
-  line:['LINE',ICONS.talk],
   website:['個人網站',ICONS.globe],
 }
 function socialLinks(m) {

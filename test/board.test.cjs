@@ -86,7 +86,7 @@ test('四堂入門課的網址、插圖、解題提示與查證連結', () => {
 test('每位立委有獨立的立法院個人頁，公開帳號不重複且平台正確', () => {
   const hosts = {
     facebook: ['www.facebook.com'], instagram: ['www.instagram.com'], threads: ['www.threads.com'],
-    youtube: ['www.youtube.com'], line: ['page.line.me','lin.ee'],
+    youtube: ['www.youtube.com'],
     website: ['www.shesinging.tw','chiao.tw','www.pumashen.com','www.kuantingvision.com',
       'hope-chiu2012.blogspot.com','juchunko.com','hung-mong-kai.vercel.app','www.jackylone.com.tw'],
   }

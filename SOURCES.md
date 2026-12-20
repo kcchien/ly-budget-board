@@ -153,6 +153,7 @@ const {schedule}=status
 const res = await fetch('https://ly-budget-board.pages.dev/api/status')
 if (!res.ok) throw Error(String(res.status))
 const live = await res.json()
+const calendar = await (await fetch('https://beta.ly-budget-board.pages.dev/calendar.json')).json()
 const entries = Object.entries(status.items)
 console.log('案號數', entries.length, '與正式站不同', entries.filter(([k,v]) => live.items?.[k] !== v))
 console.log('正式站更新時間', live.updatedAt, live.schedule?.updatedAt)

@@ -1532,3 +1532,7 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
   .agency-row span { grid-column: 1 }
   .budget-dates b { flex-basis: 100% }
 }
+.agency-row time small { display: block; font-size: .83rem; color: #514e47; font-weight: 500 }
+#jumpCommittee { display: flex; gap: .4rem; flex-wrap: wrap; margin: 1rem 0 }
+#jumpCommittee button { font-size: 1rem; padding: .35rem .65rem; border-radius: 0 }
+#committeeList .committee { scroll-margin-top: 6rem }

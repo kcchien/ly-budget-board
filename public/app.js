@@ -304,7 +304,8 @@ function agencyProgress(c) {
   return `<div class="agency-list"><div class="agency-key"><b>各機關審到哪？</b><small>部分機關・${B.reviewedAt.slice(5).replace('-','/')} 整理</small></div>
   ${c.progress.map(([agency,stage,date,id])=>{
     const url = id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date)
-    return `<a class="agency-row" href="${url}" target="_blank" rel="noopener"><strong>${agency}</strong><span>${stage}</span><time datetime="2026-${date.replace('/','-')}">${date} ↗</time></a>`
+    const source=id.startsWith('https:')?'新聞報導':'立法院'
+    return `<a class="agency-row" href="${url}" target="_blank" rel="noopener"><strong>${agency}</strong><span>${stage}</span><time datetime="2026-${date.replace('/','-')}">${date} ↗<small>${source}</small></time></a>`
   }).join('')}</div>`
 }
 function scheduleHtml(c,full=false) {
@@ -326,7 +327,7 @@ function scheduleHtml(c,full=false) {
   }
   return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>
     ${items.map(m=>`<div class="sitting" data-sitting="${m.date}">
-      <div><b>${shortDay(m.date)} 週${weekDay(m.date)}</b> ${esc(m.time)} <strong>${m.budget?'116 年總預算':'其他議程'}</strong></div>
+      <div><b>${shortDay(m.date)} 週${weekDay(m.date)}</b> ${esc(m.time)} <strong>${m.budget?'含 116 年總預算':'其他議程'}</strong></div>
       <p>${memberText(m.title)}</p>
       <small>${esc(m.room)} ${m.chair?'召集人 '+memberText(m.chair,true):''}　${link('查議程',m.url)}</small></div>`).join('')}
     <p class="note">立法院議事網與 LYAPI 核對於 ${localStamp(schedule.updatedAt,true)}。 ${link('查最新預報',meetingList)}</p>`
@@ -355,6 +356,14 @@ function ccwBadge(name) {
 function conveners(c) {
   return c.conveners.map(([name,party])=>personButton(name,party,`<small>${party}</small>`)).join('')
 }
+$('#jumpCommittee').innerHTML=B.committees.map(c=>`<button data-jump="${c.slug}">${c.short}</button>`).join('')
+$('#jumpCommittee').onclick=e=>{
+  const slug=e.target.closest('[data-jump]')?.dataset.jump
+  if (!slug) return
+  const card=$('#c-'+slug)
+  card.focus({preventScroll:true})
+  card.scrollIntoView({block:'start'})
+}
 function renderCommittees() {
   $('#calendarNote').textContent = calendarNote()
   const drawer=$('#drawerSchedule')
@@ -362,7 +371,7 @@ function renderCommittees() {
   $('#committeeList').innerHTML = B.committees
     .map((c) => {
       const ms = MEMBERS[c.slug] || []
-      return `<article class="card committee" id="c-${c.slug}">
+      return `<article class="card committee" tabindex="-1" id="c-${c.slug}">
  <div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.icon]}</svg></span><h3>${c.name}</h3></div>
  <p class="status">${c.status}</p>${progress(c.stageIdx)}
  <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
@@ -393,7 +402,7 @@ function committeeDrawer(c) {
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；分項進度整理於 ${B.reviewedAt}。點各項可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
-function memberDrawer(name) {
+function memberDrawer(name,day) {
   const m = people.get(name)
   if (!m) {
     openDrawer(`<h2 id="drawerTitle">${esc(name)}</h2>暫時無法載入資料卡。${link('查立法院名單','https://www.ly.gov.tw/Pages/List.aspx?nodeid=109')}`)
@@ -410,7 +419,7 @@ function memberDrawer(name) {
   const conv = c.conveners.some(([n])=>n===m.name)
   openDrawer(`${backToBill()} ${title}
     <p class="profile-meta">${esc(m.party)} ・ ${esc(m.district || '選區未列')}</p>
-    <p>第 11 屆第 6 會期 ・ <button class="person" data-committee="${c.slug}">${c.name} →</button> ${conv ? '召集委員' : '委員'}</p>
+    <p>第 11 屆第 6 會期 ・ <button class="person" data-committee="${c.slug}"${day?' data-day="'+esc(day)+'"':''}>${c.name} →</button> ${conv ? '召集委員' : '委員'}</p>
     <p>${source}</p>
     <div class="profile-links"><h3>公開社群與網站</h3>
       ${m.links && Object.keys(m.links).length ? socialLinks(m) : '<p>尚未核實公開帳號，不代表沒有。可從上方立法院個人頁查聯絡方式。</p>'}
@@ -432,7 +441,7 @@ document.addEventListener('click', (e) => {
     }
   }
   const mm = e.target.closest('[data-member]')
-  if (mm) rosterReady.then(()=>memberDrawer(mm.dataset.member))
+  if (mm) rosterReady.then(()=>memberDrawer(mm.dataset.member,mm.closest('[data-sitting]')?.dataset.sitting))
   const w = e.target.closest('[data-watch]')
   if (w) toggleWatch(w.dataset.watch, w)
 })
@@ -463,6 +472,7 @@ function applyMemberFilter() {
     card.querySelector('.roster').hidden = !q && !partyFilter
     const any = [...card.querySelectorAll('.member')].some((b) => b.style.display !== 'none')
     card.style.display = any ? '' : 'none'
+    $('#jumpCommittee [data-jump="'+card.id.slice(2)+'"]').hidden=!any
   })
 }
 /* classroom */

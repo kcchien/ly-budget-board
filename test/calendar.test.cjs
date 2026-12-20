@@ -90,3 +90,15 @@ test('拒絕漏列、重複、日期錯置、召集人或原文不符，不要�
   before.schedule.meetings.pop()
   assert.throws(()=>validateSchedule(before.schedule,before.meetings),/涵蓋/)
 })
+test('財政混合議程指出哪些只問答、哪些進入處理，原文改變時不沿用註記', async()=>{
+  async function summary(agency) {
+    const {meetings}=await verified(({days,html})=>{
+      const content='116年度中央政府總預算案臺灣金融控股。（僅詢答）四、繼續審查116年度中央政府總預算案：（處理）(一)財政部'+agency+'及所屬、國有財產署。'
+      html[3]=html[3].replace(days[2].會議事由,content)
+      days[2].會議事由=content
+    })
+    return meetings[2].title
+  }
+  assert.match(await summary('關務署'),/臺灣金控等只問答，關務署、國產署等處理提案/)
+  assert.doesNotMatch(await summary('賦稅署'),/關務署/)
+})

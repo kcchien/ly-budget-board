@@ -87,6 +87,15 @@ async function checkSitting(m, request) {
     titleText=calendarTitle({meetingContent:item},false)
     if (text.includes('僅詢答') && /[（(]處理[）)]/.test(text))
       titleText='部分只問答，部分處理提案。'+titleText
+    // 混合議程只在原文同時符合機關、年度及處理方式時套用白話摘要。
+    if (/116年度中央政府總預算案[^。]*臺灣金融控股[^。]*。（僅詢答）/.test(text) &&
+        /116年度中央政府總預算案：（處理）[（(]一[）)]財政部關務署及所屬、國有財產署/.test(text))
+      titleText='116年度中央政府總預算案：臺灣金控等只問答，關務署、國產署等處理提案。'
+    if (text.includes('116年度中央政府總預算案關於行政院部分') &&
+        text.includes('116年度中央政府總預算案關於原住民族委員會、原住民族文化發展中心部分'))
+      titleText='116年度中央政府總預算案：續審行政院、原民會與原住民族文化發展中心等預算。'
+    if (/116年度中央政府總預算案關於公平交易委員會[^。]*。二、116年度中央政府總預算案關於經濟部/.test(text))
+      titleText='116年度中央政府總預算案：續審公平會、經濟部等預算。'
   }
   return {date,unit,title:titleText,room:room||'',url,time,chair:chair?.replace(/委員$/,'')||'',budget:isBudget}
 }

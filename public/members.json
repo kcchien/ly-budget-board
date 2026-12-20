@@ -466,8 +466,10 @@
    "links": {
     "facebook": "https://www.facebook.com/zenolai2",
     "instagram": "https://www.instagram.com/zenolai/",
-    "threads": "https://www.threads.com/@zenolai"
-   }
+    "threads": "https://www.threads.com/@zenolai",
+    "website": "https://www.zenolai.tw/"
+   },
+   "websiteLabel": "2026 競選網站"
   },
   {
    "name": "謝衣鳯",
@@ -730,8 +732,10 @@
     "facebook": "https://www.facebook.com/KoChihEn",
     "instagram": "https://www.instagram.com/prof.kochihen/",
     "threads": "https://www.threads.com/@prof.kochihen",
-    "youtube": "https://www.youtube.com/channel/UCmDcMkSjhyj2R91z0FlGjAA"
-   }
+    "youtube": "https://www.youtube.com/channel/UCmDcMkSjhyj2R91z0FlGjAA",
+    "website": "https://kochihen2026.tw/"
+   },
+   "websiteLabel": "2026 競選網站"
   },
   {
    "name": "郭昱晴",
@@ -830,8 +834,10 @@
     "facebook": "https://www.facebook.com/debatelo",
     "instagram": "https://www.instagram.com/debate.locc/",
     "threads": "https://www.threads.com/@debate.locc",
-    "youtube": "https://www.youtube.com/channel/UCgpYLDHD6MmBxSHcjuDkY_Q"
-   }
+    "youtube": "https://www.youtube.com/channel/UCgpYLDHD6MmBxSHcjuDkY_Q",
+    "website": "https://portaly.cc/94strong"
+   },
+   "websiteLabel": "連結專頁"
   },
   {
    "name": "蔡春綢",
@@ -983,8 +989,10 @@
     "facebook": "https://www.facebook.com/94achun",
     "instagram": "https://www.instagram.com/a_chun1973/",
     "threads": "https://www.threads.com/@a_chun1973",
-    "youtube": "https://www.youtube.com/channel/UCFcDN6t7tJ7qObwtyBQHdRg"
-   }
+    "youtube": "https://www.youtube.com/channel/UCFcDN6t7tJ7qObwtyBQHdRg",
+    "website": "https://a-chun.tw/"
+   },
+   "websiteLabel": "2026 競選網站"
   },
   {
    "name": "徐富癸",
@@ -1019,8 +1027,10 @@
    "checkedAt": "2026-12-20",
    "links": {
     "facebook": "https://www.facebook.com/johnnyccchiang",
-    "youtube": "https://www.youtube.com/channel/UCiEDxhFdhncL7bzw5RtllJg"
-   }
+    "youtube": "https://www.youtube.com/channel/UCiEDxhFdhncL7bzw5RtllJg",
+    "website": "https://taichungway.tw/"
+   },
+   "websiteLabel": "2026 競選網站"
   },
   {
    "name": "傅崐萁",

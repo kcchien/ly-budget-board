@@ -45,7 +45,8 @@ const platforms = {
   website:['個人網站',ICONS.globe],
 }
 function socialLinks(m) {
-  const items = Object.entries(platforms).map(([key,[label,icon]])=>{
+  const items = Object.entries(platforms).map(([key,[baseLabel,icon]])=>{
+    const label = key==='website' && m.websiteLabel ? esc(m.websiteLabel) : baseLabel
     const url = m.links?.[key]
     if (!url?.startsWith('https://')) return ''
     return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 的 ${label}（另開分頁）"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}<small aria-hidden="true">↗</small></a>`

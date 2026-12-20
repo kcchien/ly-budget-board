@@ -22,7 +22,7 @@
 | 案號與分工 15 | 近期或預排案號各 2 分，最多 10 分。這些案號歷次交付委員會的不同名稱組合各 2.5 分，最多 5 分。聯席名稱算一組。 |
 | 讀者推薦 10 | 七天內每滿 10 次加 1 分，最多 10 分。只計主動按推薦的次數。私人關注不計分。 |
 
-- [議程](scripts/calendar.mjs)讀[立法院會議資訊第 42 號資料集](https://data.ly.gov.tw/getds.action?id=42)。按開會日期和會議編號去重。跨日共用議程時只列會議名稱，不指定某天討論哪案。預報可能缺漏或更動，請以[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄核對。
+- [議程](scripts/calendar.mjs)合併[立法院資料集 42](https://data.ly.gov.tw/getds.action?id=42)與 [LYAPI 會議](https://v2.ly.govapi.tw/meets?屆=11&會期=6&limit=1000)，以立法院議事暨公報資訊網逐場核對常設委員會。這些管道都源自立法院，不能當成獨立證詞。跨日共用議程不能證明某案在哪天討論，請對照[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄。
 - [新聞收錄原則](scripts/news.mjs)適用於自動更新、手動引用與教學案例。只收錄可追溯原始出處的報導，具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。來源有疑義時暫不收錄。新聞供讀者比較說法，議案進度以立法院紀錄為準。
 - 新聞摘要只列原題、來源、日期與原文連結。公視用更新時間，其他用發布時間。只取當次能讀到的近期標題，來源成功數以至少有一則有效標題計。各家提供的篇數與範圍不同，無法涵蓋整週所有報導。關鍵字配對可能漏列或誤配，新聞不能證實議案進度。
 - [排程](worker/cron.js)每三小時、跨日及每日 05:48 主動更新。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [Beta 整理結果](https://beta.ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
@@ -130,8 +130,11 @@
 ## 官方資料涵蓋範圍
 
 1. **提案狀態**。[資料集 20 第 6 會期範例](https://data.ly.gov.tw/odw/ID20Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json)。第 11 屆從第 6 會期往第 1 會期查，同案號保留較新會期的第一筆，對照 LYAPI 進度，另取 10 個固定案號顯示在預算專區。本次共命中 11 列，114 年度總預算同號出現在第 2 會期第 1、7 次，狀態與檔案相同。新案和新會期需改程式才會納入。
-2. **排審**。[資料集 42](https://data.ly.gov.tw/odw/ID42Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&coChairman=&attendLegislator=&fileType=json)共 157 列。要求 `meetingUnit` 完全符合八個委員會之一，兩段議程合併後同時含「116年度」及「總預算」。取 `meetingDateDesc` 開頭的民國年月日，多日會議只看首日。摘要最多取 72 個字元再加省略號。當日歸入過去，顯示最近一次與下一次，沒有確認開會結果。命中 15 列，內政 10、外交及國防 3、社福及衛環 2，其餘各 0。例外可查[財政委員會 12 月 23 日議程](https://ppg.ly.gov.tw/ppg/sittings/2026121897/details?meetingDate=115%2F12%2F23)，自動結果的 0 筆無法證明沒有排審。新版另列人工補查連結，不改動自動筆數。
-3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。會議編號不代表開會日期，排審另查資料集 42。
+2. **排審**。從台北當天起算七天，按日期、委員會、會議編號核對。第 11 屆第 6 會期 LYAPI 逐日會議須取得整批，八組在會期內都要有紀錄。以固定網址回查立法院議事網的標題、開會日期與時段、議程全文及有列出的召集人和地點。兩者不符、[資料集 42](https://data.ly.gov.tw/getds.action?id=42)有未核對場次、同場重複或排程發現前版還未過期的場次消失，就暫停更新。取消會議也可能觸發，須查原公告。兩邊都沒列的會議仍可能漏掉。休會時不強求八組都有預算議程。
+   - 以「116年度中央政府總預算」或「116年度總預算」連續文字辨識，忽略空白。只列有文字依據的場次，其他年度解凍案不計。例見[內政 12 月 21 日](https://ppg.ly.gov.tw/ppg/sittings/2026121789/details?meetingDate=115%2F12%2F21)與[12 月 23 日](https://ppg.ly.gov.tw/ppg/sittings/2026121792/details?meetingDate=115%2F12%2F23)。排進議程不代表已審完。資料未取得、過期與查無排審分開標示。
+   - [Beta 議程](https://beta.ly-budget-board.pages.dev/calendar.json)只在部署時核對一次，取代畫面上同一批委員會預報。公開 API、焦點評分與健康頁沿用正式站，沒有第二份背景排程。2026 年 12 月 20 至 26 日核對 25 場常設委員會會議，20 場列有 116 年度總預算，非委員會會議另計。
+   - 各卡分項是 2026 年 12 月 20 日整理的選例。點機關可查原始議程及已上傳的議事錄，國防部另附報導。進度條概括部分機關所處的階段，不能當作全組完成比例。例見[農業部](https://ppg.ly.gov.tw/ppg/sittings/2026102923/details?meetingDate=115%2F11%2F05)、[國發會](https://ppg.ly.gov.tw/ppg/sittings/2026112665/details?meetingDate=115%2F12%2F03)的議事錄及[金管會附屬單位與稅務機關分日議程](https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=56731&pid=269834)。程式不從預報自動判定結果。
+3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。會議編號不代表開會日期，排審另依上列規則核對。
 
 排程不查總統令，也不更新卡片分組、圖表、評鑑、教學題或政黨摘要。
 
@@ -150,17 +153,18 @@ const {schedule}=status
 const res = await fetch('https://beta.ly-budget-board.pages.dev/api/status')
 if (!res.ok) throw Error(String(res.status))
 const live = await res.json()
+const calendar = await (await fetch('https://beta.ly-budget-board.pages.dev/calendar.json')).json()
 const entries = Object.entries(status.items)
 console.log('案號數', entries.length, '與 Beta 不同', entries.filter(([k,v]) => live.items?.[k] !== v))
-console.log('Beta 更新時間', live.updatedAt, live.schedule?.updatedAt)
+console.log('Beta 更新時間', live.updatedAt, calendar.updatedAt)
 console.log('本次資料集 46', schedule.dataset46)
 for (const [name, value] of Object.entries(schedule.committees)) {
-  console.log(name, value.count, 'Beta', live.schedule?.committees?.[name]?.count)
+  console.log(name, value.count, 'Beta', calendar.committees?.[name]?.count)
 }
 JS
 ```
 
-本次輸出為 `案號數 10 與 Beta 不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
+若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
 
 <a id="practice"></a>
 

@@ -2,7 +2,7 @@ import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {collectNews,newsSourceCount} from '../scripts/news.mjs'
-import {collectCalendar} from '../scripts/calendar.mjs'
+import {verifiedCalendar,validateSchedule} from '../scripts/calendar.mjs'
 import {makeBrief,taipeiDay} from '../scripts/brief.mjs'
 import {indexKey,feeds,snapshotKey,checksum,alerts,nextRun} from '../scripts/publication.mjs'
 
@@ -35,24 +35,25 @@ export function validate(data,old) {
   const sizes=status.check.sizes
   if (!count || count!==new Set(agenda.rows.map(a=>a.id)).size || count!==brief.total) throw Error('議案筆數或唯一性檢查失敗')
   if (!brief.topics.length || !brief.calendarOK || !brief.sources.some(s=>s.ok)) throw Error('焦點、預報或全部新聞來源讀取失敗')
+  const meetingKeys=validateSchedule(status.schedule,brief.meetings,old?.meetingKeys)
   if (old) {
     if (count<old.total || Object.keys(old.sizes).some(k=>!(sizes[k]>=old.sizes[k]*0.95)))
       throw Error('議案減少或來源筆數下降超過 5%，請確認')
     if (old.total && Math.abs(count-old.total)>old.total*0.2) throw Error('議案筆數異常增加')
   }
+  return meetingKeys
 }
 
 async function collect(store,now) {
   // 預留新聞、寫入及通知時間，避免重試拖到下一次兩分鐘排程。
   const deadline = AbortSignal.timeout(95000)
-  const request = (url,{signal}) => {
+  const request = (url,{signal,headers}) => {
     if (deadline.aborted) throw new SourceError('議事資料擷取超過 95 秒', true)
-    return fetch(url,{signal:AbortSignal.any([deadline,signal])})
+    return fetch(url,{headers,signal:AbortSignal.any([deadline,signal])})
   }
   const agenda = await collectAgenda(request)
-  const status = await officialReport(agenda,now,request)
-  const calendar = await collectCalendar(request,now)
-  if (!calendar.rows) throw Error('立法院會議資料全空')
+  const calendar = await verifiedCalendar(request,now)
+  const status = await officialReport(agenda,now,request,calendar)
   const news = await collectNews(fetch,now)
   const brief = makeBrief(agenda,news,calendar,now,await votes(store,now))
   return {agenda,status,brief}
@@ -60,7 +61,7 @@ async function collect(store,now) {
 
 export async function publish(db,state,data,now) {
   const {agenda,status,brief}=data
-  validate(data,state.current)
+  const meetingKeys=validate(data,state.current)
   let revised
   if (state.current) {
     const previous=await db.get(snapshotKey(state.current.id,'agenda'),'json')
@@ -78,7 +79,7 @@ export async function publish(db,state,data,now) {
   const {total,annotated,differences,sizes}=status.check
   const version={id,at,hashes,revised,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
-    committees:Object.keys(status.schedule.committees).length,meetings:brief.meetings.length,
+    meetingKeys,committees:new Set(status.schedule.meetings.filter(m=>m.budget).map(m=>m.unit)).size,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
     missingNews:brief.sources.filter(s=>!s.ok).map(s=>s.name)}
   return version

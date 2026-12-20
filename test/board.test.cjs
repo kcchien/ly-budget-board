@@ -131,3 +131,21 @@ test('同案的多位委員、姓名異體字及前立委連往正確資料卡',
   assert.deepEqual([...html.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),['張雅琳','許宇甄','鄭天財SraKacaw'])
   assert.ok(!html.includes('<script>'))
 })
+
+test('八組分項進度附查證日期與來源，經濟及財政區分逐案處理和詢答',()=>{
+  const {committees}=window.BOARD
+  assert.equal(committees.length,8)
+  for (const c of committees) {
+    assert.ok(c.progress.length>=2)
+    for (const [agency,stage,date,id] of c.progress) {
+      assert.ok(agency && stage)
+      assert.match(date,/^\d\d\/\d\d$/)
+      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+)$/)
+    }
+    if (['economy','finance'].includes(c.slug)) {
+      assert.equal(c.stageIdx,1)
+      assert.ok(c.progress.some(([,stage])=>stage.includes('問答')))
+      assert.ok(c.progress.some(([,stage])=>/決議|處理/.test(stage)))
+    }
+  }
+})

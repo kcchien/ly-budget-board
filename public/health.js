@@ -78,7 +78,7 @@ async function loadHealth() {
       ${c?`<h2>本站收錄了什麼？</h2>
       <div class="areas">
         <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆立法院</small></span></a>
-        <a href="#board">${stamp('calc')}<span>${c.budgets} 個預算案號<small>${c.committees} 個委員會</small></span></a>
+        <a href="#board">${stamp('calc')}<span>${c.budgets} 個預算案號<small>${c.meetingKeys ? c.committees+' 組有預算排審' : '涵蓋 '+c.committees+' 個委員會'}</small></span></a>
         <a href="#home">${stamp('talk')}<span>${c.meetings} 筆會議預報<small>含更新當天共 7 天</small></span></a>
         <a href="#topic/rules">${stamp('notice')}<span>${c.news} / ${c.sources} 家新聞來源<small>有取得新聞標題</small></span></a>
       </div>

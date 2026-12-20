@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tick,checkChanges,validate,notify,verify} from '../worker/cron.js'
+import {committees} from '../scripts/calendar.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {alerts,serve,nextRun,indexKey,snapshotKey} from '../scripts/publication.mjs'
 
 const start=Date.parse('2026-12-19T21:48:00Z')
 const data=()=>({
   agenda:{rows:[{id:'1',status:'交付審查'}],at:new Date(start).toISOString()},
-  status:{items:{'1':'交付審查'},schedule:{committees:{}},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
+  status:{items:{'1':'交付審查'},schedule:{coverage:{expected:0,verified:0,sourceRows:100},meetings:[],
+    committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
   brief:{topics:[{}],sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
 })
 function sandbox() {

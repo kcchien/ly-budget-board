@@ -1488,3 +1488,47 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
   .social a { padding:.45em; gap:.25em }
   .profile-links { padding:.75em }
 }
+
+/* 各機關的審查紀錄與未來議程分開。 */
+.schedule-key {
+  border-left: .4rem solid #ff601a;
+  background: #f1ede5;
+  padding: .8rem 1rem;
+  margin: 1rem 0;
+}
+.schedule-key p, .sitting p { margin: .25rem 0 }
+.schedule-key small, .agency-key small, .sitting small { color: #514e47; font-size: .94rem }
+.agency-key, .budget-dates {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .55rem;
+}
+.agency-key { justify-content: space-between; padding-bottom: .35rem; border-bottom: 2px solid }
+.agency-row {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) auto;
+  gap: .15rem .65rem;
+  min-height: 46px;
+  align-items: center;
+  padding: .45rem .15rem;
+  font-weight: 400;
+  font-size: 1rem;
+  text-decoration: none;
+  border-bottom: 1px dashed var(--rule);
+}
+.agency-row time { color: var(--rust); font-weight: 700; text-decoration: underline; white-space: nowrap }
+.agency-row:hover, .agency-row:focus-visible { background: #fff0df }
+.budget-dates { margin: .8rem 0 1.1rem; font-size: 1rem }
+.budget-dates > small { flex-basis: 100%; color: var(--rust); font-size: 1rem }
+.budget-dates button { border: 0; background: #f1ede5; border-bottom: 3px solid #ec570e; padding: .35rem .6rem }
+.budget-dates button:hover { background: #ffdbc2; color: var(--ink) }
+.sitting { padding: .75rem 0; border-top: 1px dashed var(--rule); scroll-margin-top: 5rem }
+.sitting:focus { outline: 2px solid #ba4308; background: #fff2e4 }
+.sitting strong { display: inline-block; background: #ffdbc2; padding: 0 .4rem; font-size: .94rem }
+@media (max-width: 36rem) {
+  .agency-row { grid-template-columns: 1fr auto }
+  .agency-row time { grid-column: 2; grid-row: 1 / 3 }
+  .agency-row span { grid-column: 1 }
+  .budget-dates b { flex-basis: 100% }
+}

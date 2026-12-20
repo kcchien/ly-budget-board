@@ -89,9 +89,7 @@ function issueTypeName(t) {
   return ({'預(決) 算決議案、定期報告':'預決算決議與報告','行政命令(層級)':'行政命令','--':'類別未列'})[t] || t
 }
 function issueOrg(a) {
-  const member = Object.values(MEMBERS).flat().find(m => a.org.startsWith('本院委員' + m.name))
-  if (!member) return esc(a.org)
-  return memberName(member.name, member.party) + esc(a.org.slice(4 + member.name.length))
+  return memberText(a.org,true)
 }
 // 只對上同會期且議程點名的委員會，不以提案人的所屬委員會代替。
 function reviewContacts(a, committees) {
@@ -119,19 +117,19 @@ function issueCard(a) {
   const median = agenda.medians.get(a.group)
   const compare = median && a.age !== null ? '同類同進度案件，距上次紀錄的中位數為 ' + median.days + ' 天' : ''
   const mismatch = statusCheck(a)
-  return `<button class="issue" data-issue="${a.id}">
-    <span class="issue-kind">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></span>
-    <b class="issue-title">${esc(a.title)}</b>
+  return `<article class="issue" data-issue="${a.id}" tabindex="-1">
+    <button class="issue-kind" aria-label="查看議案 ${esc(a.title.slice(0,50))}">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></button>
+    <b class="issue-title">${memberText(a.title)}</b>
     <span class="issue-status">${mismatch ? '來源不同，待核對' : esc(a.status)}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
     <span class="issue-role"><small>${role}</small><span>${esc(unit)}</span></span>
     ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>拍板</small>立法院院會</span>' : ''}
-    ${reviewContacts(a,B.committees).map(c => `<span class="issue-leads"><small>${c.short}召委</small> ${c.conveners.map(([name,p])=>memberName(name,p)).join(' ')}</span>`).join('')}
+    ${reviewContacts(a,B.committees).map(c => `<span class="issue-leads"><small>${c.short}召委</small> ${c.conveners.map(([name,p])=>personButton(name,p)).join(' ')}</span>`).join('')}
     <span class="issue-clock ${a.late ? 'late' : a.future ? 'planned' : ''}">${issueTime(a)}
       ${(a.room || a.age !== null) ? `<small>${[a.age !== null || a.timing || a.late ? a.date : '',a.room].filter(Boolean).map(esc).join('・')}</small>` : ''}
       ${compare ? `<small>${compare}</small>` : ''}</span>
     <span class="issue-step">${mismatch?'點開比對兩邊進度，查院會議事錄':a.next}</span>
-  </button>`
+  </article>`
 }
 function renderIssues() {
   const q = $('#findIssue').value.toLowerCase().trim().split(/\s+/)
@@ -199,6 +197,7 @@ function initIssues(data, warning, backup=false) {
   $('#findIssue').oninput = filter
   for (const select of $$('#desk select')) select.onchange = filter
   $('#lanes').onclick = e => {
+    if (e.target.closest('[data-member]')) return
     const id = e.target.closest('[data-issue]')?.dataset.issue
     if (id) {
       issueOrigin = {id, top:scrollY, hash:location.hash}
@@ -291,8 +290,8 @@ function issueDrawer(id) {
   const mismatch=statusCheck(a)
   const watch = '議案 ' + id + ' ' + a.title.slice(0,42) + (a.title.length > 42 ? '…' : '')
   openDrawer(`<p class="kicker">${esc(issueTypeName(a.type))}・${session}</p>
-    <h2 id="drawerTitle" class="issue-name">${esc(a.title.slice(0,84))}${a.title.length > 84 ? '…' : ''}</h2>
-    ${a.title.length > 84 ? `<details><summary>完整案名</summary>${esc(a.title)}</details>` : ''}
+    <h2 id="drawerTitle" class="issue-name">${memberText(a.title.slice(0,84))}${a.title.length > 84 ? '…' : ''}</h2>
+    ${a.title.length > 84 ? `<details><summary>完整案名</summary>${memberText(a.title)}</details>` : ''}
     <p class="note">案號 ${id}　${original}</p>
     <div class="issue-focus">${mismatch
       ? `<b>兩邊紀錄不同，待核對</b><p>${mismatch}</p><p>${link('比對方法',docs+'#health')}</p>`

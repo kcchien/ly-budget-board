@@ -1401,3 +1401,90 @@ h1:focus {
   .events span { padding-left: .85rem }
   #drawer { padding: 14px }
 }
+
+/* 同一張卡片裡，姓名和議案各有自己的按鈕。 */
+button.person {
+  position: relative; font: inherit; font-weight: 750; color: inherit; max-width: 100%;
+  border: 0; border-radius: 2px; min-height: 0; padding: 0 .1em; background: transparent;
+  text-decoration: underline; text-decoration-color: var(--rust); text-underline-offset: .22em;
+}
+button.person:hover:not(:disabled), button.person:focus-visible { background: #ffe1c9; color: var(--ink) }
+.member-name { white-space: normal; max-width: 100% }
+.member-name .dot { flex: none }
+.person .member-name { text-decoration: underline; text-decoration-color: var(--rust); text-underline-offset: .22em }
+.conveners .person { justify-self: start; text-align: left; text-decoration: none; min-height: 46px }
+.conveners .person small { display: block; color: #514e47; font-size: .9rem; font-weight: 500; padding-left: 1.25em }
+.reviewers > div { border: 1px solid var(--rule); padding: .4em; background: white }
+.reviewers [data-committee] { background: #f1ede5; border: 0; width: 100%; padding: .35rem }
+.reviewers [data-committee]:hover { background:#ffe1c9; color:var(--ink) }
+.reviewers .person { min-height: 42px }
+#whoLinks a[href="#directory"] { border-bottom-color: var(--orange); background: #ffe1c9 }
+#whoLinks a[href="#directory"]:hover { background: #ffca9e }
+#dirRows [data-member] { scroll-margin-top:4rem }
+#dirSummary { position: sticky; top: 0; z-index:1; background:var(--paper); padding:.4em 0 }
+#dirSummary button { padding:.2em .6em; min-height:40px; font-size:.95rem }
+#dirFilters { scroll-margin-top: 1em }
+.directory-head, .dir-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem 1rem }
+#dirStats {
+  color: white; background: linear-gradient(#141310ee,#141310ee),var(--grain); padding: .65em 1.3em; border-left: 8px solid var(--orange);
+}
+#dirStats:empty { display:none }
+#dirStats b { display:block; font-size:2.4rem; color:#ff8f4a; line-height:1.2 }
+#dirStats small { font-size:1rem; color:white }
+#dirFilters {
+  display:grid; align-items:end; gap:.8rem; margin:1.4rem 0 .85rem; padding:1rem;
+  background:#f1ede5; grid-template-columns: 2fr repeat(3,1fr) auto; border-top: 3px solid var(--ink);
+}
+#dirFilters label { font-weight:700 }
+#dirFilters input, #dirFilters select {
+  display:block; width:100%; border:1px solid var(--rule); background:white; color:inherit;
+  font:inherit; font-weight:400; min-height:48px; padding:.35em; margin-top:.25em;
+}
+#dirFilters button { min-height:48px }
+.dir-meta { font-size: .96rem; color:#514e47 }
+#dirCount { color:var(--rust); font-size:1.1rem }
+#dirRows { padding:0; list-style:none; border-top:2px solid; margin-top:1em }
+#dirRows li {
+  display:grid; grid-template-columns: 11rem 10rem 1fr; align-items:center;
+  gap:.6em 1em; padding:1em .35em; border-bottom:1px solid var(--rule);
+}
+#dirRows li:hover { background:#fff8ee }
+#dirRows .person { font-size:1.2rem; min-height:44px; text-align:left }
+.district { font-size:.96rem }
+.social { display:flex; flex-wrap:wrap; gap:.5rem }
+.social a {
+  font-size:.96rem; text-decoration:none; padding:.45em .6em; line-height:1.3; font-weight:650;
+  background:white; border:1px solid var(--rule); border-radius:4px; display:inline-flex;
+  align-items:center; gap:.4em; min-height:44px;
+}
+.social a:hover, .social a:focus-visible { background:#ffe1c9; color:var(--ink); border-color:var(--ink) }
+.social svg { width:1.3em; height:1.3em; flex:none; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round }
+.social small { margin-left:auto; color:var(--rust) }
+.profile-meta { font-weight:650; margin:.4em 0 }
+.profile-links { background:#f1ede5; padding:1em; border-top:4px solid var(--orange); margin:1.3em 0 }
+#drawer .profile-links h3 { margin:0 0 .55em }
+.profile-links .dir-meta { margin-top:1em }
+@media(max-width: 62rem) {
+  #dirFilters { grid-template-columns: repeat(4,1fr) }
+  #dirFilters label:first-child { grid-column:1/-1 }
+  #dirRows li { grid-template-columns: 10rem 1fr }
+  #dirRows .social,#dirRows li > .note { grid-column:1/-1 }
+}
+@media(max-width: 42rem) {
+  .directory-head p { margin:0 }
+  .directory-head h1 { margin:.15em 0 }
+  .directory-head h1::after { display:none }
+  #dirFilters { grid-template-columns:repeat(2,1fr); margin:.8em 0 .4em; padding:.6em; gap:.55em }
+  #dirFilters label span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #dirFilters input,#dirFilters select { font-size:1rem; margin:0 }
+  #dirRows { margin-top:.5em }
+  .dir-meta { gap:.2em; font-size:.9rem }
+  #dirStats { display:flex; gap:.8em; align-items:center; width:100%; justify-content:space-between; padding:.7em }
+  #dirStats b { font-size:1.7rem; white-space:nowrap }
+  #dirStats span { font-size:.93rem }
+  #dirRows li { grid-template-columns:1.2fr 1fr; padding:.75em 0 }
+  .district { text-align:right }
+  .social { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.3rem),1fr)) }
+  .social a { padding:.45em; gap:.25em }
+  .profile-links { padding:.75em }
+}

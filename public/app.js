@@ -138,7 +138,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-chart]')
   if (b)
     openDrawer(
-      `<h2 id="drawerTitle">${esc(b.dataset.chart)}</h2><div class="nums"><div><b>${esc(b.dataset.val)}</b><span>金額／數量</span></div></div><p>${esc(b.dataset.desc)}</p><p class="note">${chartSource(b)}</p><p>${link("換算方法與資料限制", docs)}</p>`,
+      `<h2 id="drawerTitle">${esc(b.dataset.chart)}</h2><div class="nums"><div><b>${esc(b.dataset.val)}</b><span>金額／數量</span></div></div><p>${memberText(b.dataset.desc)}</p><p class="note">${chartSource(b)}</p><p>${link("換算方法與資料限制", docs)}</p>`,
     )
 })
 /* progress */
@@ -257,7 +257,7 @@ function budgetReviewers() {
     <div class="party-key">召委黨籍${[...new Set(B.committees.flatMap(c => c.conveners.map(([, party]) => party)))].map(party =>
       `<span><span class="dot p-${party}" aria-hidden="true"></span>${party}</span>`).join('')}</div>
     <div class="reviewers">${B.committees.map(c =>
-      `<button data-committee="${c.slug}">${stamp(c.icon)}<span>${c.short} →<small>${c.conveners.map(([name, party]) => memberName(name, party)).join('')}</small></span></button>`).join('')}</div>`
+      `<div><button data-committee="${c.slug}">${stamp(c.icon)}${c.short} →</button><small>${c.conveners.map(([name, party]) => personButton(name, party)).join('')}</small></div>`).join('')}</div>`
 }
 function billDrawer(b) {
   const url = new URL(location.href)
@@ -302,7 +302,7 @@ function scheduleHtml(c) {
   const progressNote = `<p><b>接下來</b>　${c.next}</p>${extra}`
   if (!sc || (!sc.last && !sc.next))
     return `<p><b>排審紀錄</b>　${c.recent}</p>${progressNote}<p class="note">自動搜尋沒有找到符合條件的議程，仍可能有排審。</p>`
-  const fmt = x => x ? esc(x.date) + ' ' + esc(x.summary) : '未找到符合條件的議程'
+  const fmt = x => x ? esc(x.date) + ' ' + memberText(x.summary) : '未找到符合條件的議程'
   const upd = localStamp(SCHEDULE.updatedAt,true)
   return `${progressNote}<h3>自動搜尋到的議程</h3>
     <p class="note">只列出標明「116年度」和「總預算」的議程，可能漏掉較新的會議。排審只表示排進日程。</p>
@@ -326,6 +326,9 @@ function ccwBadge(name) {
   if (B.ccw.watch.includes(name)) return '<span class="badge watchb">公督盟第 5 會期待觀察</span>'
   return ''
 }
+function conveners(c) {
+  return c.conveners.map(([name,party])=>personButton(name,party,`<small>${party}</small>`)).join('')
+}
 function renderCommittees() {
   $('#committeeList').innerHTML = B.committees
     .map((c) => {
@@ -333,10 +336,10 @@ function renderCommittees() {
       return `<article class="card committee" id="c-${c.slug}">
  <div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.icon]}</svg></span><h3>${c.name}</h3></div>
  <p class="status">${c.status}</p>${progress(c.stageIdx)}
- <div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b><br><span class="note">${v[1]}</span></span>`).join('')}</div>
+ <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
  <p>${c.money}</p><div>${partyBar(ms)}</div>
  <div class="roster" hidden>
- <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
+ <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
  </div>
  <div class="actions"><button data-committee="${c.slug}">看 ${ms.length} 位委員與議程 →</button><button class="watch" data-watch="${c.name}">關注</button></div></article>`
     })
@@ -354,21 +357,38 @@ function committeeDrawer(c) {
   const ms = MEMBERS[c.slug] || []
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
 <p class="status">${c.status}</p>${progress(c.stageIdx)}
-<div class="conveners"><span class="lab">召委</span>${c.conveners.map((v) => `<span><span class="dot p-${v[1]}"></span><b>${v[0]}</b>（${v[1]}）</span>`).join('')}</div>
+<div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
 <p>${c.money}</p><div><h3>116 年總預算審查進度（${B.asOf} 整理）</h3><ul class="list">${c.progress.map((p) => `<li>${p}</li>`).join('')}</ul>
-${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" data-c="${c.slug}">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+${scheduleHtml(c)}<p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；進度來源：中央社、自由時報等公開報導與IVOD會議預報，查證日2026-12-19。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
-function memberDrawer(name, slug) {
-  const c = B.committees.find((x) => x.slug === slug)
-  const m = (MEMBERS[slug] || []).find((x) => x.name === name)
-  if (!m) return
-  const conv = c.conveners.some((v) => v[0] === name)
-  openDrawer(`${backToBill()} <button data-committee="${c.slug}">查看本人所屬的${c.short}委員會</button><h2 id="drawerTitle">${memberName(name, m.party)}${ccwBadge(name)}</h2>
- <ul class="list"><li><b>黨派：</b>${m.party}</li><li><b>本人所屬委員會：</b>${c.name}</li><li><b>第 11 屆第 6 會期召委：</b>${conv ? '是' : '否'}</li>
- <li><b>公督盟${B.ccw.session}評鑑：</b>${B.ccw.excellent.includes(name) ? '優秀立委' : B.ccw.watch.includes(name) ? '待觀察' : '未列入優秀／待觀察名單'}（民間團體評鑑，非官方結論）</li></ul>
- <p class="note">名單來源：立法院議事系統。</p><p><a href="https://www.ly.gov.tw/Pages/List.aspx?nodeid=109" target="_blank" rel="noopener">查立委資料與聯絡方式</a>　<a href="${ratings}" target="_blank" rel="noopener">公督盟第 5 會期原圖</a></p>`)
+function memberDrawer(name) {
+  const m = people.get(name)
+  if (!m) {
+    openDrawer(`<h2 id="drawerTitle">${esc(name)}</h2>暫時無法載入資料卡。${link('查立法院名單','https://www.ly.gov.tw/Pages/List.aspx?nodeid=109')}`)
+    return
+  }
+  const c = m.committee
+  const title = `<h2 id="drawerTitle">${memberName(m.name,m.party)}${m.left ? '' : ccwBadge(m.name)}</h2>`
+  const source = link('立法院個人頁與聯絡方式',m.profile || 'https://www.ly.gov.tw/Pages/List.aspx?nodeid=109')
+  if (m.left) {
+    openDrawer(`${backToBill()}${title}<p>第 11 屆前立委 ・ 任內黨籍 ${m.party} ・ 全國不分區</p>
+      <p>已於 ${m.left} 離職。這是過去的議案紀錄。</p>${source}`)
+    return
+  }
+  const conv = c.conveners.some(([n])=>n===m.name)
+  openDrawer(`${backToBill()} ${title}
+    <p class="profile-meta">${esc(m.party)} ・ ${esc(m.district || '選區未列')}</p>
+    <p>第 11 屆第 6 會期 ・ <button class="person" data-committee="${c.slug}">${c.name} →</button> ${conv ? '召集委員' : '委員'}</p>
+    <p>${source}</p>
+    <div class="profile-links"><h3>公開社群與網站</h3>
+      ${m.links && Object.keys(m.links).length ? socialLinks(m) : '<p>尚未核實公開帳號，不代表沒有。可從上方立法院個人頁查聯絡方式。</p>'}
+      <div class="dir-meta"><span>${esc(m.checkedAt || B.asOf)} 整理</span>
+      ${location.hash==='#directory' ? '' : '<a href="#directory">立委社群一覽 →</a>'}</div>
+    </div>
+    <p><b>公督盟${B.ccw.session}評鑑</b> ・ ${B.ccw.excellent.includes(name) ? '優秀立委' : B.ccw.watch.includes(name) ? '待觀察' : '未列入優秀／待觀察名單'}</p>
+    <p class="note">這是民間評鑑，和個別議案的投票無關。 ${link('看評鑑原圖',ratings)}</p>`)
 }
 document.addEventListener('click', (e) => {
   const bb = e.target.closest('[data-bill]')
@@ -376,7 +396,7 @@ document.addEventListener('click', (e) => {
   const cc = e.target.closest('[data-committee]')
   if (cc) committeeDrawer(B.committees.find((c) => c.slug === cc.dataset.committee))
   const mm = e.target.closest('[data-member]')
-  if (mm) memberDrawer(mm.dataset.member, mm.dataset.c)
+  if (mm) rosterReady.then(()=>memberDrawer(mm.dataset.member))
   const w = e.target.closest('[data-watch]')
   if (w) toggleWatch(w.dataset.watch, w)
 })
@@ -398,7 +418,7 @@ function applyMemberFilter() {
     const m = Object.values(MEMBERS)
       .flat()
       .find((x) => x.name === btn.dataset.member)
-    const ok = (!q || btn.dataset.member.includes(q)) && (!partyFilter || (m && m.party === partyFilter))
+    const ok = (!q || normalizeMember(btn.dataset.member).includes(normalizeMember(q))) && (!partyFilter || (m && m.party === partyFilter))
     btn.style.display = ok ? '' : 'none'
     if (ok) shown++
   })
@@ -409,9 +429,6 @@ function applyMemberFilter() {
     card.style.display = any ? '' : 'none'
   })
 }
-/* ccw */
-$('#ccwBox').innerHTML =
-  `<p><b>${B.ccw.session}</b>：優秀立委30名、待觀察4名（柯建銘、謝龍介、林德福、丁學忠），優秀黨團幹部從缺。</p><p>${B.ccw.excellentNote}</p><p>${B.ccw.stats}</p><p class="note">這是公民監督國會聯盟的民間評鑑（含質化指標與資訊揭露門檻），與官方事實分開呈現，公布有時間差。委員會分組採第 6 會期，評鑑採第 5 會期。</p><p>${link("完整評鑑原圖", ratings)} · ${link("公督盟說明", "https://ccw.org.tw/index.php/news/20261007")}</p><details><summary>查 30 位優秀立委</summary><p>${B.ccw.excellent.join("、")}</p></details>`
 /* classroom */
 function signs(id, links) {
   $(id).innerHTML = links.map(([icon, href, title, hint]) =>
@@ -420,7 +437,7 @@ function signs(id, links) {
 signs('#whoLinks', [
   ['vote', '#party', '各黨有幾席？', '席次、召委與政黨立場'],
   ['talk', '#act', '我也能發聲嗎？', '找立委、旁聽或提議'],
-  ['building', 'https://www.ly.gov.tw/Pages/List.aspx?nodeid=109', '找立委聯絡方式', '到立法院查官方名單'],
+  ['globe', '#directory', '立委社群一覽', '找社群帳號和個人網站'],
 ])
 signs('#studyLinks', [
   ['book', '#budget', '讀一段院會紀錄', '交報告就能解凍嗎？'],
@@ -529,7 +546,7 @@ function renderSubs() {
           const bill = B.bills.find((b) => b.title === item)
           const committee = B.committees.find((c) => c.name === item)
           const issue = item.match(/^議案 (\d{15}) /)
-          const label = issue ? `<a href="#agenda/${issue[1]}">${esc(item)}</a>` : key
+          const label = issue ? issueLink(issue[1],item) : key
             ? `<a href="#${key}">${esc(item)}</a><p>${reminders[key]}</p>`
             : bill
               ? `<button data-bill="${bill.slug}">${esc(item)}</button>`
@@ -633,14 +650,21 @@ async function loadStatus() {
     if (status) status.textContent = statusText(B.bills.find((b) => b.slug === status.dataset.slug))
   } catch {}
 }
+function renderRatings() {
+  $('#ccwBox').innerHTML =
+  `<p><b>${B.ccw.session}</b>：優秀立委30名、待觀察4名（${B.ccw.watch.map(n=>personButton(n)).join('、')}），優秀黨團幹部從缺。</p><p>${B.ccw.excellentNote}</p><p>${B.ccw.stats}</p><p class="note">這是公民監督國會聯盟的民間評鑑（含質化指標與資訊揭露門檻），與官方事實分開呈現，公布有時間差。委員會分組採第 6 會期，評鑑採第 5 會期。</p><p>${link("完整評鑑原圖", ratings)} · ${link("公督盟說明", "https://ccw.org.tw/index.php/news/20261007")}</p><details><summary>查 30 位優秀立委</summary><p>${B.ccw.excellent.map(n=>personButton(n)).join('、')}</p></details>`
+}
 async function init() {
+  renderRatings()
   loadSubs()
   statusReady = loadStatus()
   try {
     MEMBERS = window.inlineMembers || (await (await fetch('members.json', {signal:AbortSignal.timeout(8000)})).json())
+    indexMembers()
     renderCommittees()
+    setupDirectory()
     if ($('#q')?.value) results()
   } catch {
-    $('#memberResult').textContent = '未能載入名單，請重新整理。'
+    $('#dirCount').textContent = $('#memberResult').textContent = '未能載入名單，請重新整理。'
   }
 }

@@ -11,7 +11,7 @@ const flowTerms = new Map([
 ])
 
 // 同一會次可能有多個日期，也可能列出多筆程序。保留整組日期，不猜哪一天表決。
-function flowTimeline(rows, asOf) {
+function flowTimeline(rows, asOf, review) {
   const groups = new Map()
   for (const row of rows) {
     const dates = [...new Set(row.日期 || [])].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort()
@@ -24,8 +24,8 @@ function flowTimeline(rows, asOf) {
   const ordered = [...groups.values()].sort((a, b) => (a.dates[0] || 'Z').localeCompare(b.dates[0] || 'Z'))
   return ordered.map(({dates, unit, code, events}) => {
     const days = dates.map(d => {
-      const planned = d > asOf
-      return `<time datetime="${d}" class="${planned ? 'planned' : ''}">${planned ? '預排 ' : ''}${d.replaceAll('-', '/')}</time>`
+      const planned = !review && d > asOf
+      return `<time datetime="${d}" class="${planned ? 'planned' : ''}">${review ? '議程 ' : planned ? '預排 ' : ''}${d.replaceAll('-', '/')}</time>`
     })
     return `<li data-meeting="${esc(code || '')}"><div>${days.join('') || '日期未列'}<b>${esc(unit)}</b></div>
       ${events.map(event => {
@@ -128,7 +128,7 @@ async function flowMeetings(body, id) {
   }
 }
 
-async function showFlow(el, id, asOf) {
+async function showFlow(el, id, asOf, review) {
   const body = document.createElement('div')
   body.textContent = '正在查詢議案紀錄…'
   body.setAttribute('role', 'status')
@@ -136,10 +136,10 @@ async function showFlow(el, id, asOf) {
   try {
     if (!/^\d{15}$/.test(id)) throw Error('案號格式錯誤')
     const {data} = await readFlow(id)
-    const list = flowTimeline(data.議案流程 || [], asOf)
+    const list = flowTimeline(data.議案流程 || [], asOf, review)
     body.removeAttribute('role')
     body.innerHTML = `${flowLinks(data)}<h3>議案時間軸</h3>
-      ${list ? `<p class="note">同一次會議可能開好幾天。排入議程不代表已經表決。</p>
+      ${list ? `<p class="note">${review ? esc(review.decision.date+' 院會決議・'+review.result+'。下方列出這次院會的議程日期。') : '同一次會議可能開好幾天。排入議程不代表已經表決。'}</p>
       <p class="note flow-meet-note">正在比對會議地點與主席…</p>
       <ol class="issue-flow">${list}</ol>` : '這個案號還沒有列出流程與會議資料，請到立法院查原文。'}`
     if (list && body.isConnected) await flowMeetings(body, id)
@@ -147,7 +147,7 @@ async function showFlow(el, id, asOf) {
     body.textContent = '暫時讀不到議案流程，請查立法院原文。 '
     const retry = document.createElement('button')
     retry.textContent = '重新查詢'
-    retry.onclick = () => showFlow(el, id, asOf)
+    retry.onclick = () => showFlow(el, id, asOf, review)
     body.append(retry)
   }
 }

@@ -144,15 +144,22 @@ function focusTime(f) {
 }
 function eventReason(e) {
   const kind=e.decision?'院會決議':e.future?'預排議程':'議案紀錄'
-  const stage=e.future?'還要等會後確認':e.stage
-  return [shortDay(e.date)+' '+kind+'・'+stage,e.ids.length>1 && e.ids.length+' 個案號',e.outlets && e.outlets+' 家媒體提及'].filter(Boolean).join(' ・ ')
+  const stage=e.future?'還要等會後確認':({
+    '通過先予動支':'同意先用這筆錢，領取日另看公告',
+    '提案修正通過':'改過提案內容後通過',
+    '審查完畢':'審完了，還要查最後結果',
+    '逕付二讀(交付協商)':'先交各黨團討論',
+  })[e.stage] || e.stage
+  const count=e.ids.length>1 ? e.ids.length+' 案中有 '+e.atStage+' 案' : ''
+  const action=e.stage==='審查完畢' && count ? '審查完畢' : stage
+  return [shortDay(e.date)+' '+kind+'・'+count+action,e.outlets && e.outlets+' 家媒體提及'].filter(Boolean).join(' ・ ')
 }
 function focusScoring(f,e) {
   if (!f) return briefError
   const factors=['日期','審議進度','生活用語','新聞報導','讀者推薦']
   const formula=docs.replace('/main/',f.preview?'/beta/':'/main/')+'#focus'
   return `<h2>焦點怎麼選？</h2>
-    <p>從近 7 天的紀錄和接下來 6 天的預排找題目。這次有 ${f.rows.toLocaleString()} 個案號，整理成 ${f.count.toLocaleString()} 組。首頁取前 5 組，多提幾案不會加分。排名不代表民意。</p>
+    <p>從近 7 天的紀錄和接下來 6 天的預排找題目。這次有 ${f.rows.toLocaleString()} 個案號，整理成 ${f.count.toLocaleString()} 組。首頁取前 5 組，多提幾案不會加分。同分先比審議進度分，再比日期分，仍同分就按最小案號由小到大排。排名不代表民意。</p>
     <div class="factors">${[20,30,15,25,10].map((max,i)=>`<div>${factors[i]}<b>${e?e.points[i]+' / ':''}${max} 分</b></div>`).join('')}</div>
     ${e?`<p>合計 <b>${e.score} 分</b>。依「${esc(e.stage)}」計分。${e.life?'題名有「'+esc(e.life)+'」，符合生活用語。':'題名沒有配到生活用語。'}新聞近兩天 ${e.lastTwo} 篇，前五天 ${e.articles.length-e.lastTwo} 篇。</p>`:''}
     <p>同一部法律的不同版本放在一起，其他案子比對類別和完整案名。部分院會決議另由編輯核對公報、改寫題名。用詞和來源都會影響排名。</p>
@@ -162,11 +169,11 @@ function focusScoring(f,e) {
 function eventPage(e,f) {
   const a=e.entries[0]
   const plain = e.future ? '這是預定日期，不能據此判斷當天是否通過。'
-    : e.stage.includes('審查完畢') ? '這個案號已經審完。要知道哪些內容真的通過，還要核對院會紀錄。'
-    : e.stage.includes('協商') ? '這筆紀錄提到協商，也就是各黨團坐下來談。談出結論後還要看院會怎麼決定。'
+    : e.stage.includes('審查完畢') ? '「審查完畢」只表示審查告一段落。要知道哪些內容真的通過，還要核對院會紀錄。'
+    : e.stage.includes('協商') ? '各黨團要坐下來談。談出結論後還要看院會怎麼決定。'
     : '這裡顯示議案登記的進度。日期可能只是排進會議的日子。'
   return `<div class="ask"><h2>${esc(e.question)}</h2>${esc(eventReason(e))}</div>
-    <p>${esc(e.answer || plain)}</p>
+    <p>${e.atStage<e.ids.length?'同組案號的進度不同。':''}${esc(e.answer || plain)}${!e.decision && !e.future && e.stage!=='審查完畢'?' 議案欄位寫的是「'+esc(e.stage)+'」。':''}</p>
     <p><b>接下來看什麼？</b> ${esc(e.next || (e.future?'等會後查議事錄和表決結果。':procedure(a.status)[1]))}</p>
     <div class="actions">
       ${e.decision?link('立法院 '+e.decision.date+' 院會紀錄（公報初稿）',e.decision.url):''}
@@ -176,8 +183,10 @@ function eventPage(e,f) {
     </div>
     <div class="digest">
     <section><h2>立法院怎麼記？</h2>
-      <p>${e.decision?'案號頁可能列出同一次院會的其他日期。確認結果請看上面的院會紀錄，不能把後面的日期當成另一次表決。':e.ids.length>1?'上方顯示其中一案的進度。不同版本的結果可能不同，這裡列出最多三案。':'點開案名看提案人、進度與原文。'}</p>
-      ${e.entries.map(r=>briefEntry(r,r.date>f.asOf?(e.decision?'議程所列日期，院會結果見上方':'預排，仍待會後確認'):r.status)).join('')}</section>
+      <p>${e.decision?'案號頁可能列出同一次院會的其他日期。確認結果請看上面的院會紀錄，不能把後面的日期當成另一次表決。':e.ids.length>1?'同組案號分別計算進度，最多列三案。預排的日期要等會後再確認。':'點開案名看提案人、進度與原文。'}</p>
+      ${e.entries.map(r=>e.decision
+        ? `<div class="entry"><small>${issueOrg(r)} ・ 議程所列日期 ${esc(r.date)}</small>${issueLink(r.id,'看「'+e.label+'」原始提案')}</div>`
+        : briefEntry(r,r.date>f.asOf?'預排，仍待會後確認':r.status)).join('')}</section>
     <section><h2>哪些新聞提到這件事？</h2>
       <p>${e.tags.length?'比對標題中的「'+esc(e.tags.join('、'))+'」。同一個詞可能指不同事件。':'案名太長或太短，沒有適合比對的新聞關鍵字。'}手動附上的報導不另加分。</p>
       ${e.articles.map(a=>`<div class="entry"><small>${esc(a.date)} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,'新聞原文')}</div>`).join('') || (f.sources.some(s=>s.ok)?'這批標題沒有配對到相關報導。':'新聞來源暫時無法讀取。')}</section></div>

@@ -70,12 +70,13 @@ test('生活分類之外的案子也能入選，同法不同案號合併且不�
   assert.equal(result.count,2)
   assert.deepEqual(result.events[0].ids,['100','101'])
   assert.equal(result.events[0].score,focus([a]).events[0].score)
+  assert.equal(result.events[0].atStage,1)
   assert.equal(result.events[1].stage,'預排')
   assert.equal(result.events[1].points[1],5)
   assert.equal(focus([row('1','2026-12-12'),row('2','2026-12-26')]).count,0)
 })
 test('公報決議有日期與案號限制，提案文字不能當成已通過的決議',()=>{
-  const a={...row('212110273310000','2026-12-22','116年度中央政府總預算案普發現金'),type:'一般提案',session:6}
+  const a={...row('212110273310000','2026-12-22','116年度中央政府總預算案普發現金'),type:'一般提案',session:6,status:'排入院會(討論事項)'}
   const [e]=focus([a]).events
   assert.equal(e.date,'2026-12-18')
   assert.equal(e.entries[0].date,'2026-12-22')

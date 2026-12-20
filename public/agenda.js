@@ -29,15 +29,22 @@ function budgetTiming(bill, checked) {
     ? days === 0 ? '期限當天三讀' : (days > 0 ? '晚 ' : '提前 ') + Math.abs(days) + ' 天三讀'
     : days > 0 ? '已逾期 ' + days + ' 天' : days === 0 ? '今天到期' : '距期限 ' + -days + ' 天'}
 }
-function prepareIssues(data, board) {
+function prepareIssues(data, board, review) {
   const asOf = new Date(data.at).toLocaleDateString('sv-SE', {timeZone:'Asia/Taipei'})
   const budgets = new Map(board.bills.filter(b => b.slug.endsWith('-general') && b.deadline).map(b => [b.billNo,b]))
   const ages = new Map()
   for (const a of data.rows) {
+    const verified=review?.(a,asOf)
+    if (verified) {
+      a.review=verified
+      a.listing={date:a.date,status:a.status}
+      a.date=verified.decision.date
+      a.status=verified.result
+    }
     const [lane, next] = procedure(a.status)
-    a.lane = lane
+    a.lane = verified ? (a.status.includes('協商') ? 1 : 2) : lane
     a.timing = budgetTiming(budgets.get(a.id), board.asOf)
-    a.next = a.timing?.vote ? '公務部分已三讀，查公布及執行情形。同案號其他預算須分開核對。' : next
+    a.next = a.timing?.vote ? '公務部分已三讀，查公布及執行情形。同案號其他預算須分開核對。' : verified?.next || next
     a.late = a.status.includes('逾審查期限') || a.timing?.days > 0
     a.future = !!a.date && a.date > asOf
     a.age = a.date && !a.future && a.lane < 2 && !a.timing ? diffDays(asOf, a.date) : null
@@ -46,7 +53,7 @@ function prepareIssues(data, board) {
       if (!ages.has(a.group)) ages.set(a.group, [])
       ages.get(a.group).push(a.age)
     }
-    a.search = [a.title,a.id,a.type,a.org,...a.proposers,...a.units,a.latest,a.room,a.status,
+    a.search = [a.title,a.id,a.type,a.org,...a.proposers,...a.units,a.latest,a.room,a.status,verified?.label,...(verified?.tags || []),a.listing?.status,
       a.type === '法律案' ? '法案' : '',a.type.includes('算') ? '預算' : '',...reviewContacts(a,board.committees).flatMap(c => c.conveners.map(([name])=>name))].join(' ').replace(/\s/g,'').toLowerCase()
   }
   const medians = new Map()
@@ -65,6 +72,7 @@ const signals = [
 ]
 let issueTopic, agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
 function issueTime(a) {
+  if (a.review) return '院會決議 '+a.date
   if (a.timing) return '公務預算・' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
   if (a.late) return '曾逾審查期限・審查已結束'
   if (!a.date) return '日期待查'
@@ -73,6 +81,7 @@ function issueTime(a) {
   return '紀錄 ' + a.date
 }
 function decidingBody(a) {
+  if (a.review) return '立法院院會'
   if (['法律案','條約案','同意權案','覆議案'].includes(a.type) || a.timing || a.status.includes('三讀'))
     return '立法院院會'
   if (a.type === '修憲案') return '立法院提出，交由公民複決'
@@ -106,6 +115,7 @@ function contactList(a) {
 }
 function workRole(a) {
   if (a.status.includes('協商')) return ['協商','各黨團代表']
+  if (a.review) return ['院會','全體立委']
   if (/退回程序|程序緩列/.test(a.status)) return ['排案','程序委員會']
   if (a.lane === 0 || /二讀|三讀|照案通過|維持原決議/.test(a.status)) return ['院會','全體立委']
   const unit = reviewUnit(a)
@@ -118,8 +128,8 @@ function issueCard(a) {
   const compare = median && a.age !== null ? '同類同進度案件，距上次紀錄的中位數為 ' + median.days + ' 天' : ''
   const mismatch = statusCheck(a)
   return `<article class="issue" data-issue="${a.id}" tabindex="-1">
-    <button class="issue-kind" aria-label="查看議案 ${esc(a.title.slice(0,50))}">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></button>
-    <b class="issue-title">${memberText(a.title)}</b>
+    <button class="issue-kind" aria-label="查看議案 ${esc(a.review?.label || a.title.slice(0,50))}">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></button>
+    <b class="issue-title">${memberText(a.review?.label || a.title)}</b>
     <span class="issue-status">${mismatch ? '來源不同，待核對' : esc(a.status)}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
     <span class="issue-role"><small>${role}</small><span>${esc(unit)}</span></span>
@@ -173,8 +183,8 @@ function resetIssues() {
   signal = 0
   issueLimit = 4
 }
-function initIssues(data, warning, backup=false) {
-  agenda = prepareIssues(data,B)
+function initIssues(data, warning, backup=false, review) {
+  agenda = prepareIssues(data,B,review)
   agenda.stale=!!warning
   agenda.backup=backup
   showUpdateTime()
@@ -215,14 +225,16 @@ function initIssues(data, warning, backup=false) {
   $('#desk').hidden = false
 }
 async function loadAgenda() {
+  const decisions=import('./decisions.js').catch(()=>null)
   for (const url of ['/api/agenda','agenda.json']) {
     try {
       const r = await fetch(url,{signal:AbortSignal.timeout(20000)})
       if (!r.ok || !r.headers.get('content-type')?.includes('json')) continue
       const data = await r.json()
       if (!data.rows?.length) continue
-      initIssues(data, url === 'agenda.json' || r.headers.get('X-Agenda-Stale') || Date.now()-Date.parse(data.at)>86400000
-        ? '更新未確認，顯示上次資料。' : '', url==='agenda.json')
+      const review=(await decisions)?.reviewedDecision
+      initIssues(data, !review ? '公報核對資料載入失敗，僅顯示議案欄位。' : url === 'agenda.json' || r.headers.get('X-Agenda-Stale') || Date.now()-Date.parse(data.at)>86400000
+        ? '更新未確認，顯示上次資料。' : '', url==='agenda.json',review)
       return
     } catch {}
   }
@@ -250,6 +262,7 @@ async function showAgenda(part) {
   if (/^\d{15}$/.test(part)) issueDrawer(part)
 }
 function timingNote(a) {
+  if (a.review) return '議案資料列「'+esc(a.listing.status)+'」。同次院會可有多個日期，議程日期不代表另一次表決。'
   if (a.timing) {
     const t = a.timing
     return `只比公務預算。法定議決期限 ${t.deadline}，${t.vote ? t.vote + ' 三讀' : '核對至 ' + t.checked + ' 仍未三讀'}。同號其他預算須分開看。${link('預算法第 51 條','https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=56672&pid=263957')}`
@@ -291,10 +304,12 @@ function issueDrawer(id) {
   const mismatch=statusCheck(a)
   const watch = '議案 ' + id + ' ' + a.title.slice(0,42) + (a.title.length > 42 ? '…' : '')
   openDrawer(`<p class="kicker">${esc(issueTypeName(a.type))}・${session}</p>
-    <h2 id="drawerTitle" class="issue-name">${memberText(a.title.slice(0,84))}${a.title.length > 84 ? '…' : ''}</h2>
-    ${a.title.length > 84 ? `<details><summary>完整案名</summary>${memberText(a.title)}</details>` : ''}
+    <h2 id="drawerTitle" class="issue-name">${memberText(a.review?.label || a.title.slice(0,84))}${!a.review && a.title.length > 84 ? '…' : ''}</h2>
+    ${a.review || a.title.length > 84 ? `<details><summary>完整案名</summary>${memberText(a.title)}</details>` : ''}
     <p class="note">案號 ${id}　${original}</p>
-    <div class="issue-focus">${mismatch
+    <div class="issue-focus">${a.review
+      ? `<b>${issueTime(a)}・${esc(a.status)}</b><p>${esc(a.review.answer)}</p><p>下一步　${esc(a.next)}</p>${link('立法院院會紀錄（公報初稿）',a.review.decision.url)}`
+      : mismatch
       ? `<b>兩邊紀錄不同，待核對</b><p>${mismatch}</p><p>${link('比對方法',docs+'#health')}</p>`
       : `<b>${esc(a.status)}</b><strong>${issueTime(a)}</strong><p>下一步　${a.next}</p>`}</div>
     <dl class="who">
@@ -303,7 +318,7 @@ function issueDrawer(id) {
       ${unit && unit !== handler ? `<dt>分工紀錄</dt><dd>${esc(unit)}</dd>` : ''}
       <dt>誰能拍板</dt><dd>${decidingBody(a)}</dd>
       <dt>提案日期</dt><dd>${a.start ? (a.start > agenda.asOf ? '預排 ' : '') + esc(a.start) : '待查'}</dd>
-      <dt>${a.future ? '預排日期' : '進度紀錄'}</dt><dd>${esc(a.date || '日期待查')}・${esc(a.latest || '單位未列')}${a.room ? '・' + esc(a.room) : ''}</dd>
+      <dt>${a.review?'議程所列日期':a.future ? '預排日期' : '進度紀錄'}</dt><dd>${esc(a.listing?.date || a.date || '日期待查')}・${esc(a.latest || '單位未列')}${a.room ? '・' + esc(a.room) : ''}</dd>
     </dl>
     <p class="note">${timingNote(a)}</p>
     <div class="actions"><button data-watch="${esc(watch)}"></button><button id="copyIssue">複製本案網址</button></div>
@@ -320,7 +335,7 @@ function issueDrawer(id) {
       target.textContent = '已複製本案網址。'
     } catch { target.textContent = url }
   }
-  showFlow($('#issueFlow'),id,new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}))
+  showFlow($('#issueFlow'),id,new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),a.review)
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#backIssue')) issueDrawer(location.hash.split('/')[1])

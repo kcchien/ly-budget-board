@@ -1,7 +1,7 @@
 import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
-import {collectNews,newsSourceCount} from '../scripts/news.mjs'
+import {collectNews,newsSourceCount,newsWindow} from '../scripts/news.mjs'
 import {verifiedCalendar,validateSchedule} from '../scripts/calendar.mjs'
 import {makeBrief,taipeiDay} from '../scripts/brief.mjs'
 import {indexKey,feeds,snapshotKey,checksum,alerts,nextRun} from '../scripts/publication.mjs'
@@ -55,6 +55,10 @@ async function collect(store,now) {
   const calendar = await verifiedCalendar(request,now)
   const status = await officialReport(agenda,now,request,calendar)
   const news = await collectNews(fetch,now)
+  const history=newsWindow(news,await store.get('news:week','json') || [])
+  if (news.articles.length) await store.put('news:week',JSON.stringify(history),{expirationTtl:7*86400})
+  const available=new Set(news.sources.filter(s=>s.ok).map(s=>s.name))
+  news.articles=history.filter(a=>available.has(a.name))
   const brief = makeBrief(agenda,news,calendar,now,await votes(store,now))
   return {agenda,status,brief}
 }

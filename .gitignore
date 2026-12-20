@@ -19,4 +19,5 @@ node_modules/
 *.log
 /public/agenda.json
 /public/brief.json
+/public/focus.json
 /public/calendar.json

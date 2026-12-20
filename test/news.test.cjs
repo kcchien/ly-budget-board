@@ -63,3 +63,12 @@ test('全部新聞源無法使用時保留各來源狀態，不填入示例新�
   assert.ok(result.sources.every(s=>s.ok===false))
   assert.deepEqual(result.articles, [])
 })
+
+test('七天新聞保留移出來源清單的舊標題，排除過期、錯誤網域與重複網址',async()=>{
+  const {newsWindow}=await import('../scripts/news.mjs')
+  const a={date:'2026-12-13',title:'原標題',url:'https://www.cna.com.tw/news/aipl/100.aspx',name:'中央通訊社'}
+  const b={...a,url:'https://www.cna.com.tw/news/aipl/200.aspx'}
+  const old=[a,b,{...a,date:'2026-12-12',url:'https://www.cna.com.tw/news/aipl/300.aspx'},{...a,url:'https://example.test/'}]
+  const update={...a,date:'2026-12-19',title:'新標題'}
+  assert.deepEqual(newsWindow({at:'2026-12-19T00:00:00Z',articles:[update]},old),[update,b])
+})

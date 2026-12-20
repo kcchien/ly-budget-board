@@ -2,13 +2,16 @@ let brief, briefLoading
 async function getBrief() {
   if (briefLoading) return briefLoading
   briefLoading = (async () => {
+    const previewFocus=previewCalendar && fetch('/focus.json',{signal:AbortSignal.timeout(8000)})
+      .then(r=>r.ok?r.json():null).catch(()=>null)
     for (const url of ['/api/brief','brief.json']) {
       try {
         const res = await fetch(url,{signal:AbortSignal.timeout(12000)})
         if (!res.ok) continue
         const data = await res.json()
         if (!data.topics?.length) continue
-        const preview=await previewCalendar
+        const [preview,focus]=await Promise.all([previewCalendar,previewFocus])
+        if (focus?.events) data.focus={...focus,preview:true}
         if (preview?.coverage?.from===data.day && data.day===calendarDay() && !data.meetings.some(m=>'budget' in m)) {
           data.meetings=data.meetings.filter(m=>!preview.committees[m.unit]).concat(preview.meetings)
             .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))
@@ -43,7 +46,7 @@ function topicReason(t) {
 function pick(t,i) {
   return `<a class="pick" href="#topic/${t.id}"><span class="num">0${i+1}</span><span>
     <b>${esc(t.label)}</b>${!i?'<strong>'+esc(t.question)+'</strong>':''}
-    <small>${topicReason(t)}</small></span><span aria-hidden="true">↗</span></a>`
+    <small>${esc(eventReason(t))}</small></span><span aria-hidden="true">↗</span></a>`
 }
 function briefEntry(a,note='') {
   if (official?.check?.differences.some(x=>x.id===a.id)) note='兩邊紀錄不同，點開核對進度'
@@ -116,10 +119,10 @@ async function showFront() {
   const [b] = await Promise.all([getBrief(),rosterReady])
   if (!box.isConnected) return
   if (!b) {box.innerHTML=briefError;return}
-  const picks = b.topics.filter(t=>t.points.slice(0,4).some(Boolean)).slice(0,5)
+  const picks = b.focus?.events.slice(0,5) || []
   box.innerHTML = `<div class="line"><h2>近期焦點</h2><a href="#topic/rules">為什麼選這幾題？</a></div>
-    <div class="picks">${picks.map(pick).join('') || '<p>這週還沒有配對到議題。</p>'}</div>
-    <div class="line credit">${sourceTime(b)}<a href="#agenda">看全部 ${b.total.toLocaleString()} 個案號 →</a></div>
+    <div class="picks">${picks.map(pick).join('') || '<p>暫無近期焦點。</p>'}</div>
+    <div class="line credit">${focusTime(b.focus)}<a href="#agenda">看全部 ${b.total.toLocaleString()} 個案號 →</a></div>
     <div class="digest">
       <section><h2>議案追蹤</h2>
       <div id="switches" class="choices"><button>最近進展</button><button>值得追蹤</button><button>我的關注</button></div>
@@ -133,14 +136,53 @@ async function showFront() {
   if ($('#q').value) results()
   restoreFront(main)
 }
-function scoring(b,t) {
-  const factors = ['最近進度','媒體家數','預定議程','案號與分工','讀者推薦']
+function focusTime(f) {
+  if (!f) return '<small>這次沒有取得事件資料，仍可查完整看板。</small>'
+  const ok=f.sources.filter(s=>s.ok).length
+  const stale=Date.now()-Date.parse(f.at)>4*3600000
+  return `<small>${f.preview?'Beta 部署快照・':''}${stale?'沿用舊資料・':''}議案擷取於 ${localStamp(f.at,true)} ・ 讀到 ${ok}/${f.sources.length} 家新聞${ok?'':'，本次不計新聞分'}</small>`
+}
+function eventReason(e) {
+  const kind=e.decision?'院會決議':e.future?'預排議程':'議案紀錄'
+  const stage=e.future?'還要等會後確認':e.stage
+  return [shortDay(e.date)+' '+kind+'・'+stage,e.ids.length>1 && e.ids.length+' 個案號',e.outlets && e.outlets+' 家媒體提及'].filter(Boolean).join(' ・ ')
+}
+function focusScoring(f,e) {
+  if (!f) return briefError
+  const factors=['日期','審議進度','生活用語','新聞報導','讀者推薦']
+  const formula=docs.replace('/main/',f.preview?'/beta/':'/main/')+'#focus'
   return `<h2>焦點怎麼選？</h2>
-    <p>從第 11 屆的法律案、中央政府總預算案和條約案，挑出符合編輯關鍵字的議題。近 7 天有紀錄、新聞或近期預排才入選，最多列 5 題。分數反映這裡收錄的動態，不能代表民意或重要性。</p>
-    <div class="factors">${[30,25,20,15,10].map((max,i)=>`<div>${factors[i]}<b>${i===1 && !b.sources.some(s=>s.ok)?'暫不計分':(t?t.points[i]+' / ':'')+max+' 分'}</b></div>`).join('')}</div>
-    ${t?`<p>本題合計 <b>${t.score} 分</b> ・ 案名與議程找「${esc(t.terms.join('、'))}」，新聞標題找「${esc(t.tags.join('、'))}」。</p>`:''}
-    <p>新聞來源 ・ ${b.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。每家最多計一次，標題相符也可能是不同事件。</p>
-    <p>${link('核對計分公式和限制',docs+'#focus')}</p>`
+    <p>從近 7 天的紀錄和接下來 6 天的預排找題目。這次有 ${f.rows.toLocaleString()} 個案號，整理成 ${f.count.toLocaleString()} 組。首頁取前 5 組，多提幾案不會加分。排名不代表民意。</p>
+    <div class="factors">${[20,30,15,25,10].map((max,i)=>`<div>${factors[i]}<b>${e?e.points[i]+' / ':''}${max} 分</b></div>`).join('')}</div>
+    ${e?`<p>合計 <b>${e.score} 分</b>。依「${esc(e.stage)}」計分。${e.life?'題名有「'+esc(e.life)+'」，符合生活用語。':'題名沒有配到生活用語。'}新聞近兩天 ${e.lastTwo} 篇，前五天 ${e.articles.length-e.lastTwo} 篇。</p>`:''}
+    <p>同一部法律的不同版本放在一起，其他案子比對類別和完整案名。部分院會決議另由編輯核對公報、改寫題名。用詞和來源都會影響排名。</p>
+    <p>新聞來源 ・ ${f.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。只比對取得的標題。讀到來源不代表有報導這一題。</p>
+    <p>${link('核對計分公式和限制',formula)}</p>`
+}
+function eventPage(e,f) {
+  const a=e.entries[0]
+  const plain = e.future ? '這是預定日期，不能據此判斷當天是否通過。'
+    : e.stage.includes('審查完畢') ? '這個案號已經審完。要知道哪些內容真的通過，還要核對院會紀錄。'
+    : e.stage.includes('協商') ? '這筆紀錄提到協商，也就是各黨團坐下來談。談出結論後還要看院會怎麼決定。'
+    : '這裡顯示議案登記的進度。日期可能只是排進會議的日子。'
+  return `<div class="ask"><h2>${esc(e.question)}</h2>${esc(eventReason(e))}</div>
+    <p>${esc(e.answer || plain)}</p>
+    <p><b>接下來看什麼？</b> ${esc(e.next || (e.future?'等會後查議事錄和表決結果。':procedure(a.status)[1]))}</p>
+    <div class="actions">
+      ${e.decision?link('立法院 '+e.decision.date+' 院會紀錄（公報初稿）',e.decision.url):''}
+      ${e.report?link('中央社報導',e.report):''}
+      ${e.budget?`<a href="#board/${e.budget}">對照 116 年度總預算 →</a>`:''}
+      <a href="#agenda/topic?id=${e.id}">看全部 ${e.ids.length} 個相關案號 →</a>
+    </div>
+    <div class="digest">
+    <section><h2>立法院怎麼記？</h2>
+      <p>${e.decision?'案號頁可能列出同一次院會的其他日期。確認結果請看上面的院會紀錄，不能把後面的日期當成另一次表決。':e.ids.length>1?'上方顯示其中一案的進度。不同版本的結果可能不同，這裡列出最多三案。':'點開案名看提案人、進度與原文。'}</p>
+      ${e.entries.map(r=>briefEntry(r,r.date>f.asOf?(e.decision?'議程所列日期，院會結果見上方':'預排，仍待會後確認'):r.status)).join('')}</section>
+    <section><h2>哪些新聞提到這件事？</h2>
+      <p>${e.tags.length?'比對標題中的「'+esc(e.tags.join('、'))+'」。同一個詞可能指不同事件。':'案名太長或太短，沒有適合比對的新聞關鍵字。'}手動附上的報導不另加分。</p>
+      ${e.articles.map(a=>`<div class="entry"><small>${esc(a.date)} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,'新聞原文')}</div>`).join('') || (f.sources.some(s=>s.ok)?'這批標題沒有配對到相關報導。':'新聞來源暫時無法讀取。')}</section></div>
+    ${focusScoring(f,e)}
+    ${f.preview?'<p class="note">Beta 只在部署時試算，不計入推薦。</p>':'<div class="actions"><button class="primary" id="recommend">推薦這個事件</button><small id="voteNote" role="status">只送出事件代號，每個瀏覽器每天限一次。</small></div>'}`
 }
 function voting(t) {
   const btn = $('#recommend')
@@ -170,12 +212,27 @@ async function showTopic(part) {
   if (!b) {box.innerHTML=back+briefError;return}
   const area = b.areas.find(a=>a[0]===part)
   const t = b.topics.find(t=>t.id===part)
-  const title = t?.label || area?.[1] || '近期焦點'
+  const event = b.focus?.events.find(e=>e.id===part)
+  const title = event?.label || t?.label || area?.[1] || '近期焦點'
   document.title=title+'｜國會進行式'
-  const head = `<div class="line">${back}${sourceTime(b)}</div><h1>${title}</h1>`
+  const head = `<div class="line">${back}${area||t?sourceTime(b):focusTime(b.focus)}</div><h1>${esc(title)}</h1>`
+  if (event) {
+    box.innerHTML=head+eventPage(event,b.focus)
+    if (!b.focus.preview) voting(event)
+    restoreFront(box)
+    return
+  }
+  if (!area && !t) {
+    const old=part.match(/^event-(\d{15})$/)
+    box.innerHTML=head+(old?`<p>這題已不在本次清單。<a href="#agenda/${old[1]}">查原案 →</a></p>`:'')+focusScoring(b.focus)+
+      (b.focus?`<h2>本次前 ${b.focus.events.length} 題</h2>`+b.focus.events.map(x=>
+        `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.score} 分 →</b><small>${esc(eventReason(x))}</small></a>`).join(''):'')
+    restoreFront(box)
+    return
+  }
   if (!t) {
-    box.innerHTML=head+(area?'':scoring(b)) + b.topics.filter(x=>!area || x.area===part).map(x=>
-      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.total} 個案號 →</b>${esc(x.question)}<small>${topicReason(x)}${!area?' ・ '+x.score+' 分':''}</small></a>`).join('')
+    box.innerHTML=head+b.topics.filter(x=>x.area===part).map(x=>
+      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.total} 個案號 →</b>${esc(x.question)}<small>${topicReason(x)}</small></a>`).join('')
     restoreFront(box)
     return
   }
@@ -190,9 +247,7 @@ async function showTopic(part) {
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
     <p class="note">只收錄可追溯原始出處的新聞。具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。</p>
     ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,"新聞原文")}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
-    ${scoring(b,t)}
-    <div class="actions"><button class="primary" id="recommend">推薦這個議題</button><small id="voteNote" role="status">只送出議題代號，與私人關注分開計算。每個瀏覽器每天限一次。</small></div>`
-  voting(t)
+    <p>這是生活分類，與首頁的<a href="#topic/rules">近期事件排名</a>分開。</p>`
   restoreFront(box)
 }
 

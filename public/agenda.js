@@ -138,7 +138,7 @@ function renderIssues() {
   const stage = $('#issueStage').value
   const order = $('#issueOrder').value
   $('#topicFilter').innerHTML = issueTopic ? `<p><a href="#topic/${issueTopic.id}">← ${esc(issueTopic.label)}</a> ・ 只看相關案號　<a href="#agenda">顯示全部議題</a></p>` : ''
-  const matches = agenda.rows.filter(a => (!issueTopic || (['法律案','中央政府總預算案','條約案'].includes(a.type) && issueTopic.terms.some(term=>a.title.includes(term)))) &&
+  const matches = agenda.rows.filter(a => (!issueTopic || (issueTopic.ids ? issueTopic.ids.includes(a.id) : ['法律案','中央政府總預算案','條約案'].includes(a.type) && issueTopic.terms.some(term=>a.title.includes(term)))) &&
     (!type || a.type === type) &&
     (!session || String(a.session) === session) && (!stage || String(a.lane) === stage) &&
     q.every(term => a.search.includes(term)))
@@ -237,7 +237,8 @@ async function showAgenda(part) {
   if (byTopic || ['planned','old','late'].includes(part) || (!part && (issueTopic || signal))) {
     resetIssues()
     if (byTopic) {
-      issueTopic = brief?.topics.find(t=>t.id === new URLSearchParams(part.slice(6)).get('id'))
+      const id=new URLSearchParams(part.slice(6)).get('id')
+      issueTopic = brief?.focus?.events.find(t=>t.id===id) || brief?.topics.find(t=>t.id===id)
       if (!issueTopic) $('#notice').textContent = '議題載入失敗，以下顯示全部議案。'
     } else signal = ['planned','old','late'].indexOf(part)+1
   }

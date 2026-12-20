@@ -10,7 +10,7 @@ const data=()=>({
   agenda:{rows:[{id:'1',status:'交付審查'}],at:new Date(start).toISOString()},
   status:{items:{'1':'交付審查'},schedule:{coverage:{expected:0,verified:0,sourceRows:100},meetings:[],
     committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
-  brief:{topics:[{}],sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
+  brief:{topics:[{}],focus:{events:[]},sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
 })
 function sandbox() {
   const map=new Map()
@@ -31,7 +31,7 @@ test('官方來源回傳空清單、缺欄位或 HTTP 故障都須拒收',async(
 test('不能發布重複案號、大量消失、缺預報或無任何新聞的版本',()=>{
   const old={total:1,sizes:{'20-06':100}}
   for (const change of [d=>d.agenda.rows.push({id:'1'}), d=>d.agenda.rows.pop(), d=>d.brief.calendarOK=false,
-    d=>d.brief.sources[0].ok=false,d=>d.status.check.sizes['20-06']=94]){
+    d=>delete d.brief.focus,d=>d.brief.sources[0].ok=false,d=>d.status.check.sizes['20-06']=94]){
     const d=data()
     change(d)
     assert.throws(()=>validate(d,old))
@@ -336,4 +336,37 @@ test('舊版沒有逐場核對資料時立即更新一次，零場議程仍維�
   const idle=await run(8,()=>assert.fail('重複擷取'))
   assert.equal(idle.current.id,updated.current.id)
   assert.ok(idle.current.verified)
+})
+
+test('正式站舊版缺事件資料時提前重算一次，零事件也不重跑',async()=>{
+  const {run,map}=sandbox()
+  await run(0)
+  const old=await run(2)
+  delete old.current.focusCount
+  map.set(indexKey,JSON.stringify(old))
+  const updated=await run(4)
+  assert.notEqual(updated.current.id,old.current.id)
+  assert.equal(updated.current.focusCount,0)
+  await run(6)
+  const idle=await run(8,()=>assert.fail('重複擷取'))
+  assert.equal(idle.current.id,updated.current.id)
+  assert.ok(idle.current.verified)
+})
+
+test('切換時舊版焦點改用部署備份，已有事件欄位就直接採用線上資料',async()=>{
+  const {readFileSync}=await import('node:fs')
+  const {runInNewContext}=await import('node:vm')
+  const src=readFileSync('public/front.js','utf8')
+  for (const legacy of [true,false]) {
+    const calls=[]
+    const ctx={AbortSignal,previewCalendar:null,document:{addEventListener(){}},showUpdateTime(){},
+      fetch:async url=>{
+        calls.push(url)
+        return Response.json({topics:[{}],day:'2026-12-20',at:new Date().toISOString(),
+          focus:legacy && url==='/api/brief'?undefined:{events:[]}})
+      }}
+    const result=await runInNewContext(src+'\ngetBrief()',ctx)
+    assert.equal(result.backup,legacy)
+    assert.deepEqual(calls,legacy?['/api/brief','brief.json']:['/api/brief'])
+  }
 })

@@ -34,7 +34,7 @@ export function validate(data,old) {
   const count=agenda.rows.length
   const sizes=status.check.sizes
   if (!count || count!==new Set(agenda.rows.map(a=>a.id)).size || count!==brief.total) throw Error('議案筆數或唯一性檢查失敗')
-  if (!brief.topics.length || !brief.calendarOK || !brief.sources.some(s=>s.ok)) throw Error('焦點、預報或全部新聞來源讀取失敗')
+  if (!Array.isArray(brief.focus?.events) || !brief.topics.length || !brief.calendarOK || !brief.sources.some(s=>s.ok)) throw Error('焦點、預報或全部新聞來源讀取失敗')
   const meetingKeys=validateSchedule(status.schedule,brief.meetings,old?.meetingKeys)
   if (old) {
     if (count<old.total || Object.keys(old.sizes).some(k=>!(sizes[k]>=old.sizes[k]*0.95)))
@@ -81,7 +81,7 @@ export async function publish(db,state,data,now) {
     await db.put(snapshotKey(id,name),raw)
   }
   const {total,annotated,differences,sizes}=status.check
-  const version={id,at,hashes,revised,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
+  const version={id,at,hashes,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     meetingKeys,committees:new Set(status.schedule.meetings.filter(m=>m.budget).map(m=>m.unit)).size,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
@@ -127,8 +127,8 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
   if (!state.retry || now.getTime()>=state.retry) {
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
-    // 舊版缺逐場核對資料或新聞收錄範圍縮小時，下一次排程就重算。
-    if (verifyOnly || !cur?.meetingKeys || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
+    // 舊版缺事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
+    if (verifyOnly || !cur?.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
       state.attemptedAt=at
       state.trigger=event.cron
       try {

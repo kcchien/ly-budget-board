@@ -12,6 +12,8 @@ async function getBrief() {
         if (!data.topics?.length) continue
         const [preview,focus]=await Promise.all([previewCalendar,previewFocus])
         if (focus?.events) data.focus={...focus,preview:true}
+        // 正式站切換版本時，排程尚未產生事件資料就先讀部署備份。
+        if (!previewCalendar && !Array.isArray(data.focus?.events)) continue
         if (preview?.coverage?.from===data.day && data.day===calendarDay() && !data.meetings.some(m=>'budget' in m)) {
           data.meetings=data.meetings.filter(m=>!preview.committees[m.unit]).concat(preview.meetings)
             .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))

@@ -5,8 +5,8 @@
 .pick { display: flex; align-items: center; gap: 1rem; padding: .65rem .4rem; border-bottom: 1px dashed var(--rule); line-height: 1.48 }
 .pick:last-child { border: 0 }
 .pick b { font-size: 1.25rem; font-weight: 850 }
-.pick span:last-child { margin-left: auto; font-size: 1.2rem }
-.pick small { text-wrap: balance }
+.pick > span:last-child { flex: none; margin-left: auto; font-size: 1.2rem }
+.pick b, .pick small { text-wrap: balance }
 .pick small, .entry small, .areas small { display: block; font-weight: 500 }
 .num { flex: none; white-space: nowrap; font: 950 2rem/1 system-ui; letter-spacing: -.07em; color: var(--rust) }
 .pick:first-child {

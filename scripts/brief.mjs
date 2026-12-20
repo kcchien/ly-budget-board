@@ -1,3 +1,4 @@
+import {makeFocus} from './focus.mjs'
 // 議題和關鍵字由編輯選定。一般新聞詞只用於標題，不反推某案有進度。
 export const areas = [
   ['home','居住與房價','building'], ['jobs','薪資與勞動','factory'],
@@ -93,6 +94,6 @@ export function makeBrief(agenda, news, calendar, now = new Date(), interest = {
     updates.push({...summary(a), label:group?.label})
     if (updates.length===8) break
   }
-  return {at:now.toISOString(),day:today,asOf,total:agenda.rows.length,areas,topics,updates,
+  return {focus:makeFocus(agenda,news,today,asOf,interest),at:now.toISOString(),day:today,asOf,total:agenda.rows.length,areas,topics,updates,
     sources:news?.sources || [],calendarOK:!!calendar,meetings}
 }

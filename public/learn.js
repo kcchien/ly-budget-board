@@ -59,6 +59,10 @@ function results() {
   const parent = $(q ? '#lookup' : '#lessons')
   if ($('#results').parentElement !== parent) parent.prepend($('#results'))
   if (q) {
+    for (const e of brief?.focus?.events || []) {
+      if ([e.label,...e.tags].some(s=>s.replace(/\s/g,'').includes(q) || q.includes(s)))
+        matches.push(`<a class="row" href="#topic/${e.id}">近期焦點・${esc(e.label)} →</a>`)
+    }
     for (const t of brief?.topics || []) {
       if ([t.label,t.question,...t.tags,...t.terms].some(word => word.includes(q) || q.includes(word)))
         matches.push(`<a class="row" href="#topic/${t.id}">議題・${esc(t.label)}（${t.total} 個案號） →</a>`)

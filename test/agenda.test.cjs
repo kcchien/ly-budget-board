@@ -84,3 +84,23 @@ test('同號預算已核對公務部分三讀，後續提示不能要求重新�
   assert.match(a.next,/公務部分已三讀/)
   assert.doesNotMatch(a.next,/排審/)
 })
+
+test('焦點與看板共用同一份公報核對，保留原議程日期，不能蓋掉新紀錄', async()=>{
+  const {reviewedDecision}=await import('../public/decisions.js')
+  const a={id:'212110273310000',session:6,type:'一般提案',title:'普發現金',units:[],proposers:[],
+    date:'2026-12-22',status:'排入院會(討論事項)'}
+  const newer={...a,date:'2026-12-23'}
+  const changed={...a,status:'撤案'}
+  api.prepareIssues({at:'2026-12-20T02:22:14Z',rows:[a,newer,changed]},api.board,reviewedDecision)
+  assert.equal(a.lane,2)
+  assert.equal(a.listing.date,'2026-12-22')
+  assert.equal(a.date,'2026-12-18')
+  assert.equal(a.future,false)
+  assert.equal(a.status,'通過先予動支')
+  assert.match(a.next,/發放公告/)
+  assert.equal(newer.review,undefined)
+  assert.equal(changed.review,undefined)
+  const html=api.flowTimeline([{日期:['2026-12-18','2026-12-22'],狀態:'排入院會'}],'2026-12-20',a.review)
+  assert.match(html,/議程 2026\/12\/22/)
+  assert.doesNotMatch(html,/預排/)
+})

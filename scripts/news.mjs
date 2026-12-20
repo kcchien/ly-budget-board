@@ -54,3 +54,15 @@ export async function collectNews(request = fetch, now = new Date()) {
     articles:results.flat().sort((a,b) => b.date.localeCompare(a.date)),
   }
 }
+
+// 來源通常只提供最新幾十篇。保留七天內曾讀到的標題，沿用前再檢查目前收錄範圍。
+export function newsWindow(news,previous=[]) {
+  const start=taipei.format(Date.parse(news.at)-6*86400000)
+  const end=taipei.format(Date.parse(news.at))
+  const byUrl=new Map()
+  for (const a of [...previous,...news.articles]) {
+    if (a.date>=start && a.date<=end && feeds.some(([name,,valid])=>a.name===name && valid.test(a.url)))
+      byUrl.set(a.url,a)
+  }
+  return [...byUrl.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3000)
+}

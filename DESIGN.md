@@ -55,7 +55,7 @@
 
 | 讀者想做什麼 | 先找這裡 | 必須看得見的內容 |
 | --- | --- | --- |
-| [找近期焦點](https://ly-budget-board.pages.dev/#home) | [front.css](public/front.css) 的 `.picks`、`.pick`，搭配 [front.js](public/front.js) | 第一題黑底橘色大編號，其他題目用虛線分列。題名用生活用語。下方寫日期與入選理由，標出「預排」或已核對的結果。保留整理時間與計分說明，排名不代表民意。點開事件先看白話提問、已知結果、仍待確認的事和原文，再看案號與分數。 |
+| [找近期焦點](https://ly-budget-board.pages.dev/#home) | [front.css](public/front.css) 的 `.picks`、`.pick`，搭配 [front.js](public/front.js) | 第一題黑底橘色大編號，其他題目用虛線分列。手機與大字模式的兩位編號不可拆行，讓題名與說明換行。題名用生活用語。下方寫日期與入選理由，標出「預排」或已核對的結果。保留整理時間與計分說明，排名不代表民意。點開事件先看白話提問、已知結果、仍待確認的事和原文，再看案號與分數。 |
 | [看一件議案](https://ly-budget-board.pages.dev/#agenda) | [agenda.js](public/agenda.js) 的 `issueCard()`、[agenda.css](public/agenda.css) 的 `.lane`、`.issue` | 類別、案名、狀態、提案與審查角色、日期、下一步。來源不同時明示待核對。完整案名與原件可從詳細資料取得。 |
 | [查程序與預算](https://ly-budget-board.pages.dev/#board) | [flow.css](public/flow.css) 的 `.issue-flow`、[app.js](public/app.js) 的 `timeline()` | 虛線串節點。議案紀錄日期用黑底白字，預排日期用淡橘底虛框。預算時間軸以空心菱形區分期限，文字也要寫明。 |
 | [找誰在審](https://ly-budget-board.pages.dev/#committees) | [app.js](public/app.js) 的 `progress()`、`agencyProgress()`、`scheduleHtml()` | 四段進度用勾、圓點與文字區分已走過、目前及後續。分開列各機關紀錄與排審日期。點機關看依據，點日期定位該場。 |

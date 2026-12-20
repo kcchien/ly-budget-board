@@ -1,6 +1,6 @@
 # 國會進行式｜從生活看懂立法院的法案與預算
 
-[開啟國會進行式](https://ly-budget-board.pages.dev/)　·　[資料健康狀態](https://ly-budget-board.pages.dev/#health)　·　[預覽下一版](https://beta.ly-budget-board.pages.dev/)　·　[核對資料來源](SOURCES.md)　·　[一起參與](#join)
+[開啟國會進行式](https://ly-budget-board.pages.dev/)　·　[資料健康狀態](https://ly-budget-board.pages.dev/#health)　·　[預覽下一版](https://beta.ly-budget-board.pages.dev/)　·　[核對資料來源](SOURCES.md)　·　[視覺規範](DESIGN.md)　·　[一起參與](#join)
 
 新聞說「審查完畢」，法律就改了嗎？同一筆預算被提議凍結，和最後真的不能動用，差在哪裡？
 
@@ -88,8 +88,10 @@
 
 **不用會寫程式。** 在 [GitHub Issues](https://github.com/kcchien/ly-budget-board/issues/new) 留下你卡住的那句話，或試著用自己的話改寫。教學現場也歡迎分享學生在哪一步開始有疑問，請先移除可辨識個人的資料。
 
+- **維運交接**　開發者和船長 Bot 統一在 [GitHub Issues](https://github.com/kcchien/ly-budget-board/issues) 溝通。開工前先搜尋，有相同需求就接續原討論，否則先開議題。寫明讀者遇到的問題與驗收條件，接手時留言，提交與合併請求引用編號。部署後回填站別、版本、測試、審查結果與下一步。只上 Beta 時先保持開啟。
 - **更正資料**　附上站別、畫面網址、看到的時間、原句、建議改法和原件頁碼。引用發言時，請列出發言者與日期。找不到原件也可以指出缺哪段依據。
 - **補上後續**　例如人行道案例，請提供同一計畫、路段與標案的公開驗收資料。單張照片無法確認經費來源。截圖請遮住住址、路人和私人關注項目。
+- **設計或修改畫面**　所有協作者與 AI Agent 都要先讀 [DESIGN.md](DESIGN.md)，沿用既有元件。要改變視覺風格，先更新這份規範，再修改程式與圖檔。
 - **貢獻程式或內容**　歡迎在 GitHub 建立分支副本（Fork），從上游的 `beta` 開始修改，再向 `beta` 提出合併請求（Pull Request，PR）。一次處理一個問題，說明如何驗證。改資料請一併更新 [SOURCES.md](SOURCES.md)，改畫面請附手機與桌面截圖。
 
 可從[修改紀錄](https://github.com/kcchien/ly-budget-board/commits/main/)追查內容變化，從[部署紀錄](https://github.com/kcchien/ly-budget-board/actions)查看發布結果。

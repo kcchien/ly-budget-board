@@ -33,3 +33,72 @@ test('未列會議與來源錯誤分開', async () => {
   const {collectCalendar} = await import('../scripts/calendar.mjs')
   await assert.rejects(collectCalendar(async () => new Response(null,{status:503})), /503/)
 })
+
+async function verified(change=()=>{}) {
+  const {committees,verifiedCalendar}=await import('../scripts/calendar.mjs')
+  const unit=committees[0]
+  const meeting=(day,id,content)=>({
+    會議單位:unit,會議名稱:'立法院內政委員會',會議事由:content,日期:'2026-12-'+day,
+    會議時間區間:'115/12/'+day+' 09:00-12:00',會議編號:id,委員會召集委員:'廖先翔委員',
+  })
+  const days=[meeting(21,'1','都市更新條例（僅詢答）'),
+    meeting(23,'2','115年度中央政府總預算解凍。二、116年度中央政府總預算案關於行政院部分。'),
+    meeting(23,'3','116年度中央政府總預算案（僅詢答）及（處理）')]
+  const meets=committees.map(會議單位=>({會議資料:[{會議單位,日期:'2026-11-12'}]}))
+  const html=Object.fromEntries(days.map(m=>[m.會議編號,
+    '<title>立法院內政委員會</title>115年12月'+m.日期.slice(-2)+'日 09:00-12:00【召集人：廖先翔委員】'+
+    '<span class="card-title fs-6 lh-base mb-3">'+m.會議事由+'</span>']))
+  const dataList=[row(18)]
+  change({days,meets,html,dataList})
+  meets[0].會議資料.push(...days)
+  return verifiedCalendar(async url=>{
+    const u=new URL(url)
+    if (u.hostname==='data.ly.gov.tw') return Response.json({dataList})
+    if (u.hostname==='v2.ly.govapi.tw') return Response.json({total:8,meets})
+    assert.equal(u.hostname,'ppg.ly.gov.tw')
+    return new Response(html[u.pathname.split('/')[3]])
+  },now)
+}
+
+test('議事網逐場核對，保留同日兩場和非預算議程，預算摘要不混入舊年度',async()=>{
+  const {schedule,meetings}=await verified()
+  assert.equal(schedule.coverage.verified,3)
+  const c=schedule.committees.內政委員會
+  assert.equal(c.count,2)
+  assert.equal(c.next.date,'2026-12-23')
+  assert.match(c.next.title,/116年度.*行政院/)
+  assert.doesNotMatch(c.next.title,/115年度/)
+  assert.match(meetings[2].title,/部分只問答/)
+  assert.equal(meetings[0].chair,'廖先翔')
+  assert.equal(meetings[0].budget,false)
+  assert.equal(schedule.committees.財政委員會.next,null)
+})
+test('拒絕漏列、重複、日期錯置、召集人或原文不符，不要求每週八組都有排審',async()=>{
+  for (const change of [
+    ({meets})=>meets.pop(), ({days})=>days.push(days[1]),
+    ({days})=>days[0].日期='2026-12-22',
+    ({days})=>days[0].委員會召集委員='李柏毅委員',
+    ({html})=>html[2]=html[2].replace('行政院','司法院'),
+    ({dataList})=>dataList.push({...row(24),meetingUnit:'內政委員會'}),
+  ]) await assert.rejects(verified(change))
+  const {validateSchedule}=await import('../scripts/calendar.mjs')
+  const before=await verified()
+  const keys=validateSchedule(before.schedule,before.meetings)
+  const empty=await verified(({days})=>days.length=0)
+  assert.deepEqual(validateSchedule(empty.schedule,[],['2026-12-18|內政委員會|2']),[])
+  assert.throws(()=>validateSchedule(empty.schedule,[],keys),/涵蓋/)
+  before.schedule.meetings.pop()
+  assert.throws(()=>validateSchedule(before.schedule,before.meetings),/涵蓋/)
+})
+test('財政混合議程指出哪些只問答、哪些進入處理，原文改變時不沿用註記', async()=>{
+  async function summary(agency) {
+    const {meetings}=await verified(({days,html})=>{
+      const content='116年度中央政府總預算案臺灣金融控股。（僅詢答）四、繼續審查116年度中央政府總預算案：（處理）(一)財政部'+agency+'及所屬、國有財產署。'
+      html[3]=html[3].replace(days[2].會議事由,content)
+      days[2].會議事由=content
+    })
+    return meetings[2].title
+  }
+  assert.match(await summary('關務署'),/臺灣金控等只問答，關務署、國產署等處理提案/)
+  assert.doesNotMatch(await summary('賦稅署'),/關務署/)
+})

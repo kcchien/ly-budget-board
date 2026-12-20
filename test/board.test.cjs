@@ -88,7 +88,8 @@ test('每位立委有獨立的立法院個人頁，公開帳號不重複且平�
     facebook: ['www.facebook.com'], instagram: ['www.instagram.com'], threads: ['www.threads.com'],
     youtube: ['www.youtube.com'],
     website: ['www.shesinging.tw','chiao.tw','www.pumashen.com','www.kuantingvision.com',
-      'hope-chiu2012.blogspot.com','juchunko.com','hung-mong-kai.vercel.app','www.jackylone.com.tw'],
+      'hope-chiu2012.blogspot.com','juchunko.com','hung-mong-kai.vercel.app','www.jackylone.com.tw',
+      'www.zenolai.tw','a-chun.tw','taichungway.tw','kochihen2026.tw','portaly.cc'],
   }
   const seen = new Set()
   assert.equal(members.length,113)
@@ -122,6 +123,7 @@ test('同案的多位委員、姓名異體字及前立委連往正確資料卡',
   for (const m of roster) {
     assert.equal(people.get(m.name).profile,m.profile)
     assert.ok(memberText(m.name).includes('data-member="'+m.name+'"'))
+    if (m.websiteLabel) assert.ok(socialLinks(m).includes(m.websiteLabel))
     for (const url of Object.values(m.links)) assert.ok(socialLinks(m).includes(url))
   }
   assert.equal(people.get('鄭天財Sra Kacaw'),people.get('鄭天財SraKacaw'))
@@ -130,4 +132,22 @@ test('同案的多位委員、姓名異體字及前立委連往正確資料卡',
   const html=memberText('委員張雅琳、許宇甄、鄭天財Sra Kacaw等人 <script>')
   assert.deepEqual([...html.matchAll(/data-member="([^"]+)"/g)].map(m=>m[1]),['張雅琳','許宇甄','鄭天財SraKacaw'])
   assert.ok(!html.includes('<script>'))
+})
+
+test('八組分項進度附查證日期與來源，經濟及財政區分逐案處理和詢答',()=>{
+  const {committees}=window.BOARD
+  assert.equal(committees.length,8)
+  for (const c of committees) {
+    assert.ok(c.progress.length>=2)
+    for (const [agency,stage,date,id] of c.progress) {
+      assert.ok(agency && stage)
+      assert.match(date,/^\d\d\/\d\d$/)
+      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+)$/)
+    }
+    if (['economy','finance'].includes(c.slug)) {
+      assert.equal(c.stageIdx,1)
+      assert.ok(c.progress.some(([,stage])=>stage.includes('問答')))
+      assert.ok(c.progress.some(([,stage])=>/決議|逐案討論/.test(stage)))
+    }
+  }
 })

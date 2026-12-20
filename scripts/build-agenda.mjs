@@ -1,4 +1,5 @@
 import {writeFile} from 'node:fs/promises'
+import {verifiedCalendar} from './calendar.mjs'
 import {collectAgenda} from './agenda.mjs'
 import {checksum, readPublicData} from './publication.mjs'
 
@@ -16,6 +17,10 @@ async function previewBackup() {
     return {name,bytes}
   }))
   for (const {name,bytes} of files) await writeFile('public/'+name+'.json',new Uint8Array(bytes))
+  // Beta 沒有背景排程。只在部署時核對一次，保留正式站原始回應與摘要。
+  const {schedule}=await verifiedCalendar()
+  await writeFile('public/calendar.json',JSON.stringify(schedule))
+  console.log('預覽排審',schedule.coverage)
   console.log('預覽備份沿用正式站',current.at,current.total,'議案')
 }
 
@@ -33,8 +38,7 @@ async function buildSnapshot() {
   // 靜態備份可在來源故障或本機預覽時使用。
   const {makeBrief} = await import('./brief.mjs')
   const {collectNews} = await import('./news.mjs')
-  const {collectCalendar} = await import('./calendar.mjs')
-  const [news,calendar] = await Promise.all([collectNews(),collectCalendar().catch(()=>null)])
+  const [news,calendar] = await Promise.all([collectNews(),verifiedCalendar()])
   const brief = makeBrief(data,news,calendar)
   console.log('議題', brief.topics.length, '新聞來源', brief.sources.filter(s=>s.ok).length, '預報', brief.meetings.length)
   await writeFile('public/brief.json',JSON.stringify(brief))

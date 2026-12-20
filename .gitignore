@@ -19,3 +19,4 @@ node_modules/
 *.log
 /public/agenda.json
 /public/brief.json
+/public/calendar.json

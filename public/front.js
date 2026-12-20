@@ -8,6 +8,13 @@ async function getBrief() {
         if (!res.ok) continue
         const data = await res.json()
         if (!data.topics?.length) continue
+        const preview=await previewCalendar
+        if (preview?.coverage?.from===data.day && data.day===calendarDay() && !data.meetings.some(m=>'budget' in m)) {
+          data.meetings=data.meetings.filter(m=>!preview.committees[m.unit]).concat(preview.meetings)
+            .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))
+          data.previewAt=preview.updatedAt
+          for (const t of data.topics) t.dates=data.meetings.filter(m=>t.terms.some(term=>m.title.includes(term)))
+        }
         data.backup = url==='brief.json'
         data.stale ||= !!res.headers.get('X-Agenda-Stale') || data.backup || Date.now()-Date.parse(data.at)>4*3600000
         brief = data
@@ -45,13 +52,13 @@ function briefEntry(a,note='') {
     ${issueLink(a.id,a.title)}<span>${esc(note || a.status)}</span></div>`
 }
 function meeting(m) {
-  return `<div class="entry"><small>${shortDay(m.date)} 週${weekDay(m.date)} ・ ${esc(m.unit)}${m.room?' ・ '+esc(m.room):''}</small>${namedSource(m.title,m.url,"會議預報")}</div>`
+  return `<div class="entry"><small>${shortDay(m.date)} 週${weekDay(m.date)} ${esc(m.time||'')} ・ ${esc(m.unit)}${m.room?' ・ '+esc(m.room):''}</small>${namedSource(m.title,m.url,"會議預報")}</div>`
 }
 function dayPicker(box,b) {
   const dates = [...new Set(b.meetings.map(m=>m.date))]
   box.innerHTML = `<div class="choices">${dates.map(d=>`<button data-date="${d}">${shortDay(d)}<br>週${weekDay(d)}</button>`).join('')}</div>
     <div id="dayList" aria-live="polite"></div>
-    <p class="note">${b.calendarOK?'只列抓到的預報，行程可能更動。':'暫時讀不到議程。'}${link('查立法院預報','https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135')}</p>`
+    <p class="note">${b.previewAt?'Beta 委員會預報核對於 '+localStamp(b.previewAt,true)+'。':''}${b.calendarOK?'預報可能更動，多日共用議程請查原文。':'暫時讀不到議程。'}${link('查立法院預報','https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135')}</p>`
   function choose(d) {
     $$('[data-date]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.date===d))
     $('#dayList').innerHTML = b.meetings.filter(m=>m.date===d).map(meeting).join('') || '<p>這一週查無預報。</p>'

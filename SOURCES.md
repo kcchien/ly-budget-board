@@ -22,7 +22,7 @@
 | 案號與分工 15 | 近期或預排案號各 2 分，最多 10 分。這些案號歷次交付委員會的不同名稱組合各 2.5 分，最多 5 分。聯席名稱算一組。 |
 | 讀者推薦 10 | 七天內每滿 10 次加 1 分，最多 10 分。只計主動按推薦的次數。私人關注不計分。 |
 
-- [議程](scripts/calendar.mjs)讀[立法院會議資訊第 42 號資料集](https://data.ly.gov.tw/getds.action?id=42)。按開會日期和會議編號去重。跨日共用議程時只列會議名稱，不指定某天討論哪案。預報可能缺漏或更動，請以[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄核對。
+- [議程](scripts/calendar.mjs)合併[立法院資料集 42](https://data.ly.gov.tw/getds.action?id=42)與 [LYAPI 會議](https://v2.ly.govapi.tw/meets?屆=11&會期=6&limit=1000)，以立法院議事暨公報資訊網逐場核對常設委員會。這些管道都源自立法院，不能當成獨立證詞。跨日共用議程不能證明某案在哪天討論，請對照[最新公告](https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135)和會後紀錄。
 - [新聞收錄原則](scripts/news.mjs)適用於自動更新、手動引用與教學案例。只收錄可追溯原始出處的報導，具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。來源有疑義時暫不收錄。新聞供讀者比較說法，議案進度以立法院紀錄為準。
 - 新聞摘要只列原題、來源、日期與原文連結。公視用更新時間，其他用發布時間。只取當次能讀到的近期標題，來源成功數以至少有一則有效標題計。各家提供的篇數與範圍不同，無法涵蓋整週所有報導。關鍵字配對可能漏列或誤配，新聞不能證實議案進度。
 - [排程](worker/cron.js)每三小時、跨日及每日 05:48 主動更新。失敗時可能沿用快取或[部署備份](scripts/build-agenda.mjs)。備份沒有讀者推薦分數。用首頁的整理日、議案擷取日與來源家數判讀。可直接查看 [正式站整理結果](https://ly-budget-board.pages.dev/api/brief) 的逐題分數、關鍵字、新聞與會議。
@@ -43,7 +43,7 @@
 
 **兩邊都查得到，說法也相同嗎？** 2026-12-19 將下方立法院資料集 20 的第 1 至 6 會期共 8,033 列，按案號保留較新會期、同會期第一筆，得到 7,780 個案號。當晚 LYAPI 收錄 25,812 個案號，其中包含上述所有案號。逐字比對有 7,547 筆相同。另 223 筆在資料集 20 為「審查完畢」，LYAPI 多標「(三讀)」。剩下 10 筆包括 7 筆「審查完畢」對「交付審查」、2 筆對「三讀」及 1 筆排入院會用詞差異。[程式](public/agenda.js)的 `statusCheck` 列出這 10 個案號的查核結果。兩個來源更新時間與分案口徑可能不同，查核並非即時，差異不代表任何一方出錯。
 
-執行 `node scripts/build-agenda.mjs` 產生部署備份。Beta 部署只讀取正式站 12 小時內的公開議案和焦點，核對兩份資料的版本與摘要後保留原擷取日。[議案資料介面](functions/api/agenda.js)讀取最近的發布版本，核對失敗時沿用前次快取或部署備份。資料日期代表本站擷取日，不能保證上游已登錄全部變動。預算專區的人工查核日另列。
+執行 `node scripts/build-agenda.mjs` 產生部署備份。Beta 部署讀取正式站 12 小時內的公開議案和焦點，核對兩份資料的版本與摘要後保留原擷取日，另核對委員會預報。[議案資料介面](functions/api/agenda.js)讀取最近的發布版本，核對失敗時沿用前次快取或部署備份。資料日期代表本站擷取日，不能保證上游已登錄全部變動。預算專區的人工查核日另列。
 
 <a id="bills"></a>
 
@@ -109,7 +109,7 @@
 ## 人物、政黨與民間評鑑
 
 - [委員名單](public/members.json)按內政、外交及國防、經濟、財政、教育及文化、交通、司法及法制、社會福利及衛生環境分組，各有 13、15、14、14、14、14、14、15 人。姓名去重後 113 人。這份第 11 屆第 6 會期名單沒有附每人當時的原始頁面快照。與立法院核對時發現[陳雪生](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46820)應為國民黨、[陳超明](https://www.ly.gov.tw/Pages/List.aspx?nodeid=46822)應為無黨籍，兩人對調仍會得到國民黨 52、民進黨 51、民眾黨 8、無黨籍 2。新版已一併修正名單與席次圖。表決規則見[立法院職權行使法第 6 條](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0020058)。
-- 立委個人頁對照[立法院第 11 屆名單](https://www.ly.gov.tw/Pages/List.aspx?nodeid=109)，選區和離職日對照 [LYAPI 立委資料](https://v2.ly.govapi.tw/legislators?屆=11&limit=200)。社群與網站由公開專頁、政黨網站、維基百科和 Wikidata 等尋找線索，逐頁比對公開名稱、簡介或交叉連結。每人每平台選列一個可辨識的公開頁面，排除私人帳號、後援會和單篇貼文。為減少不必要的聯絡，不列即時通訊帳號或加入好友連結。連結及整理日期見名單的 `links` 和 `checkedAt`，不隨議案排程更新。空白代表尚未核實，收錄不代表平台認證或替貼文背書。[回報錯誤或補充來源](https://github.com/kcchien/ly-budget-board/issues/new)。
+- 立委個人頁對照[立法院第 11 屆名單](https://www.ly.gov.tw/Pages/List.aspx?nodeid=109)，選區和離職日對照 [LYAPI 立委資料](https://v2.ly.govapi.tw/legislators?屆=11&limit=200)。社群與網站由公開專頁、政黨網站、維基百科和 Wikidata 等尋找線索，逐頁比對公開名稱、簡介或交叉連結。每人每平台選列一個可辨識的公開頁面，排除私人帳號、後援會和單篇貼文。為減少不必要的聯絡，不列即時通訊帳號或加入好友連結。競選網站與連結專頁依頁面自述、對應的公開社群或活動內容比對，於名錄和個人卡片分別標示。連結及整理日期見名單的 `links` 和 `checkedAt`，不隨議案排程更新。空白代表尚未核實，收錄不代表平台認證或替貼文背書。[回報錯誤或補充來源](https://github.com/kcchien/ly-budget-board/issues/new)。
 - [召委選舉報導](https://www.cna.com.tw/news/aipl/202610080048.aspx)可對照 16 席召委分布與[各委員會資料](public/data.js)。召委、所屬機關、進度摘要與人工列出的日期都不由排程更新。不能用召委黨籍推斷單一議程延後的原因。
 - 公督盟評鑑採第 11 屆**第 5 會期**。先看[評鑑辦法](https://drive.google.com/drive/folders/1ZxQi3fZ8F2UYrwVYb1gIHJhVD0_0Q5PQ)、[成績表](https://docs.google.com/spreadsheets/d/1PtXbWdKCogDTm8hz3v13vRarEB9S4-o_/edit)、[10 月 7 日公布資料及附件五](https://ccw.org.tw/index.php/news/20261007)與[10 月 16 日說明](https://ccw.org.tw/news/20261016)。平均口頭質詢率 85.01%、法案及預算審查率 70.12% 與 4 名待觀察名單均屬公督盟評鑑。獲獎資格另有條件，不能只靠分數還原 30 名獲獎者。已依[公督盟評鑑原圖](https://ccw.org.tw/uploads/2026年/十月/第十一屆第五會期立委評鑑結果.jpg)核對 30 名，包括舊版漏列的財政委員會李坤城、郭國文、賴惠員。
 - [國防爭議段落](public/index.html)的舊圖表列國民黨 510 案、民進黨 86 案、民眾黨 35 案，合計 631 案。這只驗證了加法。對照[批評報導](https://www.cna.com.tw/news/aipl/202612030333.aspx)與[馬文君回應](https://www.cna.com.tw/news/aipl/202612040124.aspx)，266 案、擬減列約 50.2 億、凍結約 458.6 億應按發言者與提案階段閱讀。初審凍結 215.8 億、減列 1.84 億、保留 40 案及政黨歸屬仍缺逐筆對照。要重算需取得提案單編號、科目、主提與連署、撤併案、初審決定及院會結果。新版移除分黨比較圖，整體數字採[12 月 14 日初審報導](https://news.ltn.com.tw/news/politics/breakingnews/5672641)的約數。
@@ -130,8 +130,11 @@
 ## 官方資料涵蓋範圍
 
 1. **提案狀態**。[資料集 20 第 6 會期範例](https://data.ly.gov.tw/odw/ID20Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&billName=&billOrg=&billProposer=&billCosignatory=&fileType=json)。第 11 屆從第 6 會期往第 1 會期查，同案號保留較新會期的第一筆，對照 LYAPI 進度，另取 10 個固定案號顯示在預算專區。本次共命中 11 列，114 年度總預算同號出現在第 2 會期第 1、7 次，狀態與檔案相同。新案和新會期需改程式才會納入。
-2. **排審**。[資料集 42](https://data.ly.gov.tw/odw/ID42Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&coChairman=&attendLegislator=&fileType=json)共 157 列。要求 `meetingUnit` 完全符合八個委員會之一，兩段議程合併後同時含「116年度」及「總預算」。取 `meetingDateDesc` 開頭的民國年月日，多日會議只看首日。摘要最多取 72 個字元再加省略號。當日歸入過去，顯示最近一次與下一次，沒有確認開會結果。命中 15 列，內政 10、外交及國防 3、社福及衛環 2，其餘各 0。例外可查[財政委員會 12 月 23 日議程](https://ppg.ly.gov.tw/ppg/sittings/2026121897/details?meetingDate=115%2F12%2F23)，自動結果的 0 筆無法證明沒有排審。新版另列人工補查連結，不改動自動筆數。
-3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。會議編號不代表開會日期，排審另查資料集 42。
+2. **排審**。從台北當天起算七天，按日期、委員會、會議編號核對。第 11 屆第 6 會期 LYAPI 逐日會議須取得整批，八組在會期內都要有紀錄。以固定網址回查立法院議事網的標題、開會日期與時段、議程全文及有列出的召集人和地點。兩者不符、[資料集 42](https://data.ly.gov.tw/getds.action?id=42)有未核對場次、同場重複或排程發現前版還未過期的場次消失，就暫停更新。取消會議也可能觸發，須查原公告。兩邊都沒列的會議仍可能漏掉。休會時不強求八組都有預算議程。
+   - 以「116年度中央政府總預算」或「116年度總預算」連續文字辨識，忽略空白。只列有文字依據的場次，其他年度解凍案不計。例見[內政 12 月 21 日](https://ppg.ly.gov.tw/ppg/sittings/2026121789/details?meetingDate=115%2F12%2F21)與[12 月 23 日](https://ppg.ly.gov.tw/ppg/sittings/2026121792/details?meetingDate=115%2F12%2F23)。排進議程不代表已審完。資料未取得、過期與查無排審分開標示。
+   - [Beta 議程](https://beta.ly-budget-board.pages.dev/calendar.json)只在部署時核對一次。正式站已有逐場核對的資料時，Beta 優先顯示正式站資料。公開 API、焦點評分與健康頁沿用正式站，沒有第二份背景排程。2026 年 12 月 20 至 26 日核對 25 場常設委員會會議，20 場列有 116 年度總預算，非委員會會議另計。
+   - 各卡分項是 2026 年 12 月 20 日整理的選例。點機關可查原始議程及已上傳的議事錄，國防部另附報導。進度條概括部分機關所處的階段，不能當作全組完成比例。例見[農業部](https://ppg.ly.gov.tw/ppg/sittings/2026102923/details?meetingDate=115%2F11%2F05)、[國發會](https://ppg.ly.gov.tw/ppg/sittings/2026112663/details?meetingDate=115%2F12%2F02)的議事錄及[金管會附屬單位與稅務機關分日議程](https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=56731&pid=269834)。程式不從預報自動判定結果。
+3. **涵蓋範圍**。[資料集 46](https://data.ly.gov.tw/odw/ID46Action.action?term=11&sessionPeriod=06&sessionTimes=&meetingTimes=&fileType=json)共 2,599 列，案名含「116年度中央政府總預算」的 4 列是相關文件。會議編號不代表開會日期，排審另依上列規則核對。
 
 排程不查總統令，也不更新卡片分組、圖表、評鑑、教學題或政黨摘要。
 
@@ -160,7 +163,7 @@ for (const [name, value] of Object.entries(schedule.committees)) {
 JS
 ```
 
-本次輸出為 `案號數 10 與正式站不同 []`，八個委員會筆數也一致。若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
+若出現差異，先核對兩次抓取時間與上游原文。相同只表示用同一組規則能重算出站上數字，仍須另查原件。
 
 <a id="practice"></a>
 

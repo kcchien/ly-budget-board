@@ -6,13 +6,17 @@ export class SourceError extends Error {
   }
 }
 
-export async function readJSON(request, url, source) {
+export const readJSON = (request,url,source) => read(request,url,source,'json')
+export const readText = (request,url,source) => read(request,url,source,'text')
+
+async function read(request, url, source, format) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const signal = AbortSignal.timeout(attempt ? 30000 : 20000)
     let reason
     try {
-      const response = await request(url, {signal})
-      if (response.ok) return await response.json()
+      const response = await request(url, {signal,headers:format==='text' ?
+        {'User-Agent':'LyBudgetBoard/1.0 (https://github.com/kcchien/ly-budget-board; public data audit)'} : undefined})
+      if (response.ok) return await response[format]()
       const status = response.status
       reason = 'HTTP ' + status
       await response.body?.cancel()

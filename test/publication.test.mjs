@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {tick,checkChanges,validate,notify,verify} from '../worker/cron.js'
+import {committees} from '../scripts/calendar.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {alerts,serve,nextRun,indexKey,snapshotKey} from '../scripts/publication.mjs'
 
 const start=Date.parse('2026-12-19T21:48:00Z')
 const data=()=>({
   agenda:{rows:[{id:'1',status:'交付審查'}],at:new Date(start).toISOString()},
-  status:{items:{'1':'交付審查'},schedule:{committees:{}},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
+  status:{items:{'1':'交付審查'},schedule:{coverage:{expected:0,verified:0,sourceRows:100},meetings:[],
+    committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
   brief:{topics:[{}],sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
 })
 function sandbox() {
@@ -319,4 +321,19 @@ test('健康頁只摘要最近一次異常，跨日和多次重試都要等到�
   const pending=await render([])
   assert.match(pending,/正在核對/)
   assert.doesNotMatch(pending,/已恢復/)
+})
+
+test('舊版沒有逐場核對資料時立即更新一次，零場議程仍維持正常更新間隔',async()=>{
+  const {run,map}=sandbox()
+  await run(0)
+  const old=await run(2)
+  delete old.current.meetingKeys
+  map.set(indexKey,JSON.stringify(old))
+  const updated=await run(4)
+  assert.notEqual(updated.current.id,old.current.id)
+  assert.deepEqual(updated.current.meetingKeys,[])
+  await run(6)
+  const idle=await run(8,()=>assert.fail('重複擷取'))
+  assert.equal(idle.current.id,updated.current.id)
+  assert.ok(idle.current.verified)
 })

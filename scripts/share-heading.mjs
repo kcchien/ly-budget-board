@@ -11,6 +11,6 @@ export const fitsShareHeading=value=>supportedShareText(value) && Array.from(val
 export const agendaCategory=type=>supportedShareText(type) && Array.from(type).length<=22?type:'議案'
 export function shareHeading(kind,title,type) {
   if (fitsShareHeading(title)) return title
-  if (kind==='agenda') return agendaCategory(type)+'｜完整案名請見原文'
-  return (kind==='committees'?'委員會':'預算教學卡')+'｜完整名稱請見原文'
+  if (kind==='agenda') return agendaCategory(type)+'｜完整案名請見詳情'
+  return (kind==='committees'?'委員會':'預算教學卡')+'｜完整名稱請見詳情'
 }

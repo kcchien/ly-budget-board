@@ -49,7 +49,7 @@ function socialLinks(m) {
     const label = key==='website' && m.websiteLabel ? esc(m.websiteLabel) : baseLabel
     const url = m.links?.[key]
     if (!url?.startsWith('https://')) return ''
-    return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 的 ${label}（另開分頁）"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}<small aria-hidden="true">↗</small></a>`
+    return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(m.name)} 的 ${label}（另開分頁）"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a>`
   }).join('')
   return items ? `<div class="social">${items}</div>` : '<span class="note">尚未核實公開帳號，可點姓名查立法院資料。</span>'
 }
@@ -89,14 +89,14 @@ function renderDirectory() {
   })
   $('#dirCount').textContent = rows.length ? `找到 ${rows.length} 位立委` : '找不到符合的立委，試試清除篩選。'
   $('#dirRows').innerHTML = rows.map(m=>`<li>
-    <div>${personButton(m.name,m.party)}<div class="note">${esc(m.party)} ・ ${esc(m.committee.short)}</div></div>
+    <div>${personButton(m.name,m.party)}<div class="note metadata"><span>${esc(m.party)}</span><span>${esc(m.committee.short)}</span></div></div>
     <span class="district">${esc(m.district)}</span>${socialLinks(m)}
   </li>`).join('')
 }
 function issueLink(id,title) {
   const label = memberText(title)
-  return label === esc(title) ? `<a href="#agenda/${id}">${label} →</a>`
-    : `<b>${label} <a href="#agenda/${id}">看議案 →</a></b>`
+  return label === esc(title) ? `<a href="#agenda/${id}">${label}</a>`
+    : `<b>${label} <a href="#agenda/${id}">看議案</a></b>`
 }
 function namedSource(title,url,label) {
   // 一般新聞只在頭銜能對上的地方連到資料卡。

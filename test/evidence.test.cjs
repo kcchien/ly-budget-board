@@ -16,7 +16,7 @@ test('不須作答即可閱讀同一筆預算的身分、決議編號與四種�
   const html = ctx.main.innerHTML
   for (const text of ['115 年度', '內政部國土管理署及所屬', '業務費', '內政部主管第 2 項新增決議（六）', '311110241590000', '2026-12-21']) assert.ok(html.includes(text), text)
   for (const text of ['已交報告：已核實函送紀錄', '同意解凍：已核實得以動支紀錄', '確實支出：未核實', '達到成效：未核實']) assert.ok(html.includes(text), text)
-  assert.ok(!html.includes('hidden'))
+  assert.doesNotMatch(html, /<(?:section|article|details|div|p)\b[^>]*\shidden(?:[\s=>])/)
   assert.ok(html.includes('#case/walk'))
   assert.ok(html.includes('#freezes'))
 })

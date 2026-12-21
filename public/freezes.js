@@ -8,7 +8,7 @@ function freezeCard(c) {
   const record = c.record || 'https://ppg.ly.gov.tw/ppg/PublicationOfficialGazettes/download/communique1/final/pdf/' + c.minutes + '.pdf#page=' + c.page
   return `<section class="freeze-case" data-case="${esc(c.slug)}">
     <div class="line"><h2>${esc(c.name)}</h2><b>決議凍結 ${esc(c.amount)}</b></div>
-    <p><b>${c.year} 年度・${esc(c.agency)}</b>｜${esc(c.frozenScope)}</p>
+    <div class="metadata"><b>${c.year} 年度</b><b>${esc(c.agency)}</b><span>${esc(c.frozenScope)}</span></div>
     <p>${esc(c.use)}</p>
     <dl class="news-amounts">
       <div><dt>為什麼凍結？</dt><dd>${esc(c.issue)}</dd></div>
@@ -17,10 +17,10 @@ function freezeCard(c) {
     </dl>
     <p class="note">${c.slug === 'uniform' ? '軍服金額採陸軍報告，案名未列金額，須讀原件核對。' : ''}後續紀錄查到 2026 年 12 月 19 日；未核實個別支出或最終成效。</p>
     <div class="case-links">
-      ${link('立法院・決議摘要第 ' + c.issuePage + ' 頁（PDF）', c.pdf + '#page=' + c.issuePage)}
-      ${link(c.record?.endsWith('.doc') ? '立法院・後續公報（Word，約 26 MB）' : `立法院・後續紀錄（PDF${c.size ? '，約 ' + c.size + ' MB' : ''}）`, record)}
-      ${link('立法院・議案 ' + c.bill, 'https://ppg.ly.gov.tw/ppg/bills/' + c.bill + '/details')}
-      <a href="#case/${esc(c.slug)}">換你審這一案 →</a>
+      ${link('立法院：決議摘要第 ' + c.issuePage + ' 頁（PDF）', c.pdf + '#page=' + c.issuePage)}
+      ${link(c.record?.endsWith('.doc') ? '立法院：後續公報（Word，約 26 MB）' : `立法院：後續紀錄（PDF${c.size ? '，約 ' + c.size + ' MB' : ''}）`, record)}
+      ${link('立法院：議案 ' + c.bill, 'https://ppg.ly.gov.tw/ppg/bills/' + c.bill + '/details')}
+      <a href="#case/${esc(c.slug)}">換你審這一案</a>
     </div>
   </section>`
 }
@@ -28,7 +28,7 @@ function freezeCard(c) {
 function showFreezes() {
   const cases = window.budgetCases
   main.innerHTML = `<article>
-    <a class="back" href="#home">← 回首頁</a>
+    <a class="back" href="#home"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回首頁</a>
     <h1>115 年度凍結案例清單</h1>
     <p class="lead">哪些錢曾被凍結？查金額、理由與解除條件。</p>
     <div class="case-note">
@@ -44,12 +44,12 @@ function showFreezes() {
     </div>
     <p id="freezeCount" role="status"></p>
     <div id="freezeRows"></div>
-    <p><a href="#board/115-general">查 115 年度總預算 →</a>　<a href="#case/walk">試審預算 →</a></p>
+    <p><a href="#board/115-general">查 115 年度總預算</a>　<a href="#case/walk">試審預算</a></p>
   </article>`
   const agency = $('#freezeAgency'), order = $('#freezeOrder')
   function render() {
     const rows = selectFreezes(cases, agency.value, order.value)
-    $('#freezeCount').textContent = `顯示 ${rows.length} / ${cases.length} 案・${agency.value || '全部機關'}・${order.value === 'asc' ? '金額由小到大' : '金額由大到小'}`
+    $('#freezeCount').textContent = `顯示 ${rows.length} / ${cases.length} 案：${agency.value || '全部機關'}：${order.value === 'asc' ? '金額由小到大' : '金額由大到小'}`
     $('#freezeRows').innerHTML = rows.map(freezeCard).join('') || '<p>沒有符合的案例，請重設篩選。</p>'
   }
   agency.onchange = order.onchange = render

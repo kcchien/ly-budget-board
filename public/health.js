@@ -69,7 +69,7 @@ async function loadHealth() {
     healthUnavailable=!published
     showUpdateTime()
     const warning=issues.length>0
-    banner.innerHTML=warning?'<a href="#health">資料更新提醒 ・ '+esc(issues[0])+' →</a>':''
+    banner.innerHTML=warning?'<a href="#health">資料更新提醒，'+esc(issues[0])+'</a>':''
     if (!visible) return
     const heading=!c?'暫無可用資料':warning?'請留意更新狀況':c.verified?'資料已更新並完成核對':'資料已更新，正在核對'
     const recovery=!warning && c?.verified && lastRecovery(log)
@@ -98,7 +98,7 @@ async function loadHealth() {
       <details><summary>查看最近的更新紀錄（${log.length} 筆）</summary>
       <p>最多保留最近 24 筆。「讀回相符」代表網站上的資料與發布版本一致。</p>
       <div class="audit-log">${log.map(e=>`<div><time>${localStamp(e.at)}</time><b>${esc(e.event)}</b><span>${esc(e.detail)}</span></div>`).join('')||'尚無紀錄。'}</div></details>
-      <div class="line"><a href="#home">← 回首頁</a>${link('核對方法與限制',docs+'#health')}</div>`
+      <div class="line"><a href="#home"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回首頁</a>${link('核對方法與限制',docs+'#health')}</div>`
     if (!c) return
     async function differences(extra,page=0) {
       const list=$('#diffList')
@@ -117,7 +117,7 @@ async function loadHealth() {
         const size=10
         function show(n,focus) {
           const from=n*size
-          list.innerHTML=rows.slice(from,from+size).map(x=>`<div class="entry">${issueLink(x.id,x.title||'查閱原案')}<small>案號 ${x.id}</small><span>立法院 ・ ${esc(x.status)}</span>LYAPI ・ ${esc(x.other)}</div>`).join('')||'這一類沒有差異。'
+          list.innerHTML=rows.slice(from,from+size).map(x=>`<div class="entry">${issueLink(x.id,x.title||'查閱原案')}<small>案號 ${x.id}</small><span>立法院，${esc(x.status)}</span>LYAPI，${esc(x.other)}</div>`).join('')||'這一類沒有差異。'
           if (rows.length>size) {
             list.insertAdjacentHTML('beforeend',`<div class="line"><button id="prevDiff" ${n===0?'disabled':''}>上一頁</button>第 ${n+1} / ${Math.ceil(rows.length/size)} 頁<button id="nextDiff" ${from+size>=rows.length?'disabled':''}>下一頁</button></div>`)
             $('#prevDiff').onclick=()=>show(n-1,true)
@@ -145,9 +145,9 @@ async function loadHealth() {
     published=null
     healthUnavailable=true
     showUpdateTime()
-    banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態 →</a>'
+    banner.innerHTML='<a href="#health">無法確認更新時間，請查資料狀態</a>'
     if (visible) {
-      box.innerHTML='<p>暫時查不到更新狀態，請一分鐘後再回來。</p><a href="#home">← 回首頁</a>'
+      box.innerHTML='<p>暫時查不到更新狀態，請一分鐘後再回來。</p><a href="#home"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回首頁</a>'
     }
   }
 }

@@ -5,7 +5,6 @@
 .pick { display: flex; align-items: center; gap: 1rem; padding: .65rem .4rem; border-bottom: 1px dashed var(--rule); line-height: 1.48 }
 .pick:last-child { border: 0 }
 .pick b { font-size: 1.25rem; font-weight: 850 }
-.pick > span:last-child { flex: none; margin-left: auto; font-size: 1.2rem }
 .pick b, .pick small { text-wrap: balance }
 .pick small, .entry small, .areas small { display: block; font-weight: 500 }
 .num { flex: none; white-space: nowrap; font: 950 2rem/1 system-ui; letter-spacing: -.07em; color: var(--rust) }
@@ -21,7 +20,6 @@
 .pick:first-child b { font-size: clamp(1.6rem, 2.45vw, 2.25rem); display: block }
 .pick:first-child strong { color: var(--paper); font-size: 1.1rem; display: block; margin: .3rem 0 .8rem; font-weight: 500 }
 .pick:first-child small { color: #ff995e }
-.pick:first-child span:last-child { position: absolute; right: 7%; top: 6%; font-size: 2rem }
 .pick:hover b, .entry:hover b { text-decoration: underline; text-decoration-color: var(--orange) }
 .credit { margin-top: .8rem }
 .digest { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; margin: 2.5rem 0 }
@@ -108,3 +106,7 @@ main.wrap {padding-top:0}
   .time-zone {display:none}
   #updateTime {gap:0 .3rem}
 }
+
+.pick > span {min-width:0}
+.meeting-meta {display:grid;gap:.15rem;font-size:.94rem;color:#514e47}
+.entry .meeting-meta span {font:inherit;color:inherit}

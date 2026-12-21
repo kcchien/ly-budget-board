@@ -73,8 +73,8 @@ const signals = [
 let issueTopic, agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
 function issueTime(a) {
   if (a.review) return '院會決議 '+a.date
-  if (a.timing) return '公務預算・' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
-  if (a.late) return '曾逾審查期限・審查已結束'
+  if (a.timing) return '公務預算：' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
+  if (a.late) return '曾逾審查期限：審查已結束'
   if (!a.date) return '日期待查'
   if (a.future) return '預排 ' + a.date
   if (a.age !== null) return '距上次紀錄 ' + a.age + ' 天'
@@ -128,7 +128,7 @@ function issueCard(a) {
   const compare = median && a.age !== null ? '同類同進度案件，距上次紀錄的中位數為 ' + median.days + ' 天' : ''
   const mismatch = statusCheck(a)
   return `<article class="issue" data-issue="${a.id}" tabindex="-1">
-    <button class="issue-kind" aria-label="查看議案 ${esc(a.review?.label || a.title.slice(0,50))}">${esc(issueTypeName(a.type))}<span aria-hidden="true">↗</span></button>
+    <button class="issue-kind" aria-label="查看議案 ${esc(a.review?.label || a.title.slice(0,50))}">${esc(issueTypeName(a.type))}</button>
     <b class="issue-title">${memberText(a.review?.label || a.title)}</b>
     <span class="issue-status">${mismatch ? '來源不同，待核對' : esc(a.status)}</span>
     <span class="issue-role"><small>提出</small><span>${issueOrg(a)}</span></span>
@@ -136,7 +136,7 @@ function issueCard(a) {
     ${decidingBody(a)==='立法院院會' && role!=='院會' ? '<span class="issue-role"><small>拍板</small>立法院院會</span>' : ''}
     ${reviewContacts(a,B.committees).map(c => `<span class="issue-leads"><small>${c.short}召委</small> ${c.conveners.map(([name,p])=>personButton(name,p)).join(' ')}</span>`).join('')}
     <span class="issue-clock ${a.late ? 'late' : a.future ? 'planned' : ''}">${issueTime(a)}
-      ${(a.room || a.age !== null) ? `<small>${[a.age !== null || a.timing || a.late ? a.date : '',a.room].filter(Boolean).map(esc).join('・')}</small>` : ''}
+      ${(a.room || a.age !== null) ? `<small>${[a.age !== null || a.timing || a.late ? a.date : '',a.room].filter(Boolean).map(value=>'<span>'+esc(value)+'</span>').join('')}</small>` : ''}
       ${compare ? `<small>${compare}</small>` : ''}</span>
     <span class="issue-step">${mismatch?'點開比對兩邊進度，查院會議事錄':a.next}</span>
   </article>`
@@ -147,7 +147,7 @@ function renderIssues() {
   const session = $('#issueSession').value
   const stage = $('#issueStage').value
   const order = $('#issueOrder').value
-  $('#topicFilter').innerHTML = issueTopic ? `<p><a href="#topic/${issueTopic.id}">← ${esc(issueTopic.label)}</a> ・ 只看相關案號　<a href="#agenda">顯示全部議題</a></p>` : ''
+  $('#topicFilter').innerHTML = issueTopic ? `<p><a href="#topic/${issueTopic.id}"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> ${esc(issueTopic.label)}</a>，只看相關案號　<a href="#agenda">顯示全部議題</a></p>` : ''
   const matches = agenda.rows.filter(a => (!issueTopic || (issueTopic.ids ? issueTopic.ids.includes(a.id) : ['法律案','中央政府總預算案','條約案'].includes(a.type) && issueTopic.terms.some(term=>a.title.includes(term)))) &&
     (!type || a.type === type) &&
     (!session || String(a.session) === session) && (!stage || String(a.lane) === stage) &&
@@ -172,7 +172,7 @@ function renderIssues() {
     if (!items.length) return ''
     return `<div class="lane"><div class="lane-heading">${stamp(icon)}<div><h2>${title}</h2><small>${hint}</small></div><b>${items.length.toLocaleString()}</b></div>
       ${items.slice(0,issueLimit).map(issueCard).join('')}
-      ${items.length > issueLimit ? `<button data-more="${i}">再看 ${Math.min(8,items.length-issueLimit)} 筆 ↓</button>` : ''}</div>`
+      ${items.length > issueLimit ? `<button data-more="${i}">再看 ${Math.min(8,items.length-issueLimit)} 筆</button>` : ''}</div>`
   })
   $('#lanes').innerHTML = columns.join('') || '<p>這組條件找不到議案。請重設篩選或換個關鍵字。</p>'
 }
@@ -188,7 +188,7 @@ function initIssues(data, warning, backup=false, review) {
   agenda.stale=!!warning
   agenda.backup=backup
   showUpdateTime()
-  $('#agendaInfo').innerHTML = `${warning}第 11 屆・LYAPI 收錄 ${data.rows.length.toLocaleString()} 個案號・${localStamp(agenda.at,true)} 擷取　${link('進度怎麼算',docs+'#agenda')}`
+  $('#agendaInfo').innerHTML = `${warning}第 11 屆：LYAPI 收錄 ${data.rows.length.toLocaleString()} 個案號：${localStamp(agenda.at,true)} 擷取　${link('進度怎麼算',docs+'#agenda')}`
   const types = [...new Set(data.rows.map(a => a.type))].sort()
   $('#issueType').innerHTML = '<option value="">所有類別</option>' + types.map(t => `<option value="${esc(t)}">${esc(issueTypeName(t))}</option>`).join('')
   const sessions = [...new Set(data.rows.map(a => a.session))].sort((a,b)=>b-a)
@@ -303,12 +303,12 @@ function issueDrawer(id) {
   const related = B.bills.filter(b => b.billNo === id)
   const mismatch=statusCheck(a)
   const watch = '議案 ' + id + ' ' + a.title.slice(0,42) + (a.title.length > 42 ? '…' : '')
-  openDrawer(`<p class="kicker">${esc(issueTypeName(a.type))}・${session}</p>
+  openDrawer(`<p class="kicker">${esc(issueTypeName(a.type))}：${session}</p>
     <h2 id="drawerTitle" class="issue-name">${memberText(a.review?.label || a.title.slice(0,84))}${!a.review && a.title.length > 84 ? '…' : ''}</h2>
     ${a.review || a.title.length > 84 ? `<details><summary>完整案名</summary>${memberText(a.title)}</details>` : ''}
     <p class="note">案號 ${id}　${original}</p>
     <div class="issue-focus">${a.review
-      ? `<b>${issueTime(a)}・${esc(a.status)}</b><p>${esc(a.review.answer)}</p><p>下一步　${esc(a.next)}</p>${link('立法院院會紀錄（公報初稿）',a.review.decision.url)}`
+      ? `<b>${issueTime(a)}：${esc(a.status)}</b><p>${esc(a.review.answer)}</p><p>下一步　${esc(a.next)}</p>${link('立法院院會紀錄（公報初稿）',a.review.decision.url)}`
       : mismatch
       ? `<b>兩邊紀錄不同，待核對</b><p>${mismatch}</p><p>${link('比對方法',docs+'#health')}</p>`
       : `<b>${esc(a.status)}</b><strong>${issueTime(a)}</strong><p>下一步　${a.next}</p>`}</div>
@@ -318,12 +318,12 @@ function issueDrawer(id) {
       ${unit && unit !== handler ? `<dt>分工紀錄</dt><dd>${esc(unit)}</dd>` : ''}
       <dt>誰能拍板</dt><dd>${decidingBody(a)}</dd>
       <dt>提案日期</dt><dd>${a.start ? (a.start > agenda.asOf ? '預排 ' : '') + esc(a.start) : '待查'}</dd>
-      <dt>${a.review?'議程所列日期':a.future ? '預排日期' : '進度紀錄'}</dt><dd>${esc(a.listing?.date || a.date || '日期待查')}・${esc(a.latest || '單位未列')}${a.room ? '・' + esc(a.room) : ''}</dd>
+      <dt>${a.review?'議程所列日期':a.future ? '預排日期' : '進度紀錄'}</dt><dd><span>${esc(a.listing?.date || a.date || '日期待查')}</span><span>${esc(a.latest || '單位未列')}</span>${a.room ? '<span>地點：' + esc(a.room) + '</span>' : ''}</dd>
     </dl>
     <p class="note">${timingNote(a)}</p>
-    <div class="actions"><button data-watch="${esc(watch)}"></button><button data-share-kind="agenda" data-share-id="${id}" aria-expanded="false">分享這件議案</button><button id="copyIssue">複製本案網址</button></div>
+    <div class="actions"><button data-watch="${esc(watch)}"></button><button data-share-kind="agenda" data-share-id="${id}" aria-expanded="false">分享這件議案</button><button id="copyIssue">複製議案詳情連結</button></div>
     <div id="issueCopied" role="status"></div>
-    ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title} →</a>`).join('') : ''}
+    ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title}</a>`).join('') : ''}
     ${contactList(a)}
     <div id="issueFlow"></div>
     <p class="note">清單擷取於 ${localStamp(agenda.at,true)}（台灣時間），個案另向 LYAPI 查詢，兩者可能有時間差。黨籍依第 11 屆第 6 會期名單。提案與主持會議都不代表個人能決定進度。</p>`)
@@ -332,7 +332,7 @@ function issueDrawer(id) {
     const url = location.origin+'/share/agenda/'+id
     try {
       await navigator.clipboard.writeText(url)
-      target.textContent = '已複製本案網址。'
+      target.textContent = '已複製議案詳情連結。'
     } catch { target.textContent = url }
   }
   showFlow($('#issueFlow'),id,new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'}),a.review)

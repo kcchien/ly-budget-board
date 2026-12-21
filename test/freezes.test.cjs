@@ -51,7 +51,7 @@ test('篩選、排序、重設事件更新結果與可讀筆數，重設還原�
   el['#freezeAgency'].value = '退輔會'
   el['#freezeAgency'].onchange()
   assert.deepEqual(order(), ['doctor', 'care'])
-  assert.match(el['#freezeCount'].textContent, /2 \/ 5 案・退輔會/)
+  assert.match(el['#freezeCount'].textContent, /2 \/ 5 案：退輔會/)
   el['#freezeOrder'].value = 'asc'
   el['#freezeOrder'].onchange()
   assert.deepEqual(order(), ['care', 'doctor'])

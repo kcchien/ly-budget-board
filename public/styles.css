@@ -1561,7 +1561,7 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .committee-seats .note { margin-bottom: 0 }
 .committee-entry > button { width: 100%; min-height: 46px }
 .committee-entry .filter-count { display: flex; flex-wrap: wrap; gap: .25rem 1rem }
-.committee-schedule { border-bottom: 2px solid var(--ink) }
+.committee-schedule { border-bottom: 0 }
 .committee-schedule .budget-dates { margin-top: 0 }
 .committee-schedule > p:first-child { margin-top: 0 }
 .committee-schedule .note { margin-bottom: 0 }
@@ -1590,3 +1590,16 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 #actGrid a svg { flex: 0 0 18px }
 @media (max-width: 59em) { #actGrid { grid-template-columns: 1fr } }
 #actGrid .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 }
+
+/* 圖章與篩選分開：導覽保留橘底圖章，評鑑以會期章辨識。 */
+#jumpCommittee button { display: inline-flex; align-items: center; gap: .4rem }
+#jumpCommittee .seal { width: 1.6em; height: 1.6em; flex: none; margin: 0 }
+#jumpCommittee .seal svg { width: 1.2em; height: 1.2em }
+#committeeList .c-head h3 .seal { display: inline-grid; width: 1.6em; height: 1.6em; vertical-align: middle; margin: 0 .4em .2em 0 }
+#committeeList .c-head h3 .seal svg { width: 1.2em; height: 1.2em }
+.badge.ccw-medal { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; padding: 0; border: 2px solid currentColor; border-radius: 50%; line-height: 1; vertical-align: middle }
+.member { white-space: normal }
+
+.ccw-examples { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-bottom: 1rem }
+.ccw-examples > span { display: inline-flex; align-items: center; gap: .4rem; max-width: 100% }
+.ccw-examples .badge { flex: none; margin-left: 0 }

@@ -35,3 +35,16 @@ test('正式受理、旁聽、觀看與民間團體明示不同限制，聯絡�
   assert.match(html,/href="mailto:ccw@ccw.org.tw">ccw@ccw.org.tw/)
   assert.ok(!/<form|<button/.test(html))
 })
+
+test('旁聽只列會務科辦公窗口，保留團體資格、文件與期限限制',()=>{
+  const html=render()
+  const block=html.match(/<section aria-label="立法院議事處會務科">([\s\S]*?)<\/section>/)[1]
+  for(const text of ['民眾團體','不據此推定個人旁聽資格','申請前先電洽','三個上班日前','申請表及名冊','02-2358-5112','國會參訪']) assert.ok(block.includes(text),text)
+  assert.match(block,/href="tel:\+886223585738">會務科 02-2358-5738/)
+  assert.ok(!block.includes('tel:+886223585858'))
+  assert.ok(!block.includes('nodeid=147'))
+  assert.ok(!/小姐|先生/.test(block))
+  for(const [,attrs,content] of html.matchAll(/<a ([^>]+)>([\s\S]*?)<\/a>/g)) {
+    if(attrs.includes('href="https:')) assert.match(content,/<svg[^>]+aria-hidden="true"/)
+  }
+})

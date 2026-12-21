@@ -1,3 +1,9 @@
+$('#closeDataGuide').onclick=()=>{
+  const guide=$('#dataGuide')
+  guide.open=false
+  guide.querySelector('summary').focus()
+}
+
 function localStamp(value,full=false) {
   const date=new Date(value)
   if (value==null || !Number.isFinite(date.getTime())) return '尚無紀錄'

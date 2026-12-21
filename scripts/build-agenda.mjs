@@ -1,3 +1,4 @@
+import './build-share.mjs'
 import {writeFile} from 'node:fs/promises'
 import {verifiedCalendar} from './calendar.mjs'
 import {collectAgenda} from './agenda.mjs'

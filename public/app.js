@@ -276,14 +276,15 @@ ${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個�
 ${b.slug === '116-general' ? '<p>' + link('主計總處・歲入歲出第 1 頁', totals) + '</p>' : ''}
 ${b.refs.map(([label, href]) => '<p>' + link(label, href) + '</p>').join('')}
 <p>${link('逐案對照與限制', docs + '#bills')}</p>
+<button data-share-kind="board" data-share-id="${b.slug}" aria-expanded="false">分享這張預算卡</button>
 <button id="copyBill">複製本案網址</button><p role="status" id="copied"></p>`)
   $('#copyBill').onclick = async () => {
     const feedback = $('#copied')
     try {
-      await navigator.clipboard.writeText(url.href)
+      await navigator.clipboard.writeText(location.origin+'/share/board/'+b.slug)
       feedback.textContent = '已複製本案網址。'
     } catch {
-      feedback.textContent = url.href
+      feedback.textContent = location.origin+'/share/board/'+b.slug
     }
   }
 }
@@ -400,8 +401,17 @@ function committeeDrawer(c) {
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
 <div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
+<button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享這個委員會</button>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；分項進度整理於 ${B.reviewedAt}。點各項可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
+$('#drawer').addEventListener('close', () => {
+  if ($('#drawer').open || !location.hash.startsWith('#committees/')) return
+  const slug=location.hash.split('/')[1]
+  history.replaceState(null,'','#committees')
+  const card=$('#c-'+slug)
+  card?.focus({preventScroll:true})
+  card?.scrollIntoView({block:'nearest'})
+})
 function memberDrawer(name,day) {
   const m = people.get(name)
   if (!m) {

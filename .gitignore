@@ -21,3 +21,5 @@ node_modules/
 /public/brief.json
 /public/focus.json
 /public/calendar.json
+
+/public/share-catalog.json

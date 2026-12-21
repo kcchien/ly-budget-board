@@ -1348,6 +1348,10 @@ h1:focus {
 .reviewers button { padding: .55rem; gap: 6px }
 #drawer h3 { margin-top: 1.3em }
 #drawer .close { z-index: 2 }
+#drawer[open] {display:flex;flex-direction:column;overflow:hidden}
+#drawer .close {position:static;float:none;align-self:flex-end;flex:none}
+#drawerNotice {flex:none}
+#drawerBody {min-height:0;overflow:auto;overscroll-behavior:contain}
 #drawer .nums span { font-size: .96rem }
 .events { padding: 0; list-style: none }
 .events li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem }

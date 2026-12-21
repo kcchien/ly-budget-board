@@ -42,6 +42,7 @@ function openDrawer(html) {
   dlg.setAttribute('aria-labelledby', 'drawerTitle')
   if (!dlg.open) dlg.showModal()
   dlg.scrollTop = 0
+  $('#drawerBody').scrollTop = 0
   $('#drawerClose').focus()
 }
 $('#drawerClose').onclick = () => $('#drawer').close()

@@ -294,6 +294,17 @@ $('#drawer').addEventListener('close', () => {
   document.activeElement.closest('[data-bill]')?.scrollIntoView({block:'nearest'})
 })
 /* committees */
+const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+function agencyReviewList(c) {
+  return `<section class="agency-reviews"><h4>各機關的預算審到哪了？</h4><p class="note review-context"><span>僅列部分機關，未列出的進度待查。</span><span>整理日期 <time datetime="${esc(B.committeeReviewedAt)}">${esc(B.committeeReviewedAt)}</time></span></p>${c.progress.map(([agency,,date,id,review])=>{
+    const scheduled = review?.kind === 'scheduled'
+    const day = '2026-' + date.replace('/','-')
+    const stage = !scheduled && Number.isInteger(review?.stage) && review.stage >= 0 && review.stage < STAGES.length ? review.stage : null
+    const label = scheduled ? (day < calendarDay() ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : STAGES[stage]
+    const url = review?.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date))
+    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${stage === null ? '' : progress(stage)}${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
+  }).join('')}</section>`
+}
 let SCHEDULE = null
 const meetingList = 'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135'
 const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})
@@ -301,21 +312,15 @@ const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/
 const previewCalendar = location.hostname.endsWith('.ly-budget-board.pages.dev')
   ? fetch('/calendar.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
   : null
-function agencyProgress(c) {
-  return `<div class="agency-list"><div class="agency-key"><b>各機關審到哪？</b><small>部分機關・${B.reviewedAt.slice(5).replace('-','/')} 整理</small></div>
-  ${c.progress.map(([agency,stage,date,id])=>{
-    const url = id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date)
-    const source=id.startsWith('https:')?'新聞報導':'立法院'
-    return `<a class="agency-row" href="${url}" target="_blank" rel="noopener"><strong>${agency}</strong><span>${stage}</span><time datetime="2026-${date.replace('/','-')}">${date} ↗<small>${source}</small></time></a>`
-  }).join('')}</div>`
-}
 function scheduleHtml(c,full=false) {
   const schedule=SCHEDULE
   const today=calendarDay()
   const unit=schedule?.committees?.[c.name]
   const span=schedule?.coverage
-  if (!unit || !span || today>span.to || today<span.from)
-    return `<p class="note">尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+  if (!unit || !span || today>span.to || today<span.from) {
+    const missing = `<p class="note">尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+    return full ? missing : `<div class="budget-dates" role="group" aria-label="預算排審日期"><b>預算排審日期</b>${missing}</div>`
+  }
   const items=schedule.meetings.filter(m=>m.unit===c.name && m.date>=today)
   const budgets=items.filter(m=>m.budget)
   const outdated=!schedule.ok || Date.now()-Date.parse(schedule.updatedAt)>4*3600000
@@ -323,8 +328,8 @@ function scheduleHtml(c,full=false) {
   const empty=budgets.length?'':outdated?'無法確認排審。':`截至 ${shortDay(span.to)}，已公布的議程未列本年度總預算。`
   if (!full) {
     const dates=[...new Set(budgets.map(m=>m.date))]
-    return `<div class="budget-dates">${hint?'<small>'+hint+'</small>':''}<b>預算排審</b>
-      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}">${shortDay(d)} <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
+    return `<div class="budget-dates" role="group" aria-label="預算排審日期">${hint?'<small>'+hint+'</small>':''}<b>預算排審日期</b>
+      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}"><time datetime="${d}">${shortDay(d)}</time> <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
   }
   return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>
     ${items.map(m=>`<div class="sitting" data-sitting="${m.date}">
@@ -373,14 +378,15 @@ function renderCommittees() {
     .map((c) => {
       const ms = MEMBERS[c.slug] || []
       return `<article class="card committee" tabindex="-1" id="c-${c.slug}">
- <div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.icon]}</svg></span><h3>${c.name}</h3></div>
- <p class="status">${c.status}</p>${progress(c.stageIdx)}
+ <div class="c-head"><h3>${c.name}</h3><button class="watch committee-watch" data-watch="${c.name}" aria-label="關注${c.name}" aria-pressed="false">${bookmark}<span>關注</span></button></div>
+ <p class="committee-description">${c.money}</p>
  <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
- <p>${c.money}</p>${agencyProgress(c)}${scheduleHtml(c)}<div>${partyBar(ms)}</div>
- <div class="roster" hidden>
+ <div class="committee-seats"><b>全體委員 ${ms.length} 人</b>${partyBar(ms)}</div>
+ <div class="committee-entry"><button data-committee="${c.slug}">委員與議程</button><p class="filter-count note" hidden></p><div class="roster" hidden>
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
- </div>
- <div class="actions"><button data-committee="${c.slug}">看 ${ms.length} 位委員與議程 →</button><button class="watch" data-watch="${c.name}">關注</button></div></article>`
+ </div></div>
+ <div class="committee-schedule">${scheduleHtml(c)}<p class="note">排定不代表已審，請再看會後紀錄。</p></div>
+ ${agencyReviewList(c)}</article>`
     })
     .join('')
   applyMemberFilter()
@@ -395,14 +401,14 @@ function backToBill() {
 function committeeDrawer(c) {
   const ms = MEMBERS[c.slug] || []
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
-<p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
-<p>${c.money}</p>${agencyProgress(c)}
+<p>${c.money}</p>
+<div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
-<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div>${agencyReviewList(c)}
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享這個委員會</button>
-<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；分項進度整理於 ${B.reviewedAt}。點各項可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
+<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）。點來源可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
 $('#drawer').addEventListener('close', () => {
   if ($('#drawer').open || !location.hash.startsWith('#committees/')) return
@@ -480,7 +486,11 @@ function applyMemberFilter() {
   $('#memberResult').textContent = q || partyFilter ? `找到 ${shown} 位委員` : ''
   $$('#committeeList .committee').forEach((card) => {
     card.querySelector('.roster').hidden = !q && !partyFilter
-    const any = [...card.querySelectorAll('.member')].some((b) => b.style.display !== 'none')
+    const count = [...card.querySelectorAll('.member')].filter(b => b.style.display !== 'none').length
+    const tally = card.querySelector('.filter-count')
+    tally.hidden = !q && !partyFilter
+    tally.innerHTML = `<span>符合篩選 ${count} 人</span><span>全體 ${card.querySelectorAll('.member').length} 人</span><span>席次條列全體。</span>`
+    const any = count > 0
     card.style.display = any ? '' : 'none'
     $('#jumpCommittee [data-jump="'+card.id.slice(2)+'"]').hidden=!any
   })
@@ -535,38 +545,42 @@ function compare(index) {
 }
 demoButtons.forEach((b, i) => b.onclick = () => compare(i))
 compare(2)
-/* participation */
+/* participation: source links and review date belong to each receiving channel. */
 const ACT = [
-  [
-    '審查中',
-    '直接找立委陳情',
-    '找選區立委、審該預算的委員會委員與召委、或各黨團，透過服務處、電話、信箱、社群陳情。範例寫法：「116年度國防部某筆經費編列X億元，我認為問題在……，希望委員在審查時要求……」。具體金額加理由，比泛泛反對有用。',
-  ],
-  [
-    '正式管道',
-    '向立法院請願',
-    '依請願法檢具請願書，委員會負責審查人民請願書。但請願不具拘束力，多函轉相關機關參考，比較像留下正式紀錄。',
-  ],
-  [
-    '表達意見',
-    '公聽會與旁聽',
-    '委員會審查得舉行公聽會，發言多由邀請，可向召委推薦人選或提交書面意見。院會有民眾旁聽席可申請；平常可用IVOD盯排審現場。',
-  ],
-  [
-    '行政端',
-    '公共政策網路參與平臺',
-    '提議60天內5,000份附議成案，權責機關必須公開回應。範圍限行政院所屬機關，管不到立法院；適合要求部會說明或調整計畫。',
-  ],
-  ['違法失職', '監察院與審計部', '公務員違法失職向監察院陳情；預算執行與決算問題向審計部反映。'],
-  [
-    '長期監督',
-    '公民評鑑與選舉',
-    '公民監督國會聯盟做立委評鑑，民眾可參與公民評鑑質詢影片。最後手段是選舉與罷免；預算事項不在公投範圍內。',
-  ],
+  {tag:'審查中', title:'直接找立委陳情', intro:'先說清楚年度、機關、案號與希望改變的事，再找選區立委、審查委員、召委或黨團。', groups:[
+    {name:'立法院與立委辦公室', text:'站內名錄協助找人；公開辦公室電話與服務處以立法院個人頁為準。陳情不等於委員已提案或承諾採納。', links:[['立委名錄','#directory'],['審查委員與召委','#committees'],['立委服務處','https://www.ly.gov.tw/Pages/List.aspx?nodeid=109'],['黨團窗口','https://www.ly.gov.tw/Pages/List.aspx?nodeid=125']]},
+  ]},
+  {tag:'正式管道', title:'向立法院請願', intro:'請願須提出請願書，寫明請願事項、理由與法定資料並簽章，依官方說明以書面函寄。', groups:[
+    {name:'立法院收文窗口', text:'郵寄：100220 臺北市中正區中山南路 1 號，立法院收。請願不保證採納，也不能直接改變預算；一般電子郵件不能代替此書面程序。', links:[['請願送件方式','https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37529'],['請願審查程序','https://www.ly.gov.tw/Pages/List.aspx?nodeid=152']]},
+    {name:'立法院總機', text:'不確定收件或應備文件時，請總機轉請願收文承辦單位。這是查詢電話，並非電話請願。', links:[['02-2358-5858','tel:+886223585858'],['總機與地址來源','https://www.ly.gov.tw/Pages/List.aspx?nodeid=130']]},
+  ]},
+  {tag:'表達意見', title:'公聽會、旁聽與影音', intro:'表達意見、進場旁聽和觀看影音是三種不同的參與方式。', groups:[
+    {name:'公聽會主辦委員會', text:'到會議區選「公聽會」，開啟該場公告與開會通知單，再向通知單上的承辦窗口詢問書面意見或出席方式。各場規定不同，沒有全院統一的意見送件表單，也不保證可發言。', links:[['公聽會公告','https://ppg.ly.gov.tw/ppg/#section-2'],['委員會聯絡窗口','https://www.ly.gov.tw/Pages/List.aspx?nodeid=126']]},
+    {name:'立法院議事處會務科', text:'官方說明適用民眾團體，不據此推定個人旁聽資格。申請前先電洽會務科安排時間，於三個上班日前附申請表及名冊，以傳真或備函申請。傳真：02-2358-5112。官方說明連到的預約頁實為國會參訪，請勿當作旁聽申請入口。', links:[['旁聽申請說明','https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37540'],['會務科 02-2358-5738','tel:+886223585738']]},
+    {name:'立法院 IVOD', text:'直播與隨選影音供觀看、核對發言，不受理請願、陳情或旁聽申請。', links:[['會議影音','https://ivod.ly.gov.tw/']]},
+  ]},
+  {tag:'行政端', title:'要求行政機關回應', intro:'公共政策提議與個別陳情分開辦理。先選擇你希望機關處理的事項。', groups:[
+    {name:'公共政策網路參與平臺', text:'提議須先檢核，進入附議後 60 天內達 5,000 份才成案。範圍限行政院及所屬機關業務，不能要求立法院表決；成案須回應，不代表政策必定實施。提議、附議須依平臺完成登入與驗證。', links:[['提議入口','https://join.gov.tw/idea/propose/search'],['附議中的提議','https://join.gov.tw/idea/index'],['提議範圍','https://join.gov.tw/faq/detail/c80465b3-b1d0-463d-b09f-d5c22aa9163c']]},
+    {name:'主管機關首長信箱', text:'由「找首長」選主管機關，再依該信箱的受理範圍與驗證程序陳情。不是在提議留言區留言就完成陳情。', links:[['各部會陳情信箱','https://join.gov.tw/govcontact/index']]},
+  ]},
+  {tag:'違法失職', title:'向監察或審計機關陳情', intro:'依問題性質選受理機關，具體敘明事實與證據。受理不代表已認定違法。', groups:[
+    {name:'監察院', text:'針對公務人員違法失職或政府機關行為提出陳情；私人糾紛不屬監察對象。網路陳情須註冊及驗證信箱；有保密需求時，官方建議改用書面或親至受理中心。入口可能要求網站驗證，無法開啟時可郵寄至 100216 臺北市忠孝東路一段 2 號監察院收，需保密請加註「保密」。', links:[['監察院陳情信箱','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/desc'],['受理範圍與保密方式','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/descConfirm']]},
+    {name:'審計部', text:'「全民監督」受理政府財務效能不彰、財務違法失職及其他財務監督事項；須於 120 小時內點選確認信。審計法令諮詢及興革意見請改用該頁所列「審計建言」。', links:[['審計部全民監督','https://www.audit.gov.tw/p/423-1000-6.php?Lang=zh-tw'],['信箱諮詢 02-2392-7799','tel:+886223927799']]},
+  ]},
+  {tag:'長期監督', title:'公民參與與選務資訊', intro:'民間監督與政府選務由不同機構辦理。', groups:[
+    {name:'公民監督國會聯盟（民間團體）', text:'志工招募頁提供倡議與影音等參與方式；評鑑參與及招募梯次請向公督盟確認。這不是政府受理窗口。', links:[['公督盟志工參與','https://ccw.org.tw/donation/volunteer'],['02-2367-1571','tel:+886223671571'],['ccw@ccw.org.tw','mailto:ccw@ccw.org.tw']]},
+    {name:'中央選舉委員會（政府機關）', text:'查選舉、罷免表單與選務聯絡資訊；實際資格、期限及送件窗口依各項公告辦理。瀏覽資訊不等於完成登記或連署。', links:[['中選會選務服務','https://web.cec.gov.tw/central/menu/6']]},
+  ]},
 ]
-$('#actGrid').innerHTML = ACT.map(
-  (a) => `<div class="card"><p class="kicker">${a[0]}</p><h3>${a[1]}</h3><p>${a[2]}</p></div>`,
-).join('')
+function actLink([label, href]) {
+  const external = href.startsWith('https:')
+  return `<a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}${external ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg><span class="sr-only">（另開分頁）</span>' : ''}</a>`
+}
+$('#actGrid').innerHTML = ACT.map((a, i) => `<article class="card" aria-labelledby="act-title-${i}">
+  <p class="kicker">${a.tag}</p><h2 id="act-title-${i}">${a.title}</h2><p>${a.intro}</p>
+  ${a.groups.map(g => `<section aria-label="${g.name}"><h3>${g.name}</h3><p>${g.text}</p><ul>${g.links.map(link => `<li>${actLink(link)}</li>`).join('')}</ul></section>`).join('')}
+  <p class="note">來源：上列機構原始頁。最後查核 <time datetime="2026-12-21">2026-12-21</time>。</p>
+</article>`).join('')
 /* subscriptions via Pages Functions + KV */
 const storage = {
   get(key) {
@@ -615,9 +629,14 @@ function renderSubs() {
     : '<li>還沒有關注項目。點開生活議題或議案就能加入。</li>'
   $$('[data-watch]').forEach((b) => {
     const active = mySubs.includes(b.dataset.watch)
-    b.textContent = active ? '取消關注' : '關注'
+    if (b.classList.contains('committee-watch')) {
+      b.innerHTML = bookmark + '<span>' + (active ? '已關注' : '關注') + '</span>'
+      b.setAttribute('aria-label', (active ? '取消關注' : '關注') + b.dataset.watch)
+      // 同步期間保留鍵盤焦點；toggleWatch 的 pending 檢查阻擋重複送出。
+      b.setAttribute('aria-disabled', pending)
+    } else b.textContent = active ? '取消關注' : '關注'
     b.setAttribute('aria-pressed', active)
-    b.disabled = pending
+    b.disabled = pending && !b.classList.contains('committee-watch')
   })
 }
 async function loadSubs() {

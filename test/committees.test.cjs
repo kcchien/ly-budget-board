@@ -95,7 +95,7 @@ test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=
   vm.runInNewContext(code+'\nrenderCommittees()',{
     $:s=>els[s],B:{committees:[B.committees[0]]},MEMBERS:{interior:[{name:'甲',party:'民進黨'}]},
     calendarNote:()=>'',bookmark:'',conveners:()=>'',partyBar:()=>'',memberName:()=>'',ccwBadge:()=>'',
-    scheduleHtml:()=>'',agencyProgress:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{}
+    scheduleHtml:()=>'',agencyReviewList:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{}
   })
   const html=els['#committeeList'].innerHTML
   assert.match(html,/<button data-committee="interior">委員與議程<\/button>/)
@@ -144,3 +144,34 @@ test('資料範圍與整理日期分行，不以間隔點排版',()=>{
   assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-21">2026-12-21<\/time>/)
   assert.doesNotMatch(html,/[・·｜]/)
 })
+function renderViews(c) {
+  const els={'#calendarNote':{},'#committeeList':{}}
+  let drawer
+  const listCode=app.slice(app.indexOf('function renderCommittees()'),app.indexOf('function backToBill()'))
+  const drawerCode=app.slice(app.indexOf('function committeeDrawer('),app.indexOf("$('#drawer').addEventListener('close'",app.indexOf('function committeeDrawer(')))
+  vm.runInNewContext(stages+'\n'+review+'\n'+listCode+'\n'+drawerCode+'\nrenderCommittees();committeeDrawer(c)',{
+    c,B:{...B,committees:[c]},MEMBERS:JSON.parse(fs.readFileSync('public/members.json','utf8')),
+    $:s=>els[s],openDrawer:html=>{drawer=html},backToBill:()=>'',ICONS:{},bookmark:'',
+    conveners:()=>'',partyBar:()=>'',memberName:n=>n,ccwBadge:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{},
+    calendarNote:()=>'',scheduleHtml:()=>'<h3>開會預報</h3>',calendarDay:()=> '2026-12-21',
+    esc:String,check:'✓',dotSvg:'●',link:(label,url)=>`<a href="${url}">${label}</a>`
+  })
+  return {list:els['#committeeList'].innerHTML,drawer}
+}
+for (const c of B.committees) for (const row of c.progress.filter(r=>r[4]?.kind==='scheduled')) {
+  test(row[0]+'的列表與詳情共用紀錄，保留排定事項、日期及來源而不回讀舊結果',()=>{
+    const {list,drawer}=renderViews(c)
+    const agency=render([row]).match(/<div class="agency-review">[\s\S]*<\/div><\/section>/)[0].replace(/<\/section>$/,'')
+    assert.ok(list.includes(agency))
+    assert.ok(drawer.includes(agency))
+    assert.ok(drawer.includes('預定，結果待查'))
+    assert.doesNotMatch(drawer,/這次只問答|已逐案討論|先前整理|原整理|class="status"/)
+    const records=drawer.indexOf('class="agency-reviews"')
+    assert.ok(drawer.indexOf('全體委員（')<drawer.indexOf('id="drawerSchedule"'))
+    assert.ok(drawer.indexOf('id="drawerSchedule"')<records)
+    assert.doesNotMatch(drawer.slice(0,records),/class="progress"/)
+    assert.ok(drawer.includes('data-member="'))
+    assert.ok(drawer.includes('data-share-kind="committees"'))
+    assert.ok(drawer.includes('data-watch="'+c.name+'"'))
+  })
+}

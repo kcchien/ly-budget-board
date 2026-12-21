@@ -312,15 +312,6 @@ const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/
 const previewCalendar = location.hostname.endsWith('.ly-budget-board.pages.dev')
   ? fetch('/calendar.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
   : null
-function agencyProgress(c, listing=false) {
-  if (listing) return agencyReviewList(c)
-  return `<div class="agency-list"><div class="agency-key"><b>各機關審到哪？</b><small>部分機關・${B.reviewedAt.slice(5).replace('-','/')} 整理</small></div>
-  ${c.progress.map(([agency,stage,date,id])=>{
-    const url = id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date)
-    const source=id.startsWith('https:')?'新聞報導':'立法院'
-    return `<a class="agency-row" href="${url}" target="_blank" rel="noopener"><strong>${agency}</strong><span>${stage}</span><time datetime="2026-${date.replace('/','-')}">${date} ↗<small>${source}</small></time></a>`
-  }).join('')}</div>`
-}
 function scheduleHtml(c,full=false) {
   const schedule=SCHEDULE
   const today=calendarDay()
@@ -395,7 +386,7 @@ function renderCommittees() {
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
  </div></div>
  <div class="committee-schedule">${scheduleHtml(c)}<p class="note">排定不代表已審，請再看會後紀錄。</p></div>
- ${agencyProgress(c,true)}</article>`
+ ${agencyReviewList(c)}</article>`
     })
     .join('')
   applyMemberFilter()
@@ -410,14 +401,14 @@ function backToBill() {
 function committeeDrawer(c) {
   const ms = MEMBERS[c.slug] || []
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
-<p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
-<p>${c.money}</p>${agencyProgress(c)}
+<p>${c.money}</p>
+<div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
-<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div>${agencyReviewList(c)}
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享這個委員會</button>
-<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；分項進度整理於 ${B.reviewedAt}。點各項可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
+<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）。點來源可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
 $('#drawer').addEventListener('close', () => {
   if ($('#drawer').open || !location.hash.startsWith('#committees/')) return

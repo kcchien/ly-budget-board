@@ -3,10 +3,12 @@ const assert=require('node:assert/strict')
 const vm=require('node:vm')
 const fs=require('node:fs')
 function context() {
-  const c=vm.createContext({Date,TextEncoder,URL,Blob,setTimeout,calendarDay:()=> '2026-12-21',brief:null,
+  const handlers={}
+  class Clock extends Date {constructor(...args){super(...(args.length?args:['2026-12-21T08:00:00Z']))}static now(){return Date.parse('2026-12-21T08:00:00Z')}}
+  const c=vm.createContext({Date:Clock,handlers,AbortSignal,TextEncoder,URL,Blob,setTimeout,calendarDay:()=> '2026-12-21',brief:null,
     esc:s=>String(s||'').replaceAll('<','&lt;').replaceAll('"','&quot;'),weekDay:()=> '一',localStamp:s=>s,
     link:(t,u)=>`<a href="${u}">${t}</a>`,namedSource:(t,u)=>`<a href="${u}">${t}</a>`,
-    document:{addEventListener(){}}})
+    document:{addEventListener:(type,handler)=>{handlers[type]=handler}}})
   vm.runInContext(fs.readFileSync('public/meetings.js','utf8'),c)
   return c
 }
@@ -46,4 +48,54 @@ test('議題使用完整議程配對，沒有結果與來源失敗分開，始�
  assert.match(c.topicMeetings(b,['別的法']),/沒有配對到場次/)
  assert.match(c.topicMeetings({...b,calendarOK:false},['別的法']),/來源暫時無法讀取/)
  assert.match(c.topicMeetings(b,[]),/查全部官方預報/)
+})
+
+test('來源失敗但仍有未來場次時保留查核入口、警示且禁止下載',()=>{
+ const c=context(),b={at,calendarOK:false,stale:false,meetings:[m]}
+ assert.match(c.meeting(m,{...b,calendarOK:true}),/data-meeting-calendar=/)
+ for(const state of [b,{...b,calendarOK:undefined},{...b,calendarOK:true,backup:true},{...b,calendarOK:true,stale:true}]) {
+  const html=c.topicMeetings(state,['都更'])
+  assert.doesNotMatch(html,/data-meeting-calendar=/)
+  assert.match(html,/官方預報與附件/)
+  assert.match(html,/來源暫時無法讀取|資料可能過期/)
+ }
+ assert.match(c.topicMeetings(b,['都更']),/保留資料僅供查核，不提供提醒下載/)
+})
+test('下載當下重新核對來源狀態，不接受畫面先前產生的按鈕',()=>{
+ const c=context(),button={dataset:{meetingCalendar:encodeURIComponent(JSON.stringify({m,at}))}}
+ c.brief={at,calendarOK:false}
+ c.handlers.click({target:{closest:()=>button}})
+ assert.equal(button.disabled,true)
+ assert.match(button.textContent,/來源狀態未確認/)
+})
+test('過期資料依台北目前七天篩選，邊界外不冒充本週場次',()=>{
+ const c=context(),b={at,stale:true,calendarOK:true,meetings:['2026-12-20','2026-12-21','2026-12-27','2026-12-28'].map(date=>({...m,date,title:'都更 '+date}))}
+ const html=c.topicMeetings(b,['都更'])
+ assert.match(html,/2026-12-21 至 2026-12-27/)
+ assert.match(html,/都更 2026-12-21/)
+ assert.match(html,/都更 2026-12-27/)
+ assert.doesNotMatch(html,/都更 2026-12-20|都更 2026-12-28|data-meeting-calendar=/)
+ assert.match(c.topicMeetings({...b,meetings:[b.meetings[0]]},['都更']),/資料可能過期/)
+})
+test('實際讀取路徑把來源失敗標頭、靜態備份與 calendarOK 轉為禁止提醒',async()=>{
+ for(const mode of ['source-failed','header','backup']) {
+  const c=context()
+  vm.runInContext(fs.readFileSync('public/front.js','utf8'),c)
+  c.previewCalendar=null;c.showUpdateTime=()=>{}
+  c.fetch=async url=>url==='/api/brief' && mode==='backup'?new Response(null,{status:503}):Response.json({at,day:'2026-12-21',topics:[{}],meetings:[m],focus:{events:[]},calendarOK:mode!=='source-failed'},{headers:mode==='header'?{'X-Agenda-Stale':'1'}:{}})
+  const b=await c.getBrief()
+  assert.ok(b,mode)
+  assert.equal(c.meetingRemindersAllowed(b),false,mode)
+  assert.doesNotMatch(c.meeting(m,b),/data-meeting-calendar=/)
+  if(mode==='backup') assert.equal(b.backup,true)
+  if(mode==='header') assert.equal(b.stale,true)
+ }
+})
+
+test('議題摘要不沿用備份內已過期或超出七天的預排日期',()=>{
+ const c=context()
+ vm.runInContext(fs.readFileSync('public/front.js','utf8'),c)
+ const t={recent:0,outlets:0,dates:[{date:'2026-12-20'}],first:{date:'2026-12-28'}}
+ assert.equal(c.topicReason(t),'查看過去的議案')
+ assert.match(c.topicReason({...t,dates:[{date:'2026-12-27'}]}),/12\/27 有相關會議/)
 })

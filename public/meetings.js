@@ -26,22 +26,31 @@ function meetingCalendar(m, at, now=new Date()) {
   const fold=line=>{let out='',bytes=0;for(const c of line){const size=new TextEncoder().encode(c).length;if(bytes+size>75){out+='\r\n ';bytes=1}out+=c;bytes+=size}return out}
   return lines.map(fold).join('\r\n')+'\r\n'
 }
+function meetingRemindersAllowed(b, now=Date.now()) {
+  const age=now-Date.parse(b?.previewAt||b?.at)
+  return b?.calendarOK===true && !b.stale && !b.backup && age>=0 && age<=4*3600000
+}
+function meetingWeek(today=calendarDay()) {
+  return {from:today,to:new Date(Date.parse(today+'T00:00:00Z')+6*86400000).toISOString().slice(0,10)}
+}
 function meeting(m, b=brief) {
   const at=b?.previewAt||b?.at
   const stale=b?.stale || !Number.isFinite(Date.parse(at)) || Date.now()-Date.parse(at)>4*3600000
   const video=typeof m.video==='string' && /^https:\/\/ivod\.ly\.gov\.tw\/Demand\/Meetvod\?Meet=\d+$/.test(m.video)?m.video:null
-  const reminder=!stale && meetingCalendar(m,at)
+  const reminder=meetingRemindersAllowed(b) && meetingCalendar(m,at)
   return `<div class="entry meeting"><small>${meetingDayLabel(m.date)} ・ ${esc(m.date)} 週${weekDay(m.date)} ・ ${esc(m.time||'時間未公布')}（台灣時間） ・ ${esc(m.unit)}${m.room?' ・ '+esc(m.room):''}</small>
     ${namedSource(m.title,m.url,'官方會議預報')}
-    <small>${stale?'資料可能過期，請重查原件。':''}整理於 ${Number.isFinite(Date.parse(at))?localStamp(at,true):'時間未取得'}。預報可能臨時異動，非即時開會狀態。</small>
+    <small>${b?.calendarOK!==true?'議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。':''}${stale||b?.backup?'資料可能過期，請重查原件。':''}整理於 ${Number.isFinite(Date.parse(at))?localStamp(at,true):'時間未取得'}。預報可能臨時異動，非即時開會狀態。</small>
     <p class="note">本站未取得官方明列的發言順序、個別上台時間與質詢內容，請查原件附件。召委與提案人不代表下一位發言者。</p>
     <div class="actions">${link('官方預報與附件',m.url)}${video?link('本場官方影音',video):link('到本場原件找會議影片',m.url)}${link('官方直播列表','https://ivod.ly.gov.tw/Live')}</div>
     ${video?'':'<small>尚未取得本場影片連結，不代表沒有影片。原件若未附影片，可到'+link('官方影音查日期與委員會','https://ivod.ly.gov.tw/Demand')+'。</small>'}
-    ${reminder?`<div class="actions"><button type="button" data-meeting-calendar="${encodeURIComponent(JSON.stringify({m,at}))}">下載行事曆（提前 15 分鐘提醒）</button></div><small>匯入後由行事曆軟體提醒，請確認已允許通知。下載的預排不會自動更新；異動時請刪除舊事件後重新匯入。</small>`:'<small>時間未完整公布、已到預定開會時間或資料過期時，不提供提醒下載。</small>'}</div>`
+    ${reminder?`<div class="actions"><button type="button" data-meeting-calendar="${encodeURIComponent(JSON.stringify({m,at}))}">下載行事曆（提前 15 分鐘提醒）</button></div><small>匯入後由行事曆軟體提醒，請確認已允許通知。下載的預排不會自動更新；異動時請刪除舊事件後重新匯入。</small>`:'<small>議程來源失敗、使用備份、時間未完整公布、已到預定開會時間或資料過期時，不提供提醒下載。</small>'}</div>`
 }
 function topicMeetings(b, terms) {
-  const matches=b.meetings.filter(m=>terms.some(term=>term?.length>=2 && (m.content||m.title).includes(term)))
-  return `<section><h2>這個議題何時開會？</h2><p>以議題用詞比對七天預報，可能是不同案子。會議開始時間不是個別議題或發言者的上台時間，請用原件核對案名。</p>
+  const {from,to}=meetingWeek()
+  const matches=b.meetings.filter(m=>m.date>=from && m.date<=to && terms.some(term=>term?.length>=2 && (m.content||m.title).includes(term)))
+  return `<section><h2>這個議題何時開會？</h2><p>比對 ${from} 至 ${to} 的七天預報，排除範圍外場次。以議題用詞配對，可能是不同案子。會議開始時間不是個別議題或發言者的上台時間，請用原件核對案名。</p>
+    ${b.calendarOK!==true?'<p role="status">議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。</p>':b.stale||b.backup?'<p role="status">資料可能過期，僅列目前七天範圍內的舊預報，請重查原件。</p>':''}
     ${matches.map(m=>meeting(m,b)).join('') || `<p>${b.calendarOK?'這批七天預報沒有配對到場次，不代表沒有排審。':'議程來源暫時無法讀取，無法判斷排審。'}</p>`}
     <p>${link('查全部官方預報',meetingForecast)}</p></section>`
 }
@@ -49,8 +58,8 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('[data-meeting-calendar]')
   if (!button) return
   const {m,at}=JSON.parse(decodeURIComponent(button.dataset.meetingCalendar))
-  const data=Date.now()-Date.parse(at)<=4*3600000 && meetingCalendar(m,at)
-  if (!data) {button.textContent='預報已過期或已到開會時間，請重查原件';button.disabled=true;return}
+  const data=meetingRemindersAllowed(brief) && at===(brief.previewAt||brief.at) && meetingCalendar(m,at)
+  if (!data) {button.textContent='來源狀態未確認、預報已過期或已到開會時間，請重查原件';button.disabled=true;return}
   const url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}))
   const a=document.createElement('a');a.href=url;a.download='立法院-'+m.date+'.ics';a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)

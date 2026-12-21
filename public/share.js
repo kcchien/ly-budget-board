@@ -14,7 +14,7 @@ export async function mountShare(panel) {
     const model=await response.json()
     if(!panel.isConnected) return
     const image=path+'/image.png',e=html
-    panel.innerHTML=`<h2>分享</h2>${panel.hasAttribute('data-share-summary')?'':`<p>${e(model.state)}（${e(model.date)}）<br>${e(model.displayWarning || model.warning)}</p>`}<img src="${image}" alt="${e(model.heading+'。'+model.state+'。資料日期 '+model.date)}" width="1200" height="630"><div class="actions"><button data-native>用裝置分享連結</button><a href="${e(model.threads)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 Threads（另開分頁）">分享到 Threads<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><a href="${e(model.line)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 LINE（另開分頁）">分享到 LINE<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><button data-copy>複製分享頁連結</button><button data-copy-text>複製摘要與連結</button><a href="${image}" download="國會進行式-${id}.png">下載 PNG 圖卡</a><button data-image-share hidden>用裝置分享圖卡</button></div><p class="note">平台會另開分享畫面，由你確認送出。平台預覽與快取由對方控制；圖卡下載後不會自動更新。</p><label>分享頁連結<textarea readonly rows="3" aria-label="分享頁連結">${e(model.url)}</textarea></label><p class="share-feedback" role="status"></p>`
+    panel.innerHTML=`<h2>分享</h2>${panel.hasAttribute('data-share-summary')?'':`<p>${e(model.state)}（${e(model.date)}）<br>${e(model.displayWarning || model.warning)}</p>`}<img src="${image}" alt="${e(model.heading+'。'+model.state+'。資料日期 '+model.date)}" width="1200" height="630"><div class="actions"><button data-native>裝置分享</button><a href="${e(model.threads)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 Threads（另開分頁）">分享到 Threads<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><a href="${e(model.line)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 LINE（另開分頁）">分享到 LINE<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><button data-copy>複製連結</button><button data-copy-text>複製摘要與連結</button><a href="${image}" download="國會進行式-${id}.png">下載 PNG</a><button data-image-share hidden>分享圖卡</button></div><p class="note">平台會另開分享畫面，由你確認送出。平台預覽與快取由對方控制；圖卡下載後不會自動更新。</p><label>分享頁連結<textarea readonly rows="3" aria-label="分享頁連結">${e(model.url)}</textarea></label><p class="share-feedback" role="status"></p>`
     const feedback=panel.querySelector('[role="status"]'),native=panel.querySelector('[data-native]')
     const report=text=>{feedback.textContent=text}
     const shareText=model.text+'\n'+model.url
@@ -23,7 +23,7 @@ export async function mountShare(panel) {
       try {await navigator.clipboard.writeText(value);report('已複製'+label+'。')}
       catch {report('無法自動複製，請選取下方內容手動複製。');const input=panel.querySelector('textarea');input.value=value;input.focus();input.select()}
     }
-    panel.querySelector('[data-copy]').onclick=()=>copy(model.url,'分享頁連結')
+    panel.querySelector('[data-copy]').onclick=()=>copy(model.url,'連結')
     panel.querySelector('[data-copy-text]').onclick=()=>copy(shareText,'摘要與連結')
     native.onclick=async()=>{
       if(!navigator.share) {report('這個瀏覽器沒有原生分享，請用平台連結、複製或下載。');return}

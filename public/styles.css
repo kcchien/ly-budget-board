@@ -1578,3 +1578,14 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 @media (max-width: 59em) {
   #committeeList .committee { display: block; grid-row: auto }
 }
+
+/* Participation keeps receiving institutions and their limits together. */
+#actGrid { align-items: start }
+#actGrid h2 { font-size: 1.5rem }
+#actGrid section { margin-block: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--rule) }
+#actGrid ul { list-style: none; padding: 0; margin: .75rem 0 0; display: flex; gap: .5rem 1rem; flex-wrap: wrap }
+#actGrid li { max-width: 100% }
+#actGrid a { display: inline-flex; align-items: center; gap: .35em; min-height: 46px; max-width: 100%; overflow-wrap: anywhere }
+#actGrid a svg { flex: 0 0 18px }
+@media (max-width: 59em) { #actGrid { grid-template-columns: 1fr } }
+#actGrid .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0 }

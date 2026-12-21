@@ -8,3 +8,10 @@
 .share-tools textarea {width:100%;min-width:0;font:inherit;box-sizing:border-box;resize:vertical;background:white;color:var(--ink);border:1px solid var(--rule);padding:.5rem}
 .share-feedback:empty {display:none}
 .share-feedback {margin-block:.75rem}
+
+.share-header {display:grid;gap:.5rem}
+.share-header p,.share-header h1 {margin:0}
+.share-identity {display:grid;gap:.5rem;margin-block:1.25rem}
+.share-identity > div {display:grid;grid-template-columns:4em minmax(0,1fr);gap:.75rem;align-items:start}
+.share-identity dt {font-weight:700}
+.share-identity dd {margin:0}

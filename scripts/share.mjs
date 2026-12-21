@@ -17,7 +17,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
     const different=comparison?.check?.differences?.some(item=>item.id===id)
     const status=reviewed?.result || (different?'來源不同，待核對':row.status)
     const fresh=!stale && Number.isFinite(Date.parse(agenda.at)) && now>=Date.parse(agenda.at) && now-Date.parse(agenda.at)<4*3600000
-    return {...target,title:row.title,category:agendaCategory(row.type),heading:shareHeading(kind,reviewed?.question || row.title,row.type),identity:agendaCategory(row.type)+'（案號 '+id+'）',
+    return {...target,title:row.title,category:agendaCategory(row.type),billNo:id,heading:shareHeading(kind,reviewed?.question || row.title,row.type),identity:agendaCategory(row.type)+'（案號 '+id+'）',
       state:(fresh?'來源記載：':'歷史紀錄：')+status,
       cardNote:reviewed?.next || '審查完畢不等於三讀通過，請核對原文。',
       description:reviewed?.answer || '查看案名、分工與原始文件。',
@@ -33,6 +33,8 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
     if(days>0) cardNote=vote?'公務預算：晚 '+days+' 天三讀（'+vote+'）':'公務預算：截至 '+date+' 逾期 '+days+' 天'
   }
   return {...target,cardNote,title:kind==='board'?row.title:row.name,heading:shareHeading(kind,kind==='board'?row.title:row.name),
+    category:kind==='board'?'預算教學卡':'委員會',
+    ...(kind==='board'?{billNo:row.billNo}:{session:'第 11 屆第 6 會期'}),
     identity:kind==='board'?'預算教學卡（案號 '+row.billNo+'）':'第 11 屆第 6 會期委員會',
     state:'整理進度：'+(kind==='board'?({committee:'委員會審查中',consolidation:'彙整與協商',third:'三讀通過',promulgated:'總統公布'})[row.stage]:row.status),
     description:kind==='board'?'查看預算程序與結果。':'查看主管機關、委員與議程。',
@@ -51,5 +53,5 @@ export function sharePage(model,origin) {
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(model.title)}｜國會進行式</title>
 <meta name="description" content="${e(model.state+'。'+model.warning)}"><link rel="canonical" href="${e(links.url)}">
 <meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="國會進行式"><meta property="og:title" content="${e(model.title)}"><meta property="og:description" content="${e(model.state+'（'+model.date+'）。'+model.warning)}"><meta property="og:url" content="${e(links.url)}"><meta property="og:image" content="${e(image)}"><meta property="og:image:secure_url" content="${e(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(model.heading+'。'+model.state+'。'+model.date+'。'+model.warning)}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/share.css"></head>
-<body><main class="wrap share-page"><p class="kicker">國會進行式｜公開分享</p><h1>${e(model.title)}</h1><p>${e(model.identity)}</p><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(model.warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><p><a class="share-primary" href="/${model.hash}">${({agenda:'議案詳情',board:'預算詳情',committees:'委員會詳情'})[model.kind]}</a></p><section data-share-summary data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
+<body><main class="wrap share-page"><header class="share-header"><p class="kicker">國會進行式</p><p>公開分享</p><h1>${e(model.title)}</h1></header><dl class="share-identity"><div><dt>類別</dt><dd>${e(model.category)}</dd></div>${model.billNo?`<div><dt>案號</dt><dd>${e(model.billNo)}</dd></div>`:''}${model.session?`<div><dt>會期</dt><dd>${e(model.session)}</dd></div>`:''}</dl><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(model.warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><p><a class="share-primary" href="/${model.hash}">${({agenda:'議案詳情',board:'預算詳情',committees:'委員會詳情'})[model.kind]}</a></p><section data-share-summary data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
 }

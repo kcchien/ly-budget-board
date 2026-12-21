@@ -49,8 +49,31 @@ test('三種分享入口依實際站內去向命名，警語與限制各出現�
     assert.ok(!body.includes(value.identity))
     if (value.billNo) assert.ok(body.includes('<div><dt>案號</dt><dd>'+value.billNo+'</dd></div>'))
     else assert.ok(body.includes('<div><dt>會期</dt><dd>第 11 屆第 6 會期</dd></div>'))
-    assert.equal(body.split(value.warning).length-1,1)
+    if (kind==='agenda') assert.equal(body.split(value.warning).length-1,1)
+    else {
+      assert.ok(!body.includes('這是 '+value.date+' 的整理'))
+      assert.ok(body.includes('這份整理不會自動更新'))
+    }
     assert.equal(body.split(value.cardNote).length-1,1)
     assert.match(body,/data-share-summary/)
+    assert.ok(body.indexOf('class="actions share-entry"')<body.indexOf('class="share-identity"'))
+    assert.ok(body.includes('href="#share-tools">分享</a>'))
+  }
+})
+test('長案名以類別及案號辨識，原文完整保留在原生展開區，80 字以內直接顯示',()=>{
+  const base={kind:'agenda',id:'202110273310000',hash:'#agenda/202110273310000',path:'/share/agenda/202110273310000',category:'法律案',billNo:'202110273310000',identity:'法律案（案號 202110273310000）',heading:'法律案',state:'歷史紀錄',date:'2026-12-21',warning:'更新未確認',description:'說明',cardNote:'限制'}
+  for (const length of [80,81,1267]) {
+    const title='法'.repeat(length-4)+'甲<&乙'
+    const page=sharePage({...base,title},'https://example.test')
+    const h1=page.match(/<h1>([\s\S]*?)<\/h1>/)[1]
+    if(length===80) {
+      assert.ok(!page.includes('class="share-full-title"'))
+      assert.ok(h1.includes('甲&lt;&amp;乙'))
+    } else {
+      assert.equal(h1,'<span>法律案</span><span class="share-case-number">案號 202110273310000</span>')
+      assert.ok(page.includes('<details class="share-full-title"><summary>完整案名</summary><p>'+title.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</p></details>'))
+      assert.ok(!page.includes('<details class="share-full-title" open'))
+      assert.ok(page.indexOf('data-share-summary')<page.indexOf('class="share-full-title"'))
+    }
   }
 })

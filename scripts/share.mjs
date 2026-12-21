@@ -38,6 +38,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
     identity:kind==='board'?'預算教學卡（案號 '+row.billNo+'）':'第 11 屆第 6 會期委員會',
     state:'整理進度：'+(kind==='board'?({committee:'委員會審查中',consolidation:'彙整與協商',third:'三讀通過',promulgated:'總統公布'})[row.stage]:row.status),
     description:kind==='board'?'查看預算程序與結果。':'查看主管機關、委員與議程。',
+    displayWarning:'這份整理不會自動更新，請開啟'+(kind==='board'?'預算詳情':'委員會詳情')+'核對後續。',
     date:date || '時間待查',warning:'這是 '+(date || '日期待查')+' 的整理，請開啟看板核對後續。',fresh:false}
 }
 export function shareLinks(model,origin) {
@@ -50,8 +51,13 @@ export function shareLinks(model,origin) {
 }
 export function sharePage(model,origin) {
   const e=escapeHTML, links=shareLinks(model,origin),image=links.url+'/image.png'
+  const longTitle=Array.from(model.title).length>80
+  const title=longTitle?`<span>${e(model.category)}</span>${model.billNo?`<span class="share-case-number">案號 ${e(model.billNo)}</span>`:''}`:e(model.title)
+  const fullTitle=longTitle?`<details class="share-full-title"><summary>${model.kind==='committees'?'完整委員會名稱':model.kind==='board'?'完整預算名稱':'完整案名'}</summary><p>${e(model.title)}</p></details>`:''
+  // 日期另有欄位；畫面限制不重複日期，複製文字與圖卡沿用原字串。
+  const warning=model.displayWarning || model.warning
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(model.title)}｜國會進行式</title>
 <meta name="description" content="${e(model.state+'。'+model.warning)}"><link rel="canonical" href="${e(links.url)}">
 <meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="國會進行式"><meta property="og:title" content="${e(model.title)}"><meta property="og:description" content="${e(model.state+'（'+model.date+'）。'+model.warning)}"><meta property="og:url" content="${e(links.url)}"><meta property="og:image" content="${e(image)}"><meta property="og:image:secure_url" content="${e(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(model.heading+'。'+model.state+'。'+model.date+'。'+model.warning)}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/share.css"></head>
-<body><main class="wrap share-page"><header class="share-header"><p class="kicker">國會進行式</p><p>公開分享</p><h1>${e(model.title)}</h1></header><dl class="share-identity"><div><dt>類別</dt><dd>${e(model.category)}</dd></div>${model.billNo?`<div><dt>案號</dt><dd>${e(model.billNo)}</dd></div>`:''}${model.session?`<div><dt>會期</dt><dd>${e(model.session)}</dd></div>`:''}</dl><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(model.warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><p><a class="share-primary" href="/${model.hash}">${({agenda:'議案詳情',board:'預算詳情',committees:'委員會詳情'})[model.kind]}</a></p><section data-share-summary data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
+<body><main class="wrap share-page"><header class="share-header"><p class="kicker">國會進行式</p><p>公開分享</p><h1>${title}</h1></header><div class="actions share-entry"><a class="share-primary" href="/${model.hash}">${({agenda:'議案詳情',board:'預算詳情',committees:'委員會詳情'})[model.kind]}</a><a class="share-primary" href="#share-tools">分享</a></div><dl class="share-identity"><div><dt>類別</dt><dd>${e(model.category)}</dd></div>${model.billNo?`<div><dt>案號</dt><dd>${e(model.billNo)}</dd></div>`:''}${model.session?`<div><dt>會期</dt><dd>${e(model.session)}</dd></div>`:''}</dl><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><section id="share-tools" tabindex="-1" data-share-summary data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"></section>${fullTitle}<noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
 }

@@ -15,3 +15,11 @@
 .share-identity > div {display:grid;grid-template-columns:4em minmax(0,1fr);gap:.75rem;align-items:start}
 .share-identity dt {font-weight:700}
 .share-identity dd {margin:0}
+
+.share-case-number {display:block;font-size:.65em;margin-top:.5rem;line-height:1.5}
+.share-full-title {margin-block:1.5rem}
+.share-full-title summary {min-height:46px;padding-block:.5rem}
+.share-full-title p {font-weight:400;line-height:1.65}
+
+.share-entry {margin-block:1rem}
+#share-tools {scroll-margin-top:1rem}

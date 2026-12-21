@@ -1,24 +1,47 @@
-import {serve} from '../scripts/publication.mjs'
-import {makeRSS,committees} from '../scripts/rss.mjs'
+import {indexKey,snapshotKey,nextRun,grace} from '../scripts/publication.mjs'
+import {rssVariants} from '../scripts/rss.mjs'
 
+const failure=()=>new Response('RSS 暫時無法取得，請稍後重試。',{status:503,headers:{'Cache-Control':'no-store','Retry-After':'300'}})
+const headers={'Content-Type':'application/rss+xml; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}
 export async function onRequestGet({env,request}) {
   const query=new URL(request.url).searchParams
   const kind=query.get('kind') || ''
   const committee=query.get('committee') || ''
-  if ([...query.keys()].some(k=>!['kind','committee'].includes(k)) ||
-      query.getAll('kind').length>1 || query.getAll('committee').length>1 ||
-      !['','budget'].includes(kind) || (committee && !committees.includes(committee)))
+  const variant=rssVariants.find(v=>(v.kind || '')===kind && (v.committee || '')===committee)
+  if (!variant || [...query.keys()].some(k=>!['kind','committee','verify'].includes(k)) ||
+      ['kind','committee','verify'].some(k=>query.getAll(k).length>1) ||
+      (query.has('verify') && !/^\d+$/.test(query.get('verify'))))
     return new Response('不支援的訂閱分類',{status:400})
   try {
-    const source=await serve(env,'agenda')
-    if (!source.ok) throw Error('議案來源暫時無法使用')
-    const body=makeRSS(await source.json(),{kind,committee})
-    const headers={'Content-Type':'application/rss+xml; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}
-    for (const name of ['X-Snapshot','X-Agenda-Stale'])
-      if (source.headers.has(name)) headers[name]=source.headers.get(name)
-    return new Response(body,{headers})
+    if (env.PUBLIC_DATA_ORIGIN) {
+      const url=new URL('/rss.xml',env.PUBLIC_DATA_ORIGIN)
+      url.search=query.toString()
+      const source=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(20000)})
+      return source.ok ? source : failure()
+    }
+    const state=await env.SUBS.get(indexKey,'json')
+    for (const version of [state?.current,state?.previous]) {
+      if (!version?.rss?.[variant.key]) continue
+      const body=await env.SUBS.get(snapshotKey(version.id,variant.key),'stream')
+      if (!body) continue
+      const responseHeaders={...headers,'X-Snapshot':version.id}
+      if (version!==state.current || state.failure || Date.now()>nextRun(version.at)+grace)
+        responseHeaders['X-Agenda-Stale']='1'
+      if (query.has('verify')) responseHeaders['Cache-Control']='no-store'
+      return new Response(body,{headers:responseHeaders})
+    }
+    // 舊快照尚未轉版或還原到舊格式時，使用本次部署的明確備份；不重算全量議案。
+    // 新格式快照缺失則保留 503，不能用備份掩蓋發布故障。
+    if (state?.current?.rss) return failure()
+    const manifest=await env.ASSETS.fetch(new URL('/rss-backup/index.json',request.url))
+    if (!manifest.ok) return failure()
+    const info=await manifest.json()
+    if (info.format!==1 || !Number.isFinite(Date.parse(info.at)) || Date.parse(info.at)>Date.now()) return failure()
+    const source=await env.ASSETS.fetch(new URL('/rss-backup/'+variant.key+'.xml',request.url))
+    if (!source.ok || !source.headers.get('Content-Type')?.includes('xml')) return failure()
+    return new Response(source.body,{headers:{...headers,'Cache-Control':'no-store','X-Snapshot':'backup:'+info.at,
+      'X-RSS-Backup':'1','X-Agenda-Stale':'1'}})
   } catch {
-    // 來源故障不能回傳空 feed，否則閱讀器會把故障誤認為沒有更新。
-    return new Response('RSS 暫時無法取得，請稍後重試。',{status:503,headers:{'Cache-Control':'no-store','Retry-After':'300'}})
+    return failure()
   }
 }

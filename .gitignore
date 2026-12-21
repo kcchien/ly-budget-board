@@ -23,3 +23,5 @@ node_modules/
 /public/calendar.json
 
 /public/share-catalog.json
+
+/public/rss-backup/

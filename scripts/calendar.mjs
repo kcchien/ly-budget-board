@@ -48,7 +48,7 @@ export async function collectCalendar(request = fetch, now = new Date()) {
       ? 'https://ppg.ly.gov.tw/ppg/sittings/' + id + '/details?meetingDate=' + encodeURIComponent(row.meetingDateDesc.slice(0, 9))
       : 'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135'
     const key = JSON.stringify([date, id || [unit, room, row.meetingName, row.meetingDateDesc]])
-    entries.set(key, {date, unit, title, room, url})
+    entries.set(key, {date, unit, title, room, url, time:row.meetingDateDesc.slice(9).trim(), content:days.get(id)?.size>1?'':((row.meetingContent||'')+(row.meetingContent2||'')).trim()})
   }
   const meetings = [...entries.values()].sort((a,b) => a.date.localeCompare(b.date))
   return {at: now.toISOString(), rows:dataList.length, meetings}
@@ -97,7 +97,8 @@ async function checkSitting(m, request) {
     if (/116年度中央政府總預算案關於公平交易委員會[^。]*。二、116年度中央政府總預算案關於經濟部/.test(text))
       titleText='116年度中央政府總預算案：續審公平會、經濟部等預算。'
   }
-  return {date,unit,title:titleText,room:room||'',url,time,chair:chair?.replace(/委員$/,'')||'',budget:isBudget}
+  const video=html.match(/href=["'](https:\/\/ivod\.ly\.gov\.tw\/Demand\/Meetvod\?Meet=\d+)["']/)?.[1] || null
+  return {date,unit,title:titleText,content,video,room:room||'',url,time,chair:chair?.replace(/委員$/,'')||'',budget:isBudget}
 }
 
 // 計算應核對的場次，沒有預算議程的週次也可以正常更新。

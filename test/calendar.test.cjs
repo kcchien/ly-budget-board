@@ -102,3 +102,13 @@ test('財政混合議程指出哪些只問答、哪些進入處理，原文改�
   assert.match(await summary('關務署'),/臺灣金控等只問答，關務署、國產署等處理提案/)
   assert.doesNotMatch(await summary('賦稅署'),/關務署/)
 })
+
+test('只保留原件明列的官方本場影音，完整議程供議題配對',async()=>{
+  const {meetings}=await verified(({html})=>{
+    html[1]+='<a href="https://ivod.ly.gov.tw/Demand/Meetvod?Meet=001234">會議影片</a>'
+    html[2]+='<a href="https://outside.test/Demand/Meetvod?Meet=001234">影片</a>'
+  })
+  assert.equal(meetings[0].video,'https://ivod.ly.gov.tw/Demand/Meetvod?Meet=001234')
+  assert.equal(meetings[1].video,null)
+  assert.equal(meetings[0].content,'都市更新條例（僅詢答）')
+})

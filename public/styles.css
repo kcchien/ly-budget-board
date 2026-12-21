@@ -1545,6 +1545,40 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 #jumpCommittee button { font-size: 1rem; padding: .35rem .65rem; border-radius: 0 }
 #committeeList .committee { scroll-margin-top: 6rem }
 
+/* 同列共用內容列高，機關紀錄的筆數不推動上半部。 */
+#committeeList { row-gap: 24px }
+#committeeList .committee { display: grid; grid-row: span 7; grid-template-rows: subgrid; gap: 0; align-content: start; min-width: 0 }
+#committeeList .committee > * { min-width: 0 }
+#committeeList .c-head { align-items: start; justify-content: space-between; gap: .6rem; padding-bottom: .8rem }
+#committeeList .c-head h3 { font-size: 1.4rem; overflow-wrap: anywhere }
+.committee-watch { display: inline-flex; align-items: center; gap: .3rem; flex: none; font-size: 1rem; padding: .35rem .5rem; min-height: 46px }
+.committee-watch svg { width: 1.1em; height: 1.1em; stroke: currentColor; fill: none; stroke-width: 1.8 }
+.committee-watch[aria-pressed="true"] svg { fill: currentColor }
+#committeeList .committee-description { margin: 0; padding-bottom: .9rem }
+#committeeList .conveners { margin: 0; padding-bottom: .9rem; grid-template-columns: auto 1fr 1fr }
+.committee-seats, .committee-entry, .committee-schedule { padding-bottom: 1rem }
+.committee-seats .note { margin-bottom: 0 }
+.committee-entry > button { width: 100%; min-height: 46px }
+.committee-entry .filter-count { display: flex; flex-wrap: wrap; gap: .25rem 1rem }
+.committee-schedule { border-bottom: 2px solid var(--ink) }
+.committee-schedule .budget-dates { margin-top: 0 }
+.committee-schedule > p:first-child { margin-top: 0 }
+.committee-schedule .note { margin-bottom: 0 }
+.agency-reviews h4 { font-size: 1.18rem; margin: 1rem 0 .4rem }
+.review-context > span { display: block }
+.agency-review { border-top: 1px dashed var(--rule); padding: .8rem 0 }
+.agency-review h5 { font-size: 1rem; margin: 0; overflow-wrap: anywhere }
+.agency-review p { margin: .4rem 0 }
+.review-fields { margin: .4rem 0; font-size: .94rem }
+.review-fields > div { display: grid; grid-template-columns: 4.5em minmax(0,1fr); gap: .25rem .65rem; margin: .3rem 0 }
+.review-fields dt { color: #514e47 }
+.review-fields dd { margin: 0; overflow-wrap: anywhere }
+.review-stage { font-weight: 700 }
+.agency-review .seg-labels { font-size: .85rem }
+@media (max-width: 59em) {
+  #committeeList .committee { display: block; grid-row: auto }
+}
+
 /* Participation keeps receiving institutions and their limits together. */
 #actGrid { align-items: start }
 #actGrid h2 { font-size: 1.5rem }

@@ -294,6 +294,17 @@ $('#drawer').addEventListener('close', () => {
   document.activeElement.closest('[data-bill]')?.scrollIntoView({block:'nearest'})
 })
 /* committees */
+const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+function agencyReviewList(c) {
+  return `<section class="agency-reviews"><h4>各機關的預算審到哪了？</h4><p class="note review-context"><span>僅列部分機關，未列出的進度待查。</span><span>整理日期 <time datetime="${esc(B.committeeReviewedAt)}">${esc(B.committeeReviewedAt)}</time></span></p>${c.progress.map(([agency,,date,id,review])=>{
+    const scheduled = review?.kind === 'scheduled'
+    const day = '2026-' + date.replace('/','-')
+    const stage = !scheduled && Number.isInteger(review?.stage) && review.stage >= 0 && review.stage < STAGES.length ? review.stage : null
+    const label = scheduled ? (day < calendarDay() ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : STAGES[stage]
+    const url = review?.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date))
+    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${stage === null ? '' : progress(stage)}${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
+  }).join('')}</section>`
+}
 let SCHEDULE = null
 const meetingList = 'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135'
 const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})
@@ -301,21 +312,15 @@ const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/
 const previewCalendar = location.hostname.endsWith('.ly-budget-board.pages.dev')
   ? fetch('/calendar.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
   : null
-function agencyProgress(c) {
-  return `<div class="agency-list"><div class="agency-key"><b>各機關審到哪？</b><small>部分機關・${B.reviewedAt.slice(5).replace('-','/')} 整理</small></div>
-  ${c.progress.map(([agency,stage,date,id])=>{
-    const url = id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date)
-    const source=id.startsWith('https:')?'新聞報導':'立法院'
-    return `<a class="agency-row" href="${url}" target="_blank" rel="noopener"><strong>${agency}</strong><span>${stage}</span><time datetime="2026-${date.replace('/','-')}">${date} ↗<small>${source}</small></time></a>`
-  }).join('')}</div>`
-}
 function scheduleHtml(c,full=false) {
   const schedule=SCHEDULE
   const today=calendarDay()
   const unit=schedule?.committees?.[c.name]
   const span=schedule?.coverage
-  if (!unit || !span || today>span.to || today<span.from)
-    return `<p class="note">尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+  if (!unit || !span || today>span.to || today<span.from) {
+    const missing = `<p class="note">尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+    return full ? missing : `<div class="budget-dates" role="group" aria-label="預算排審日期"><b>預算排審日期</b>${missing}</div>`
+  }
   const items=schedule.meetings.filter(m=>m.unit===c.name && m.date>=today)
   const budgets=items.filter(m=>m.budget)
   const outdated=!schedule.ok || Date.now()-Date.parse(schedule.updatedAt)>4*3600000
@@ -323,8 +328,8 @@ function scheduleHtml(c,full=false) {
   const empty=budgets.length?'':outdated?'無法確認排審。':`截至 ${shortDay(span.to)}，已公布的議程未列本年度總預算。`
   if (!full) {
     const dates=[...new Set(budgets.map(m=>m.date))]
-    return `<div class="budget-dates">${hint?'<small>'+hint+'</small>':''}<b>預算排審</b>
-      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}">${shortDay(d)} <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
+    return `<div class="budget-dates" role="group" aria-label="預算排審日期">${hint?'<small>'+hint+'</small>':''}<b>預算排審日期</b>
+      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}"><time datetime="${d}">${shortDay(d)}</time> <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
   }
   return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>
     ${items.map(m=>`<div class="sitting" data-sitting="${m.date}">
@@ -373,14 +378,15 @@ function renderCommittees() {
     .map((c) => {
       const ms = MEMBERS[c.slug] || []
       return `<article class="card committee" tabindex="-1" id="c-${c.slug}">
- <div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[c.icon]}</svg></span><h3>${c.name}</h3></div>
- <p class="status">${c.status}</p>${progress(c.stageIdx)}
+ <div class="c-head"><h3>${c.name}</h3><button class="watch committee-watch" data-watch="${c.name}" aria-label="關注${c.name}" aria-pressed="false">${bookmark}<span>關注</span></button></div>
+ <p class="committee-description">${c.money}</p>
  <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
- <p>${c.money}</p>${agencyProgress(c)}${scheduleHtml(c)}<div>${partyBar(ms)}</div>
- <div class="roster" hidden>
+ <div class="committee-seats"><b>全體委員 ${ms.length} 人</b>${partyBar(ms)}</div>
+ <div class="committee-entry"><button data-committee="${c.slug}">委員與議程</button><p class="filter-count note" hidden></p><div class="roster" hidden>
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
- </div>
- <div class="actions"><button data-committee="${c.slug}">看 ${ms.length} 位委員與議程 →</button><button class="watch" data-watch="${c.name}">關注</button></div></article>`
+ </div></div>
+ <div class="committee-schedule">${scheduleHtml(c)}<p class="note">排定不代表已審，請再看會後紀錄。</p></div>
+ ${agencyReviewList(c)}</article>`
     })
     .join('')
   applyMemberFilter()
@@ -395,14 +401,14 @@ function backToBill() {
 function committeeDrawer(c) {
   const ms = MEMBERS[c.slug] || []
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
-<p class="status">${c.status}</p>${progress(c.stageIdx)}
 <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
-<p>${c.money}</p>${agencyProgress(c)}
+<p>${c.money}</p>
+<div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
-<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div><div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+<div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div>${agencyReviewList(c)}
 <p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
 <button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享這個委員會</button>
-<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）；分項進度整理於 ${B.reviewedAt}。點各項可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
+<p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）。點來源可查會議資料或報導。</p><a href="https://ppg.ly.gov.tw/" target="_blank" rel="noopener">查立法院議事原文</a>`)
 }
 $('#drawer').addEventListener('close', () => {
   if ($('#drawer').open || !location.hash.startsWith('#committees/')) return
@@ -480,7 +486,11 @@ function applyMemberFilter() {
   $('#memberResult').textContent = q || partyFilter ? `找到 ${shown} 位委員` : ''
   $$('#committeeList .committee').forEach((card) => {
     card.querySelector('.roster').hidden = !q && !partyFilter
-    const any = [...card.querySelectorAll('.member')].some((b) => b.style.display !== 'none')
+    const count = [...card.querySelectorAll('.member')].filter(b => b.style.display !== 'none').length
+    const tally = card.querySelector('.filter-count')
+    tally.hidden = !q && !partyFilter
+    tally.innerHTML = `<span>符合篩選 ${count} 人</span><span>全體 ${card.querySelectorAll('.member').length} 人</span><span>席次條列全體。</span>`
+    const any = count > 0
     card.style.display = any ? '' : 'none'
     $('#jumpCommittee [data-jump="'+card.id.slice(2)+'"]').hidden=!any
   })
@@ -619,9 +629,14 @@ function renderSubs() {
     : '<li>還沒有關注項目。點開生活議題或議案就能加入。</li>'
   $$('[data-watch]').forEach((b) => {
     const active = mySubs.includes(b.dataset.watch)
-    b.textContent = active ? '取消關注' : '關注'
+    if (b.classList.contains('committee-watch')) {
+      b.innerHTML = bookmark + '<span>' + (active ? '已關注' : '關注') + '</span>'
+      b.setAttribute('aria-label', (active ? '取消關注' : '關注') + b.dataset.watch)
+      // 同步期間保留鍵盤焦點；toggleWatch 的 pending 檢查阻擋重複送出。
+      b.setAttribute('aria-disabled', pending)
+    } else b.textContent = active ? '取消關注' : '關注'
     b.setAttribute('aria-pressed', active)
-    b.disabled = pending
+    b.disabled = pending && !b.classList.contains('committee-watch')
   })
 }
 async function loadSubs() {

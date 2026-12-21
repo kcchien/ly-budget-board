@@ -109,6 +109,7 @@ test('場次以具標籤的日期時間與地點分組，不用間隔點或文�
  assert.doesNotMatch(meta,/[・·•]/)
  assert.doesNotMatch(html,/[↗→←]/)
  assert.match(html,/<svg[^>]*aria-hidden="true"/)
+ assert.match(html,/aria-label="官方預報與附件（另開分頁）"/)
  assert.equal((html.match(/href="https:\/\/ppg.ly.gov.tw/g)||[]).length,1)
  assert.match(html,/>下載行事曆<\/button>/)
  assert.match(html,/提前 15 分鐘提醒/)

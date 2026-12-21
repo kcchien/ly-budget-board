@@ -1,7 +1,7 @@
 // 故事與報導分開標示。每題只檢查讀者能否辨識程序，不替政策立場打分。
 const lessons = [
   {
-    id: 'work', name: '誰管錢？', label: '模擬情境・校舍漏水',
+    id: 'work', name: '誰管錢？', label: '模擬情境：校舍漏水',
     title: '教室漏水，誰出錢、誰來修？',
     lead: '下雨了，教室又得擺水桶。假設中央政府想補助全國學校修屋頂，這筆錢要經過誰？',
     terms: '立法院 行政院 編列 質詢 立法 法案 法律案 修法 預算 立委',
@@ -20,7 +20,7 @@ const lessons = [
     example: ['試算兩位立委都提議刪錢的結果', '#school'],
   },
   {
-    id: 'calendar', name: '何時開會？', label: '模擬情境・等開會',
+    id: 'calendar', name: '何時開會？', label: '模擬情境：等開會',
     title: '為什麼年底常常在審預算？',
     lead: '學校還在等修屋頂的補助。聽到新聞說「第 11 屆第 6 會期」，這兩個數字怎麼看？',
     terms: '會期 學期 屆 休會 臨時會 延會 議程 排審 預算會期',
@@ -39,7 +39,7 @@ const lessons = [
     example: ['到立法院查實際會議', 'https://ppg.ly.gov.tw/ppg/'],
   },
   {
-    id: 'people', name: '誰說了算？', label: '模擬情境・分組審查',
+    id: 'people', name: '誰說了算？', label: '模擬情境：分組審查',
     title: '補助排進議程，就能領錢嗎？',
     lead: '有人想先修最老的校舍，有人想先看漏水有多嚴重。誰排時間討論？誰能做最後決定？',
     terms: '召集委員 召委 程序委員會 常設委員會 黨團 總召 協商 院長 院會 付委 初審 二讀 三讀',
@@ -58,7 +58,7 @@ const lessons = [
     example: ['找教育及文化委員會的召委', '#board/116-general'],
   },
   {
-    id: 'news', name: '怎麼讀新聞？', label: '真實報導・2026 年 12 月 4 日',
+    id: 'news', name: '怎麼讀新聞？', label: '真實報導：2026 年 12 月 4 日',
     title: '新聞寫「擬凍結」，錢已經不能用了嗎？',
     lead: '換你當一次新聞編輯。中央社報導，立委馬文君說，她在原始提案中建議凍結約 458.6 億元國防預算。',
     terms: '提案 決議 新聞 國防 凍結 刪減 保留 協商 三讀',
@@ -74,9 +74,9 @@ const lessons = [
     hint: '報導說的是一位立委的建議。再讀一次標題，哪一個把建議寫成了結果？',
     why: `把「提議」換成「已經」，就改變了意思。到中央社原文搜尋「458.6」，留意同段的兩個數字。
       <dl class="news-amounts">
-        <div><dt>約 458.6 億元</dt><dd>個人提案・馬文君說她原本建議凍結的金額。</dd></div>
-        <div><dt>約 214.5 億元</dt><dd>首輪審查・12 月 4 日報導引述她說的首輪合計。</dd></div>
-        <div><dt>約 215.8 億元</dt><dd>委員會初審・${link('12 月 14 日報導', 'https://news.ltn.com.tw/news/politics/breakingnews/5672641')}列出的公開部分合計。</dd></div>
+        <div><dt>約 458.6 億元</dt><dd>個人提案：馬文君說她原本建議凍結的金額。</dd></div>
+        <div><dt>約 214.5 億元</dt><dd>首輪審查：12 月 4 日報導引述她說的首輪合計。</dd></div>
+        <div><dt>約 215.8 億元</dt><dd>委員會初審：${link('12 月 14 日報導', 'https://news.ltn.com.tw/news/politics/breakingnews/5672641')}列出的公開部分合計。</dd></div>
       </dl>後兩筆涵蓋多件提案，不能拿來推算這位立委的提案最後通過多少。`,
     source: ['中央社報導原文', 'https://www.cna.com.tw/news/aipl/202612040124.aspx'],
     example: ['比較各方說法和初審結果', '#party/defense'],
@@ -97,7 +97,7 @@ function nextLesson(lesson) {
     .find(l => !completedLessons.has(l.id))
   const action = $('#course .forward')
   action.href = next ? '#class/' + next.id : '#case/walk'
-  action.textContent = next ? '下一課・' + next.name + ' →' : '挑戰真實預算案 →'
+  action.textContent = next ? '下一課：' + next.name + '' : '挑戰真實預算案'
 }
 function showLesson(part) {
   const lesson = lessons.find(l => l.id === part) || lessons[0]
@@ -121,7 +121,7 @@ function showLesson(part) {
       <div id="explain" role="status"></div>
     </div>
     <div class="course-foot">
-      <div>${example[1].startsWith('#') ? `<a href="${example[1]}">${example[0]} →</a>` : link(...example)}
+      <div>${example[1].startsWith('#') ? `<a href="${example[1]}">${example[0]}</a>` : link(...example)}
         <div class="note">${link(...source)}　${link('課程查證', docs + '#civics')}</div>
       </div>
       <a class="forward"></a>

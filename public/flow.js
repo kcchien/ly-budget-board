@@ -139,7 +139,7 @@ async function showFlow(el, id, asOf, review) {
     const list = flowTimeline(data.議案流程 || [], asOf, review)
     body.removeAttribute('role')
     body.innerHTML = `${flowLinks(data)}<h3>議案時間軸</h3>
-      ${list ? `<p class="note">${review ? esc(review.decision.date+' 院會決議・'+review.result+'。下方列出這次院會的議程日期。') : '同一次會議可能開好幾天。排入議程不代表已經表決。'}</p>
+      ${list ? `<p class="note">${review ? esc(review.decision.date+' 院會決議：'+review.result+'。下方列出這次院會的議程日期。') : '同一次會議可能開好幾天。排入議程不代表已經表決。'}</p>
       <p class="note flow-meet-note">正在比對會議地點與主席…</p>
       <ol class="issue-flow">${list}</ol>` : '這個案號還沒有列出流程與會議資料，請到立法院查原文。'}`
     if (list && body.isConnected) await flowMeetings(body, id)

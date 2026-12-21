@@ -49,14 +49,14 @@ const walkEvidence = {
 function showWalkEvidence() {
   const c = walkEvidence
   main.innerHTML = `<article class="hearing">
-    <a class="back" href="#case/walk">← 回人行道試審教學</a>
+    <a class="back" href="#case/walk"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回人行道試審教學</a>
     <h1>人行道這筆錢，後來怎麼了？</h1>
     <p class="lead">已查到書面報告與「得以動支」紀錄。實際支出與改善成效仍缺證據。</p>
     <p>最後查核日：<time datetime="${c.checked}">${c.checked}</time>。日期以西元表示，民國 115 年為 2026 年。</p>
     <div class="case-note"><b>先核對是不是同一筆錢</b>
       <p>${esc(c.identity)}</p><p>決議：${esc(c.resolution)}。凍結 150 萬元。</p>
       <p>以函文決議編號連到報告，再用年度、機關、計畫、用途別與金額對照動支附件，不以相近標題併案。</p>
-      <p>${link('立法院・議案 ' + c.bill + ' 與日期', 'https://ppg.ly.gov.tw/ppg/bills/' + c.bill + '/details')}</p>
+      <p>${link('立法院：議案 ' + c.bill + ' 與日期', 'https://ppg.ly.gov.tw/ppg/bills/' + c.bill + '/details')}</p>
     </div>
     <h2>四種結果分開看</h2>
     <dl class="news-amounts">${c.results.map(([name, status, detail]) => `<div><dt>${esc(name)}：${esc(status)}</dt><dd>${esc(detail)}</dd></div>`).join('')}</dl>
@@ -64,13 +64,13 @@ function showWalkEvidence() {
     <p>以下是證據順序；提案及個別決議日期有缺口，不以報告日期代替。頁碼從 PDF 第一頁起算，另附印刷頁碼方便對照。</p>
     ${c.steps.map((step, i) => `<section class="freeze-case"><h3>${i + 1}．${esc(step.title)}</h3>
       <p>${esc(step.date)}</p><p>${esc(step.text)}</p>
-      <p>${link('立法院原件・' + step.locator, c[step.source] + '#page=' + step.page)}</p>
+      <p>${link('立法院原件：' + step.locator, c[step.source] + '#page=' + step.page)}</p>
       <p><b>證據缺口與限制：</b>${esc(step.gap)}</p></section>`).join('')}
     <div class="box"><h2>接著可以查什麼？</h2>
       <p>設計審查會檢查淨寬，與完工後輪椅能否通行，是不同問題。要核對成效，可找這筆業務費的委辦成果、付款紀錄，再核對地方工程的經費來源與驗收資料。</p>
       <p>若要判斷機關答覆是否回應資源分配差異，還缺各地分配表、考核結果與比較期間。這裡不替政策或政黨評分。</p>
     </div>
     <p>AI 協助摘要與出題，仍待獨立人工審稿。原件連結若無法直接開啟，請先開議案頁，再點關係文書或審查報告附件。</p>
-    <div class="actions"><a href="#case/walk">保留你的判斷：回去試審 →</a><a href="#freezes">查另外四案 →</a></div>
+    <div class="actions"><a href="#case/walk">保留你的判斷：回去試審</a><a href="#freezes">查另外四案</a></div>
   </article>`
 }

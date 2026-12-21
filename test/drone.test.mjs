@@ -19,7 +19,7 @@ test('無人機直接網址不依賴即時焦點、新聞或名單服務',async(
   context.getBrief=()=>assert.fail('人工查核案例不應等待焦點服務')
   await context.showTopic('drone')
   assert.match(box.innerHTML,/國防部資通電軍指揮部/)
-  assert.match(box.innerHTML,/116 年度中央政府總預算案・公務單位預算/)
+  assert.match(box.innerHTML,/116 年度中央政府總預算案：公務單位預算/)
   assert.match(box.innerHTML,/2026 年 12 月 21 日/)
   assert.match(context.document.title,/無人機/)
 })

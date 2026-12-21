@@ -14,17 +14,17 @@ export async function mountShare(panel) {
     const model=await response.json()
     if(!panel.isConnected) return
     const image=path+'/image.png',e=html
-    panel.innerHTML=`<p><b>分享這張卡片</b></p><p>${e(model.state)}（${e(model.date)}）<br>${e(model.warning)}</p><img src="${image}" alt="${e(model.heading+'。'+model.state+'。資料日期 '+model.date)}" width="1200" height="630"><div class="actions"><button data-native>手機原生分享</button><a href="${e(model.threads)}" target="_blank" rel="noopener noreferrer">分享到 Threads ↗</a><a href="${e(model.line)}" target="_blank" rel="noopener noreferrer">分享到 LINE ↗</a><button data-copy>複製直達連結</button><button data-copy-text>複製文字與連結</button><a href="${image}" download="國會進行式-${id}.png">下載 PNG 圖卡</a><button data-image-share hidden>分享圖卡</button></div><p class="note">平台會另開分享畫面，由你確認送出。平台預覽與快取由對方控制；圖卡下載後不會自動更新。</p><label>公開直達連結<textarea readonly rows="3" aria-label="公開直達連結">${e(model.url)}</textarea></label><p class="share-feedback" role="status"></p>`
+    panel.innerHTML=`<h2>分享</h2>${panel.hasAttribute('data-share-summary')?'':`<p>${e(model.state)}（${e(model.date)}）<br>${e(model.displayWarning || model.warning)}</p>`}<img src="${image}" alt="${e(model.heading+'。'+model.state+'。資料日期 '+model.date)}" width="1200" height="630"><div class="actions"><button data-native>裝置分享</button><a href="${e(model.threads)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 Threads（另開分頁）">分享到 Threads<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><a href="${e(model.line)}" target="_blank" rel="noopener noreferrer" aria-label="分享到 LINE（另開分頁）">分享到 LINE<svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M14,3H21V10M21,3L10,14M10,3H3V21H21V14 /></svg></a><button data-copy>複製連結</button><button data-copy-text>複製摘要與連結</button><a href="${image}" download="國會進行式-${id}.png">下載 PNG</a><button data-image-share hidden>分享圖卡</button></div><p class="note">平台會另開分享畫面，由你確認送出。平台預覽與快取由對方控制；圖卡下載後不會自動更新。</p><label>分享頁連結<textarea readonly rows="3" aria-label="分享頁連結">${e(model.url)}</textarea></label><p class="share-feedback" role="status"></p>`
     const feedback=panel.querySelector('[role="status"]'),native=panel.querySelector('[data-native]')
     const report=text=>{feedback.textContent=text}
     const shareText=model.text+'\n'+model.url
     panel.querySelector('textarea').onclick=e=>e.target.select()
-    const copy=async value=>{
-      try {await navigator.clipboard.writeText(value);report('已複製。')}
+    const copy=async (value,label)=>{
+      try {await navigator.clipboard.writeText(value);report('已複製'+label+'。')}
       catch {report('無法自動複製，請選取下方內容手動複製。');const input=panel.querySelector('textarea');input.value=value;input.focus();input.select()}
     }
-    panel.querySelector('[data-copy]').onclick=()=>copy(model.url)
-    panel.querySelector('[data-copy-text]').onclick=()=>copy(shareText)
+    panel.querySelector('[data-copy]').onclick=()=>copy(model.url,'連結')
+    panel.querySelector('[data-copy-text]').onclick=()=>copy(shareText,'摘要與連結')
     native.onclick=async()=>{
       if(!navigator.share) {report('這個瀏覽器沒有原生分享，請用平台連結、複製或下載。');return}
       try {await navigator.share({title:model.heading,text:model.text,url:model.url});report('已交給裝置分享。')}
@@ -46,7 +46,7 @@ export async function mountShare(panel) {
     panel.querySelector('img').onerror=()=>report('圖卡暫時無法載入，仍可分享連結或稍後重試下載。')
   } catch {
     if(!panel.isConnected) return
-    panel.innerHTML=`<p role="status">公開分享資料暫時無法讀取，請稍後重試。</p><button data-retry>重試分享</button><p><a href="${path}">開啟公開分享頁 →</a></p>`
+    panel.innerHTML=`<p role="status">公開分享資料暫時無法讀取，請稍後重試。</p><button data-retry>重試分享</button><p><a href="${path}">開啟公開分享頁</a></p>`
     panel.querySelector('[data-retry]').onclick=()=>{delete panel.dataset.mounted;mountShare(panel)}
   }
 }

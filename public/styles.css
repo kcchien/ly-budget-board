@@ -635,17 +635,6 @@ main {
   border-top: 2px solid;
   position: relative;
 }
-.mast i:after {
-  content: '';
-  position: absolute;
-  right: 0;
-  top: -5px;
-  width: 7px;
-  height: 7px;
-  border: solid;
-  border-width: 2px 2px 0 0;
-  transform: rotate(45deg);
-}
 .intro {
   width: 53%;
   position: relative;
@@ -853,10 +842,6 @@ h1,
   font-size: 1.65rem;
   letter-spacing: -0.03em;
 }
-.play span:last-child {
-  font-size: 2.3rem;
-  line-height: 1;
-}
 .matches button {
   display: block;
   width: 100%;
@@ -1025,7 +1010,7 @@ h1:focus {
     gap: 5px;
   }
   .road li:not(:last-child):after {
-    content: '›';
+    content: '';
     border: none;
   }
   .mast {
@@ -1363,6 +1348,10 @@ h1:focus {
 .reviewers button { padding: .55rem; gap: 6px }
 #drawer h3 { margin-top: 1.3em }
 #drawer .close { z-index: 2 }
+#drawer[open] {display:flex;flex-direction:column;overflow:hidden}
+#drawer .close {position:static;float:none;align-self:flex-end;flex:none}
+#drawerNotice {flex:none}
+#drawerBody {min-height:0;overflow:auto;overscroll-behavior:contain}
 #drawer .nums span { font-size: .96rem }
 .events { padding: 0; list-style: none }
 .events li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem }
@@ -1487,9 +1476,9 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
   #dirFilters input,#dirFilters select { font-size:1rem; margin:0 }
   #dirRows { margin-top:.5em }
   .dir-meta { gap:.2em; font-size:.9rem }
-  #dirStats { display:flex; gap:.8em; align-items:center; width:100%; justify-content:space-between; padding:.7em }
-  #dirStats b { font-size:1.7rem; white-space:nowrap }
-  #dirStats span { font-size:.93rem }
+  #dirStats { display:flex; flex-wrap:wrap; gap:.4em .8em; align-items:center; width:100%; justify-content:space-between; padding:.7em }
+  #dirStats b { font-size:1.7rem; white-space:nowrap; flex:none }
+  #dirStats span { font-size:.93rem; flex:1 1 10em }
   #dirRows li { grid-template-columns:1.2fr 1fr; padding:.75em 0 }
   .district { text-align:right }
   .social { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.3rem),1fr)) }
@@ -1545,6 +1534,18 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 #jumpCommittee button { font-size: 1rem; padding: .35rem .65rem; border-radius: 0 }
 #committeeList .committee { scroll-margin-top: 6rem }
 
+/* 操作圖示與資料分組沿用文字的字級及換行。 */
+.action-icon {display:inline-block;width:1.1em;height:1.1em;flex:none;vertical-align:-.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-inline:.2em}
+.metadata {display:flex;flex-wrap:wrap;gap:.2rem 1rem}
+#drawer dd > span, .issue small > span {display:block}
+
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.pins svg {width:.8em;height:.8em;vertical-align:middle}
+
+.entry small.metadata span, .credit .metadata span {color:inherit;font:inherit}
+.party-legend {display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin-block:.3rem}
+.party-legend > span {display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
 /* 同列共用內容列高，機關紀錄的筆數不推動上半部。 */
 #committeeList { row-gap: 24px }
 #committeeList .committee { display: grid; grid-row: span 7; grid-template-rows: subgrid; gap: 0; align-content: start; min-width: 0 }

@@ -33,30 +33,30 @@ async function getBrief() {
 }
 const shortDay = d => d.slice(5).replace('-','/')
 const weekDay = d => '日一二三四五六'[new Date(d).getUTCDay()]
-const briefError = '<p>暫時讀不到議題與議程。<a href="#agenda">先去議案看板查原案 →</a></p>'
+const briefError = '<p>暫時讀不到議題與議程。<a href="#agenda">先去議案看板查原案</a></p>'
 function sourceTime(b) {
   const ok = b.sources.filter(s=>s.ok).length
-  return `<small>${b.stale?'更新未確認，顯示上次整理。':''}焦點整理於 ${localStamp(b.at,true)}${b.day!==b.asOf?' ・ 議案截至 '+esc(b.asOf):''} ・ 新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':' ・ 議程讀取失敗'}</small>`
+  return `<small>${b.stale?'更新未確認，顯示上次整理。':''}焦點整理於 ${localStamp(b.at,true)}${b.day!==b.asOf?'，議案截至 '+esc(b.asOf):''}，新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':'，議程讀取失敗'}</small>`
 }
 function topicReason(t) {
   const {from,to}=meetingWeek()
   const dates=t.dates.filter(m=>m.date>=from && m.date<=to)
   const first=t.first?.date>=from && t.first.date<=to ? t.first : null
   return [
-    t.recent && `近 7 天・${t.recent} 個案號有紀錄`,
+    t.recent && `近 7 天：${t.recent} 個案號有紀錄`,
     dates.length ? `${shortDay(dates[0].date)} 有相關會議` : first && `${shortDay(first.date)} 預排`,
     t.outlets && `${t.outlets} 家媒體提及`,
-  ].filter(Boolean).join(' ・ ') || '查看過去的議案'
+  ].filter(Boolean).join('。') || '查看過去的議案'
 }
 function pick(t,i) {
   return `<a class="pick" href="#topic/${t.id}"><span class="num">0${i+1}</span><span>
     <b>${esc(t.label)}</b>${!i?'<strong>'+esc(t.question)+'</strong>':''}
-    <small>${esc(eventReason(t))}</small></span><span aria-hidden="true">↗</span></a>`
+    <small>${esc(eventReason(t))}</small></span></a>`
 }
 function briefEntry(a,note='') {
   if (official?.check?.differences.some(x=>x.id===a.id)) note='兩邊紀錄不同，點開核對進度'
   return `<div class="entry">
-    <small>${esc(a.date || '日期未列')} ・ ${issueOrg(a)}</small>
+    <small class="metadata"><span>${esc(a.date || '日期未列')}</span><span>${issueOrg(a)}</span></small>
     ${issueLink(a.id,a.title)}<span>${esc(note || a.status)}</span></div>`
 }
 function dayPicker(box,b) {
@@ -91,8 +91,8 @@ async function showChanges() {
     let prev
     try {prev = JSON.parse(storage.get('seen-'+a.id))} catch {}
     if (Array.isArray(prev) && (prev[0]!==a.status || prev[1]!==a.date))
-      changed.push(briefEntry(a,`${prev[1]||'日期未列'} ${prev[0]} → ${a.date||'日期未列'} ${a.status}`))
-    else same.push(briefEntry(a,prev?'和上次一樣 ・ '+a.status:'點開後開始比對'))
+      changed.push(briefEntry(a,`上次：${prev[1]||'日期未列'} ${prev[0]}；這次：${a.date||'日期未列'} ${a.status}`))
+    else same.push(briefEntry(a,prev?'和上次一樣，'+a.status:'點開後開始比對'))
   }
   const missing = ids.size-changed.length-same.length
   box.innerHTML = `<p>截至 ${agenda.asOf}，和這台裝置上次點開時相比，${changed.length} 筆日期或狀態有變。${missing?missing+' 筆查無案號。':''}</p>` + changed.join('') + same.slice(0,3).join('')
@@ -103,11 +103,11 @@ function highlights(b) {
   const bill = B.bills.find(a=>a.slug==='116-general')
   const timing = bill && budgetTiming(bill,B.asOf)
   const tabs = [
-    () => b.updates.slice(0,4).map(a=>briefEntry(a, a.status+' ・ '+procedure(a.status)[1])).join('') || '近 7 天沒有符合的議案紀錄。',
-    () => `${timing?`<a class="entry" href="#board/116-general"><small>人工核對至 ${B.asOf} ・ 法定期限 ${timing.deadline}</small><b>116 年度總預算（公務部分） →</b><span>${timing.label}</span></a>`:''}
-      <a class="entry" href="#agenda/late"><b>哪些案子有逾期紀錄？ →</b><small>包含審查已經結束的案號。</small></a>
-      <a class="entry" href="#agenda/old"><b>哪些案子至少 90 天沒新紀錄？ →</b><small>滿 90 天就列出。單看天數無法認定有人拖延。</small></a>`,
-    () => '<div id="watchChanges"></div><p><a href="#saved">管理所有關注 →</a></p>',
+    () => b.updates.slice(0,4).map(a=>briefEntry(a, a.status+'，'+procedure(a.status)[1])).join('') || '近 7 天沒有符合的議案紀錄。',
+    () => `${timing?`<a class="entry" href="#board/116-general"><small>人工核對至 ${B.asOf}，法定期限 ${timing.deadline}</small><b>116 年度總預算（公務部分）</b><span>${timing.label}</span></a>`:''}
+      <a class="entry" href="#agenda/late"><b>哪些案子有逾期紀錄？</b><small>包含審查已經結束的案號。</small></a>
+      <a class="entry" href="#agenda/old"><b>哪些案子至少 90 天沒新紀錄？</b><small>滿 90 天就列出。單看天數無法認定有人拖延。</small></a>`,
+    () => '<div id="watchChanges"></div><p><a href="#saved">管理所有關注</a></p>',
   ]
   function select(i) {
     $$('#switches button').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
@@ -125,15 +125,15 @@ async function showFront() {
   const picks = b.focus?.events.slice(0,5) || []
   box.innerHTML = `<div class="line"><h2>近期焦點</h2><a href="#topic/rules">為什麼選這幾題？</a></div>
     <div class="picks">${picks.map(pick).join('') || '<p>暫無近期焦點。</p>'}</div>
-    <div class="line credit">${focusTime(b.focus)}<a href="#agenda">看全部 ${b.total.toLocaleString()} 個案號 →</a></div>
+    <div class="line credit">${focusTime(b.focus)}<a href="#agenda">看全部 ${b.total.toLocaleString()} 個案號</a></div>
     <div class="digest">
       <section><h2>議案追蹤</h2>
       <div id="switches" class="choices"><button>最近進展</button><button>值得追蹤</button><button>我的關注</button></div>
       <div id="highlights" aria-live="polite"></div></section>
       <section><h2>${b.stale?"七天議程（備份）":"未來 7 天議程"}</h2><div id="week"></div></section>
     </div>
-    <div class="line"><h2>從生活找議題</h2><a href="#topic/budget">中央總預算 →</a></div>
-    <a class="entry" href="#topic/drone"><b>無人機預算，誰在審？ →</b><small>116 年度・人工核對 1 筆採購，查看科目與官方原件</small></a>
+    <div class="line"><h2>從生活找議題</h2><a href="#topic/budget">中央總預算</a></div>
+    <a class="entry" href="#topic/drone"><b>無人機預算，誰在審？</b><small>116 年度：人工核對 1 筆採購，查看科目與官方原件</small></a>
     <div class="areas">${b.areas.map(([id,name,icon])=>`<a href="#topic/${id}">${stamp(icon)}<span>${name}<small>${b.topics.filter(t=>t.area===id).map(t=>t.label).slice(0,2).join('、')}</small></span></a>`).join('')}</div>`
   highlights(b)
   dayPicker($('#week'),b)
@@ -144,7 +144,7 @@ function focusTime(f) {
   if (!f) return '<small>這次沒有取得事件資料，仍可查完整看板。</small>'
   const ok=f.sources.filter(s=>s.ok).length
   const stale=Date.now()-Date.parse(f.at)>4*3600000
-  return `<small>${f.preview?'Beta 部署快照・':''}${stale?'沿用舊資料・':''}議案擷取於 ${localStamp(f.at,true)} ・ 讀到 ${ok}/${f.sources.length} 家新聞${ok?'':'，本次不計新聞分'}</small>`
+  return `<small class="metadata">${f.preview?'<span>預覽快照</span>':''}${stale?'<span>沿用舊資料</span>':''}<span>議案擷取於 ${localStamp(f.at,true)}</span><span>讀到 ${ok}/${f.sources.length} 家新聞${ok?'':'，本次不計新聞分'}</span></small>`
 }
 function eventReason(e) {
   const kind=e.decision?'院會決議':e.future?'預排議程':'議案紀錄'
@@ -156,7 +156,7 @@ function eventReason(e) {
   })[e.stage] || e.stage
   const count=e.ids.length>1 ? e.ids.length+' 案中有 '+e.atStage+' 案' : ''
   const action=e.stage==='審查完畢' && count ? '審查完畢' : stage
-  return [shortDay(e.date)+' '+kind+'・'+count+action,e.outlets && e.outlets+' 家媒體提及'].filter(Boolean).join(' ・ ')
+  return [shortDay(e.date)+' '+kind+'：'+count+action,e.outlets && e.outlets+' 家媒體提及'].filter(Boolean).join('。')
 }
 function focusScoring(f,e) {
   if (!f) return briefError
@@ -167,7 +167,7 @@ function focusScoring(f,e) {
     <div class="factors">${[20,30,15,25,10].map((max,i)=>`<div>${factors[i]}<b>${e?e.points[i]+' / ':''}${max} 分</b></div>`).join('')}</div>
     ${e?`<p>合計 <b>${e.score} 分</b>。依「${esc(e.stage)}」計分。${e.life?'題名有「'+esc(e.life)+'」，符合生活用語。':'題名沒有配到生活用語。'}新聞近兩天 ${e.lastTwo} 篇，前五天 ${e.articles.length-e.lastTwo} 篇。</p>`:''}
     <p>同一部法律的不同版本放在一起，其他案子比對類別和完整案名。部分院會決議另由編輯核對公報、改寫題名。用詞和來源都會影響排名。</p>
-    <p>新聞來源 ・ ${f.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。只比對取得的標題。讀到來源不代表有報導這一題。</p>
+    <p>新聞來源，${f.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。只比對取得的標題。讀到來源不代表有報導這一題。</p>
     <p>${link('核對計分公式和限制',formula)}</p>`
 }
 function eventPage(e,f) {
@@ -182,20 +182,20 @@ function eventPage(e,f) {
     <div class="actions">
       ${e.decision?link('立法院 '+e.decision.date+' 院會紀錄（公報初稿）',e.decision.url):''}
       ${e.report?link('中央社報導',e.report):''}
-      ${e.budget?`<a href="#board/${e.budget}">對照 116 年度總預算 →</a>`:''}
-      <a href="#agenda/topic?id=${e.id}">看全部 ${e.ids.length} 個相關案號 →</a>
+      ${e.budget?`<a href="#board/${e.budget}">對照 116 年度總預算</a>`:''}
+      <a href="#agenda/topic?id=${e.id}">看全部 ${e.ids.length} 個相關案號</a>
     </div>
     <div class="digest">
     <section><h2>立法院怎麼記？</h2>
       <p>${e.decision?'案號頁可能列出同一次院會的其他日期。確認結果請看上面的院會紀錄，不能把後面的日期當成另一次表決。':e.ids.length>1?'同組案號分別計算進度，最多列三案。預排的日期要等會後再確認。':'點開案名看提案人、進度與原文。'}</p>
       ${e.entries.map(r=>e.decision
-        ? `<div class="entry"><small>${issueOrg(r)} ・ 議程所列日期 ${esc(r.date)}</small>${issueLink(r.id,'看「'+e.label+'」原始提案')}</div>`
+        ? `<div class="entry"><small>${issueOrg(r)}，議程所列日期 ${esc(r.date)}</small>${issueLink(r.id,'「'+e.label+'」議案詳情')}</div>`
         : briefEntry(r,r.date>f.asOf?'預排，仍待會後確認':r.status)).join('')}</section>
     <section><h2>哪些新聞提到這件事？</h2>
       <p>${e.tags.length?'比對標題中的「'+esc(e.tags.join('、'))+'」。同一個詞可能指不同事件。':'案名太長或太短，沒有適合比對的新聞關鍵字。'}手動附上的報導不另加分。</p>
-      ${e.articles.map(a=>`<div class="entry"><small>${esc(a.date)} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,'新聞原文')}</div>`).join('') || (f.sources.some(s=>s.ok)?'這批標題沒有配對到相關報導。':'新聞來源暫時無法讀取。')}</section></div>
+      ${e.articles.map(a=>`<div class="entry"><small>${esc(a.date)}，${esc(a.name)}</small>${namedSource(a.title,a.url,'新聞原文')}</div>`).join('') || (f.sources.some(s=>s.ok)?'這批標題沒有配對到相關報導。':'新聞來源暫時無法讀取。')}</section></div>
     ${focusScoring(f,e)}
-    ${f.preview?'<p class="note">Beta 只在部署時試算，不計入推薦。</p>':'<div class="actions"><button class="primary" id="recommend">推薦這個事件</button><small id="voteNote" role="status">只送出事件代號，每個瀏覽器每天限一次。</small></div>'}`
+    ${f.preview?'<p class="note">Beta 只在部署時試算，不計入推薦。</p>':'<div class="actions"><button class="primary" id="recommend">推薦事件</button><small id="voteNote" role="status">只送出事件代號，每個瀏覽器每天限一次。</small></div>'}`
 }
 function voting(t) {
   const btn = $('#recommend')
@@ -218,9 +218,9 @@ function voting(t) {
 }
 function droneTopic() {
   return `<article class="drone-budget">
-    <div class="actions"><a href="#home">← 回首頁</a><a href="#topic/defense">國防與外交議題</a></div>
+    <div class="actions"><a href="#home"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回首頁</a><a href="#topic/defense">國防與外交議題</a></div>
     <h1>無人機預算，誰在審？</h1>
-    <p>116 年度中央政府總預算案・公務單位預算（公開部分）。人工核對於 <time datetime="2026-12-21">2026 年 12 月 21 日</time>，不隨議案資料自動更新。</p>
+    <p>116 年度中央政府總預算案：公務單位預算（公開部分）。人工核對於 <time datetime="2026-12-21">2026 年 12 月 21 日</time>，不隨議案資料自動更新。</p>
     <div class="ask"><h2>這個議題在預算裡</h2>已核對資通電軍的 1 筆訓練型無人機採購，由外交及國防委員會審查。本項初審、協商與三讀結果待查。</div>
     <p>這是試辦案例，不是全國無人機預算總額。人工逐頁比對當年度預算書與審查分配表，可能漏列其他機關、科目及未公開內容；未以關鍵字命中或委員會職掌推定。</p>
     <h2>哪個機關、哪個科目？</h2>
@@ -239,7 +239,7 @@ function droneTopic() {
     <h2>誰在審、查到哪一步？</h2>
     <p>116 年度審查分配表把「國防部、國防部所屬（含國家安全局）」列在外交及國防委員會。當年度分案頁明載「交外交及國防委員會」，並列委員會審查紀錄。11 月 4 日議程明列國防部主管收支預算，但僅有詢答，不能當成本項已審畢。</p>
     <p><b>本項可確認的階段：已交付委員會審查；後續個別決議待查。</b>分案涵蓋其他機關，最新會議日期不能直接套到本項；委員會卡片的整體進度也不代表這筆採購的結果。下一步須核對相同機關與科目的審查報告、協商及院會決議。</p>
-    <div class="actions"><button data-committee="foreign-defense" aria-haspopup="dialog">外交及國防委員會卡片 →</button><a href="#board/116-general">116 年度總預算 →</a></div>
+    <div class="actions"><button data-committee="foreign-defense" aria-haspopup="dialog">外交及國防委員會卡片</button><a href="#board/116-general">116 年度總預算</a></div>
     <h2>逐頁核對官方原件</h2>
     <p>PDF 頁次與紙上頁碼不同，請先確認頁首年度、機關與科目。若瀏覽器沒有跳到指定頁，手動輸入 PDF 頁次。</p>
     <div class="actions">
@@ -265,7 +265,7 @@ async function showTopic(part) {
   box.innerHTML='<h1>生活議題</h1><p role="status">正在找相關議案…</p>'
   const [b] = await Promise.all([getBrief(),rosterReady])
   if (location.hash !== '#topic/'+part) return
-  const back = '<a href="#home">← 回首頁</a>'
+  const back = '<a href="#home"><svg class=action-icon viewBox=0,0,24,24 aria-hidden=true focusable=false><path d=M18,12H6l6,-6M6,12l6,6 /></svg> 回首頁</a>'
   if (!b) {box.innerHTML=back+briefError;return}
   const area = b.areas.find(a=>a[0]===part)
   const t = b.topics.find(t=>t.id===part)
@@ -281,15 +281,15 @@ async function showTopic(part) {
   }
   if (!area && !t) {
     const old=part.match(/^event-(\d{15})$/)
-    box.innerHTML=head+(old?`<p>這題已不在本次清單。<a href="#agenda/${old[1]}">查原案 →</a></p>`:'')+focusScoring(b.focus)+
+    box.innerHTML=head+(old?`<p>這題已不在本次清單。<a href="#agenda/${old[1]}">查原案</a></p>`:'')+focusScoring(b.focus)+
       (b.focus?`<h2>本次前 ${b.focus.events.length} 題</h2>`+b.focus.events.map(x=>
-        `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.score} 分 →</b><small>${esc(eventReason(x))}</small></a>`).join(''):'')
+        `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)}，${x.score} 分</b><small>${esc(eventReason(x))}</small></a>`).join(''):'')
     restoreFront(box)
     return
   }
   if (!t) {
-    box.innerHTML=head+(part==='defense'?'<a class="entry" href="#topic/drone"><b>無人機預算，誰在審？ →</b><small>116 年度・人工核對 1 筆採購與審查分工</small></a>':'')+b.topics.filter(x=>x.area===part).map(x=>
-      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.total} 個案號 →</b>${esc(x.question)}<small>${topicReason(x)}</small></a>`).join('')
+    box.innerHTML=head+(part==='defense'?'<a class="entry" href="#topic/drone"><b>無人機預算，誰在審？</b><small>116 年度：人工核對 1 筆採購與審查分工</small></a>':'')+b.topics.filter(x=>x.area===part).map(x=>
+      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)}，${x.total} 個案號</b>${esc(x.question)}<small>${topicReason(x)}</small></a>`).join('')
     restoreFront(box)
     return
   }
@@ -297,15 +297,15 @@ async function showTopic(part) {
   const {from,to}=meetingWeek()
   const first=t.first?.date>=from && t.first.date<=to ? t.first : null
   box.innerHTML=head+`<div class="ask"><h2>${esc(t.question)}</h2>${topicReason(t)}</div>${topicMeetings(b,t.terms)}
-    <div class="actions">${parent?`<a href="#topic/${parent[0]}">同類議題 ・ ${parent[1]}</a>`:'<a href="#board/116-general">116 年度總預算進度</a>'}
-    <a href="#agenda/topic?id=${t.id}">看全部 ${t.total} 個相關案號 →</a></div>
+    <div class="actions">${parent?`<a href="#topic/${parent[0]}">同類議題，${parent[1]}</a>`:'<a href="#board/116-general">116 年度總預算進度</a>'}
+    <a href="#agenda/topic?id=${t.id}">看全部 ${t.total} 個相關案號</a></div>
     <div class="digest">
     <section><h2>立法院有什麼紀錄？</h2><p>每種進度各選最近一案，最多三案。點案名看誰提案、誰審查。不同案號可能是不同版本，也可能是不同的事。</p>
-    ${t.picks.map(a=>briefEntry(a,a.status+' ・ '+procedure(a.status)[1])).join('') || '沒有已到日期的紀錄。'}
+    ${t.picks.map(a=>briefEntry(a,a.status+'，'+procedure(a.status)[1])).join('') || '沒有已到日期的紀錄。'}
     ${first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+briefEntry(first,'預排日期，等會後再確認'):''}</section>
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
     <p class="note">只收錄可追溯原始出處的新聞。具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。</p>
-    ${t.articles.map(a=>`<div class="entry"><small>${a.date} ・ ${esc(a.name)}</small>${namedSource(a.title,a.url,"新聞原文")}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
+    ${t.articles.map(a=>`<div class="entry"><small>${a.date}，${esc(a.name)}</small>${namedSource(a.title,a.url,"新聞原文")}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>
     <p>這是生活分類，與首頁的<a href="#topic/rules">近期事件排名</a>分開。</p>`
   restoreFront(box)
 }

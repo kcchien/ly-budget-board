@@ -43,7 +43,7 @@ function meetingWeek(today=calendarDay()) {
   return {from:today,to:new Date(Date.parse(today+'T00:00:00Z')+6*86400000).toISOString().slice(0,10)}
 }
 function meetingLink(title,url) {
-  return `<a class="meeting-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
+  return `<a class="meeting-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}（另開分頁）">${esc(title)}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
 }
 function meeting(m, b=brief) {
   const now=Date.now()

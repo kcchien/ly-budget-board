@@ -101,7 +101,7 @@ test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=
   const code=app.slice(app.indexOf('function renderCommittees()'),app.indexOf('function backToBill()'))
   vm.runInNewContext(code+'\nrenderCommittees()',{
     $:s=>els[s],B:{committees:[B.committees[0]]},MEMBERS:{interior:[{name:'甲',party:'民進黨'}]},
-    stamp:()=>'',calendarNote:()=>'',bookmark:'',conveners:()=>'',partyBar:()=>'',memberName:()=>'',ccwBadge:()=>'',
+    stamp:()=>'',calendarNote:()=>'',bookmark:'',conveners:()=>'',partyBar:()=>'',memberName:()=>'',ccwBadge:()=>'',ccwLegend:()=>'',
     scheduleHtml:()=>'',agencyReviewList:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{}
   })
   const html=els['#committeeList'].innerHTML
@@ -160,7 +160,7 @@ function renderViews(c) {
   vm.runInNewContext(stages+'\n'+review+'\n'+listCode+'\n'+drawerCode+'\nrenderCommittees();committeeDrawer(c)',{
     c,B:{...B,committees:[c]},MEMBERS:JSON.parse(fs.readFileSync('public/members.json','utf8')),
     $:s=>els[s],openDrawer:html=>{drawer=html},backToBill:()=>'',stamp:()=>'',ICONS:{},bookmark:'',
-    conveners:()=>'',partyBar:()=>'',memberName:n=>n,ccwBadge:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{},
+    conveners:()=>'',partyBar:()=>'',memberName:n=>n,ccwBadge:()=>'',ccwLegend:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{},
     calendarNote:()=>'',scheduleHtml:()=>'<h3>開會預報</h3>',calendarDay:()=> '2026-12-21',
     esc:String,check:'✓',dotSvg:'●',link:(label,url)=>`<a href="${url}">${label}</a>`
   })
@@ -192,9 +192,36 @@ test('未知階段保留四格與標籤，進度條在日期之前',()=>{
   assert.ok(html.indexOf('class="review-stage"')<html.indexOf('class="progress"'))
   assert.ok(html.indexOf('class="progress"')<html.indexOf('<dt>會議日期</dt>'))
 })
-test('優秀立委徽章保留會期的可及名稱，只顯示數字',()=>{
-  const code=app.slice(app.indexOf('function ccwBadge'),app.indexOf('function conveners'))
-  const html=vm.runInNewContext(code+'\nccwBadge("甲")',{B:{ccw:{excellent:['甲'],watch:[]}}})
-  assert.match(html,/aria-label="公督盟第 5 會期優秀立委"/)
-  assert.match(html,/<span aria-hidden="true">5<\/span>/)
+
+function badgeContext(session='第11屆第5會期') {
+  return {B:{ccw:{session,excellent:['甲'],watch:['乙']}},esc:String,link:label=>label,$:()=>({})}
+}
+const badgeCode=app.slice(app.indexOf('function ccwMark'),app.indexOf('function conveners'))
+test('兩類標記與未列入名單者，外觀及可及名稱各自明確',()=>{
+  const ctx=badgeContext()
+  const excellent=vm.runInNewContext(badgeCode+'\nccwBadge("甲")',ctx)
+  const watch=vm.runInNewContext(badgeCode+'\nccwBadge("乙")',ctx)
+  const other=vm.runInNewContext(badgeCode+'\nccwBadge("丙")',ctx)
+  assert.match(excellent,/aria-label="公督盟第11屆第5會期優秀立委"/)
+  assert.match(excellent,/<span aria-hidden="true">5<\/span>/)
+  assert.match(watch,/aria-label="公督盟第11屆第5會期待觀察"/)
+  assert.match(watch,/<span aria-hidden="true">待觀察<\/span>/)
+  assert.doesNotMatch(watch,/ccw-medal|優秀立委/)
+  assert.equal(other,'')
+})
+test('姓名與圖例共用現有會期，示例不重複朗讀評鑑名稱',()=>{
+  const ctx=badgeContext('第12屆第7會期')
+  const html=vm.runInNewContext(badgeCode+'\nccwLegend()',ctx)
+  const badge=vm.runInNewContext(badgeCode+'\nccwBadge("甲")',ctx)
+  assert.match(badge,/aria-label="公督盟第12屆第7會期優秀立委"/)
+  assert.match(badge,/<span aria-hidden="true">7<\/span>/)
+  assert.match(html,/公督盟第12屆第7會期民間評鑑/)
+  assert.match(html,/ccw-medal" aria-hidden="true"/)
+  assert.match(html,/watchb" aria-hidden="true"/)
+  assert.doesNotMatch(html,/role="img"|aria-label=/)
+  assert.match(html,/優秀立委，數字代表會期/)
+  assert.match(html,/待觀察：/)
+  assert.doesNotMatch(app,/公督盟第 5 會期|評鑑採第 5 會期/)
+  assert.equal((app.match(/\$\{ccwLegend\(\)\}/g)||[]).length,1)
+  assert.match(app,/\$\('#ccwLegend'\)\.innerHTML = ccwLegend\(\)/)
 })

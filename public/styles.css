@@ -1599,3 +1599,7 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 #committeeList .c-head h3 .seal svg { width: 1.2em; height: 1.2em }
 .badge.ccw-medal { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; padding: 0; border: 2px solid currentColor; border-radius: 50%; line-height: 1; vertical-align: middle }
 .member { white-space: normal }
+
+.ccw-examples { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; margin-bottom: 1rem }
+.ccw-examples > span { display: inline-flex; align-items: center; gap: .4rem; max-width: 100% }
+.ccw-examples .badge { flex: none; margin-left: 0 }

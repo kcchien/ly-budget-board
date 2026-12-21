@@ -356,11 +356,21 @@ function partyBar(ms) {
     .map(([p, n]) => `<span><span class="dot p-${p}" aria-hidden="true"></span>${esc(p)} ${n} 人</span>`)
     .join('')}</div>`
 }
+function ccwMark(kind, example = false) {
+  const excellent = kind === 'excellent'
+  const session = B.ccw.session.match(/第\s*(\d+)\s*會期/)[1]
+  const label = '公督盟' + B.ccw.session + (excellent ? '優秀立委' : '待觀察')
+  return `<span class="badge ${excellent ? 'ccw ccw-medal' : 'watchb'}" ${example ? 'aria-hidden="true"' : 'role="img" aria-label="'+esc(label)+'"'}><span aria-hidden="true">${excellent ? esc(session) : '待觀察'}</span></span>`
+}
 function ccwBadge(name) {
-  if (B.ccw.excellent.includes(name)) return '<span class="badge ccw ccw-medal" role="img" aria-label="公督盟第 5 會期優秀立委"><span aria-hidden="true">5</span></span>'
-  if (B.ccw.watch.includes(name)) return '<span class="badge watchb">公督盟第 5 會期待觀察</span>'
+  if (B.ccw.excellent.includes(name)) return ccwMark('excellent')
+  if (B.ccw.watch.includes(name)) return ccwMark('watch')
   return ''
 }
+function ccwLegend() {
+  return `<div class="note ccw-key"><p>公督盟${esc(B.ccw.session)}民間評鑑，和本案投票無關。${link('評鑑來源', 'https://ccw.org.tw/index.php/news/20261007')}</p><div class="ccw-examples"><span>${ccwMark('excellent', true)}優秀立委，數字代表會期</span><span>${ccwMark('watch', true)}<span class="sr-only">待觀察：</span>列入觀察名單</span></div></div>`
+}
+$('#ccwLegend').innerHTML = ccwLegend()
 function conveners(c) {
   return c.conveners.map(([name,party])=>personButton(name,party,`<small>${party}</small>`)).join('')
 }
@@ -405,7 +415,7 @@ function committeeDrawer(c) {
   openDrawer(`${backToBill()}<div class="c-head"><span class="c-icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[c.icon]}</svg></span><h2 id="drawerTitle">${c.name}</h2></div>
 <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
 <p>${c.money}</p>
-<div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
+<div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。</p>${ccwLegend()}${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
 <div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div>${agencyReviewList(c)}
 <p><button class="watch" data-watch="${c.name}">關注委員會</button></p>
@@ -732,7 +742,7 @@ async function loadStatus() {
 }
 function renderRatings() {
   $('#ccwBox').innerHTML =
-  `<p><b>${B.ccw.session}</b>：優秀立委30名、待觀察4名（${B.ccw.watch.map(n=>personButton(n)).join('、')}），優秀黨團幹部從缺。</p><p>${B.ccw.excellentNote}</p><p>${B.ccw.stats}</p><p class="note">這是公民監督國會聯盟的民間評鑑（含質化指標與資訊揭露門檻），與官方事實分開呈現，公布有時間差。委員會分組採第 6 會期，評鑑採第 5 會期。</p><p>${link("完整評鑑原圖", ratings)}；${link("公督盟說明", "https://ccw.org.tw/index.php/news/20261007")}</p><details><summary>查 30 位優秀立委</summary><p>${B.ccw.excellent.map(n=>personButton(n)).join('、')}</p></details>`
+  `<p><b>${B.ccw.session}</b>：優秀立委30名、待觀察4名（${B.ccw.watch.map(n=>personButton(n)).join('、')}），優秀黨團幹部從缺。</p><p>${B.ccw.excellentNote}</p><p>${B.ccw.stats}</p><p class="note">這是公民監督國會聯盟的民間評鑑（含質化指標與資訊揭露門檻），與官方事實分開呈現，公布有時間差。委員會分組採第 6 會期，評鑑採${esc(B.ccw.session)}。</p><p>${link("完整評鑑原圖", ratings)}；${link("公督盟說明", "https://ccw.org.tw/index.php/news/20261007")}</p><details><summary>查 30 位優秀立委</summary><p>${B.ccw.excellent.map(n=>personButton(n)).join('、')}</p></details>`
 }
 async function init() {
   renderRatings()

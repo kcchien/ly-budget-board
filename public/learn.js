@@ -170,6 +170,7 @@ function caseLesson(slug) {
     <div class="case-heading"><b>真實預算練習　0${index + 1} / 0${caseList.length}</b>　115 年度・${item.tag}</div>
     <h1>${item.title}</h1>
     <p>${item.use}</p>
+    ${item.slug === 'walk' ? '<p><a href="#evidence">直接查這筆錢的證據與缺口 →</a></p>' : ''}
     <div class="case-note">
       <b>五案都曾凍結。你覺得理由充分嗎？</b>
       <p>這組案例不能代表全部預算。AI 依立法院文件選案、摘要和出題，未經獨立人工審稿。</p>
@@ -628,8 +629,8 @@ function route() {
   const [name, part] = location.hash.slice(1).split('/')
   const pages = $$('[data-page]')
   const page = pages.find((p) => p.dataset.page === name)
-  const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' || name === 'freezes' ? name : 'home'
-  const group = { topic: 'home', board: 'agenda', freezes: 'agenda', party: 'committees', directory: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
+  const k = page || Object.hasOwn(topics, name) || name === 'game' || name === 'case' || name === 'freezes' || name === 'evidence' ? name : 'home'
+  const group = { topic: 'home', board: 'agenda', freezes: 'agenda', evidence: 'agenda', party: 'committees', directory: 'committees', act: 'class', case: 'class' }[k] || (Object.hasOwn(topics, k) ? 'home' : k)
   $$('nav a').forEach((a) => {
     a.removeAttribute('aria-current')
     if (a.hash === '#' + group) a.setAttribute('aria-current', 'page')
@@ -642,6 +643,7 @@ function route() {
   if (!page) {
     if (k === 'home') home()
     else if (k === 'freezes') showFreezes()
+    else if (k === 'evidence') showWalkEvidence()
     else if (k === 'case') caseLesson(part)
     else if (k === 'game') {
       if (game) draw()

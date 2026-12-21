@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {onRequestGet as rss} from '../functions/rss.xml.js'
 import {tick,checkChanges,validate,notify,verify} from '../worker/cron.js'
 import {committees} from '../scripts/calendar.mjs'
 import {officialReport} from '../scripts/official.mjs'
@@ -18,7 +19,7 @@ function sandbox() {
     get:async (key,mode)=>mode==='json'?JSON.parse(map.get(key)||'null'):map.get(key),
     put:async (key,v)=>map.set(key,v),delete:async key=>map.delete(key),
   }}
-  const read=async(site,v)=>verify(site,v,url=>serve(env,new URL(url).pathname.split('/').pop()))
+  const read=async(site,v)=>verify(site,v,url=>new URL(url).pathname==='/rss.xml'?rss({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
   const run=(minutes,load=data,check=read)=>tick(env,{scheduledTime:start+minutes*60000,cron:'*/2 * * * *'},load,check,async()=>{})
   return {run,map,env}
 }
@@ -135,7 +136,7 @@ test('同一版資料讀回後，模擬來源中斷再恢復，只在新版本�
     calls.push(JSON.parse(init.body).content)
     return new Response('ok')
   })
-  const read=async(site,v)=>verify(site,v,url=>serve(env,new URL(url).pathname.split('/').pop()))
+  const read=async(site,v)=>verify(site,v,url=>new URL(url).pathname==='/rss.xml'?rss({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
   const run=(m,collect=data)=>tick(env,{scheduledTime:start+m*60000,cron:'*/2 * * * *'},collect,read,send)
   const offline=()=>{throw Error('來源連線失敗')}
   await run(0)

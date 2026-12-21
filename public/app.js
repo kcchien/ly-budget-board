@@ -554,7 +554,7 @@ const ACT = [
     {name:'主管機關首長信箱', text:'由「找首長」選主管機關，再依該信箱的受理範圍與驗證程序陳情。不是在提議留言區留言就完成陳情。', links:[['各部會陳情信箱','https://join.gov.tw/govcontact/index']]},
   ]},
   {tag:'違法失職', title:'向監察或審計機關陳情', intro:'依問題性質選受理機關，具體敘明事實與證據。受理不代表已認定違法。', groups:[
-    {name:'監察院', text:'針對公務人員違法失職或政府機關行為提出陳情；私人糾紛不屬監察對象。網路陳情須註冊及驗證信箱；有保密需求時，官方建議改用書面或親至受理中心。', links:[['監察院陳情信箱','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/desc'],['受理範圍與保密方式','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/descConfirm']]},
+    {name:'監察院', text:'針對公務人員違法失職或政府機關行為提出陳情；私人糾紛不屬監察對象。網路陳情須註冊及驗證信箱；有保密需求時，官方建議改用書面或親至受理中心。入口可能要求網站驗證，無法開啟時可郵寄至 100216 臺北市忠孝東路一段 2 號監察院收，需保密請加註「保密」。', links:[['監察院陳情信箱','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/desc'],['受理範圍與保密方式','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/descConfirm']]},
     {name:'審計部', text:'「全民監督」受理政府財務效能不彰、財務違法失職及其他財務監督事項；須於 120 小時內點選確認信。審計法令諮詢及興革意見請改用該頁所列「審計建言」。', links:[['審計部全民監督','https://www.audit.gov.tw/p/423-1000-6.php?Lang=zh-tw'],['信箱諮詢 02-2392-7799','tel:+886223927799']]},
   ]},
   {tag:'長期監督', title:'公民參與與選務資訊', intro:'民間監督與政府選務由不同機構辦理。', groups:[

@@ -302,7 +302,7 @@ function agencyReviewList(c) {
     const stage = !scheduled && Number.isInteger(review?.stage) && review.stage >= 0 && review.stage < STAGES.length ? review.stage : null
     const label = scheduled ? (day < calendarDay() ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : STAGES[stage]
     const url = review?.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date))
-    return `<div class="agency-review"><h5>${esc(agency)}｜${label}</h5><p class="note"><time datetime="${day}">${date}</time> ${id.startsWith('https:')?'報導':'會議'}・僅適用${esc(review?.scope || '該次所列預算範圍')}</p>${stage === null ? '<p class="note">'+(scheduled?'只有預報，不推算審查階段。':'無足夠依據判定四階段，待查。')+'</p>' : progress(stage)}<p>${esc(review?.note || original)}</p><p>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</p></div>`
+    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div></dl>${stage === null ? '<p class="note">'+(scheduled?'只有預報，不推算審查階段。':'無足夠依據判定四階段，待查。')+'</p>' : progress(stage)}<p>${esc(review?.note || original)}</p><dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
   }).join('')}</section>`
 }
 let SCHEDULE = null
@@ -326,8 +326,10 @@ function scheduleHtml(c,full=false) {
   const today=calendarDay()
   const unit=schedule?.committees?.[c.name]
   const span=schedule?.coverage
-  if (!unit || !span || today>span.to || today<span.from)
-    return `<p class="note">${full?'':'<b>預算排審日期</b><br>'}尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+  if (!unit || !span || today>span.to || today<span.from) {
+    const missing = `<p class="note">尚未取得這週的排審資料。 ${link('查立法院預報',meetingList)}</p>`
+    return full ? missing : `<div class="budget-dates" role="group" aria-label="預算排審日期"><b>預算排審日期</b>${missing}</div>`
+  }
   const items=schedule.meetings.filter(m=>m.unit===c.name && m.date>=today)
   const budgets=items.filter(m=>m.budget)
   const outdated=!schedule.ok || Date.now()-Date.parse(schedule.updatedAt)>4*3600000
@@ -335,8 +337,8 @@ function scheduleHtml(c,full=false) {
   const empty=budgets.length?'':outdated?'無法確認排審。':`截至 ${shortDay(span.to)}，已公布的議程未列本年度總預算。`
   if (!full) {
     const dates=[...new Set(budgets.map(m=>m.date))]
-    return `<div class="budget-dates">${hint?'<small>'+hint+'</small>':''}<b>預算排審日期</b>
-      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}">${shortDay(d)} <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
+    return `<div class="budget-dates" role="group" aria-label="預算排審日期">${hint?'<small>'+hint+'</small>':''}<b>預算排審日期</b>
+      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}"><time datetime="${d}">${shortDay(d)}</time> <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
   }
   return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>
     ${items.map(m=>`<div class="sitting" data-sitting="${m.date}">
@@ -389,7 +391,7 @@ function renderCommittees() {
  <p class="committee-description">${c.money}</p>
  <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
  <div class="committee-seats"><b>全體委員 ${ms.length} 人</b>${partyBar(ms)}</div>
- <div class="committee-entry"><button data-committee="${c.slug}">查看所有委員與議程 →</button><p class="filter-count note" hidden></p><div class="roster" hidden>
+ <div class="committee-entry"><button data-committee="${c.slug}">委員與議程</button><p class="filter-count note" hidden></p><div class="roster" hidden>
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
  </div></div>
  <div class="committee-schedule">${scheduleHtml(c)}<p class="note">排定不代表已審，請再看會後紀錄。</p></div>
@@ -496,7 +498,7 @@ function applyMemberFilter() {
     const count = [...card.querySelectorAll('.member')].filter(b => b.style.display !== 'none').length
     const tally = card.querySelector('.filter-count')
     tally.hidden = !q && !partyFilter
-    tally.textContent = `符合篩選 ${count} 人／全體 ${card.querySelectorAll('.member').length} 人；席次條列全體。`
+    tally.innerHTML = `<span>符合篩選 ${count} 人</span><span>全體 ${card.querySelectorAll('.member').length} 人</span><span>席次條列全體。</span>`
     const any = count > 0
     card.style.display = any ? '' : 'none'
     $('#jumpCommittee [data-jump="'+card.id.slice(2)+'"]').hidden=!any

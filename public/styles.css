@@ -1559,6 +1559,7 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .committee-seats, .committee-entry, .committee-schedule { padding-bottom: 1rem }
 .committee-seats .note { margin-bottom: 0 }
 .committee-entry > button { width: 100%; min-height: 46px }
+.committee-entry .filter-count { display: flex; flex-wrap: wrap; gap: .25rem 1rem }
 .committee-schedule { border-bottom: 2px solid var(--ink) }
 .committee-schedule .budget-dates { margin-top: 0 }
 .committee-schedule > p:first-child { margin-top: 0 }
@@ -1567,6 +1568,11 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .agency-review { border-top: 1px dashed var(--rule); padding: .8rem 0 }
 .agency-review h5 { font-size: 1rem; margin: 0; overflow-wrap: anywhere }
 .agency-review p { margin: .4rem 0 }
+.review-fields { margin: .4rem 0; font-size: .94rem }
+.review-fields > div { display: grid; grid-template-columns: 4.5em minmax(0,1fr); gap: .25rem .65rem; margin: .3rem 0 }
+.review-fields dt { color: #514e47 }
+.review-fields dd { margin: 0; overflow-wrap: anywhere }
+.review-stage { font-weight: 700 }
 .agency-review .seg-labels { font-size: .85rem }
 @media (max-width: 59em) {
   #committeeList .committee { display: block; grid-row: auto }

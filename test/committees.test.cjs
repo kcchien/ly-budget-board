@@ -32,17 +32,17 @@ test('同階段不同補充、同會多階段的文字和亮格共用定義',()=
     ['丙','原文','12/02','2026112662',{stage:0,scope:'丙',note:'詢答結束'}]]
   const html=render(rows)
   assert.equal((html.match(/class="seg now"/g)||[]).length,3)
-  assert.equal((html.match(/｜逐案討論/g)||[]).length,2)
-  assert.ok(html.includes('部分決議') && html.includes('另有保留') && html.includes('｜立委問、官員答'))
+  assert.equal((html.match(/class="review-stage">逐案討論/g)||[]).length,2)
+  assert.ok(html.includes('部分決議') && html.includes('另有保留') && html.includes('class="review-stage">立委問、官員答'))
 })
 test('只有預報、過去預報與缺資料均不亮階段，預報即使誤填階段也不採用',()=>{
   const rows=[['預報','排定續審','12/23','2026121792',{kind:'scheduled',stage:2,scope:'甲',note:'預報'}],
     ['舊預報','排定續審','12/17','2026121042',{kind:'scheduled',scope:'乙',note:'結果未核對'}],
     ['缺資料','待查','12/02','2026112662',{}]]
   const html=render(rows)
-  assert.ok(html.includes('預報｜預定</h5>'))
-  assert.ok(html.includes('舊預報｜預定，結果待查'))
-  assert.ok(html.includes('缺資料｜階段待查'))
+  assert.ok(html.includes('<h5>預報</h5>') && html.includes('class="review-stage">預定</dd>'))
+  assert.ok(html.includes('<h5>舊預報</h5>') && html.includes('class="review-stage">預定，結果待查</dd>'))
+  assert.ok(html.includes('<h5>缺資料</h5>') && html.includes('class="review-stage">階段待查</dd>'))
   assert.ok(!html.includes('class="progress"'))
 })
 test('部分完成和保留不直接升為初審完成或協商',()=>{
@@ -79,4 +79,26 @@ test('同步時列表書籤維持可聚焦、明示忙碌狀態，沿用關注�
   assert.match(list.innerHTML,/已關注/)
   assert.equal(list.attrs['aria-label'],'取消關注內政委員會')
   assert.equal(other.disabled,true)
+})
+test('新增列表以語意欄位分開機關、進度、日期、範圍與來源，不靠符號分隔',()=>{
+  const html=render(B.committees[1].progress)
+  assert.match(html,/<h5>國防部<\/h5>/)
+  for (const field of ['進度','會議日期','報導日期','適用範圍','來源']) assert.ok(html.includes('<dt>'+field+'</dt>'))
+  assert.match(html,/<time datetime="2026-12-14">12\/14<\/time>/)
+  assert.ok(html.includes('新聞報導') && html.includes('立法院議事錄第 84 頁'))
+  assert.ok(html.includes('未核對逐筆提案') && html.includes('只有預報，不推算審查階段。'))
+  assert.doesNotMatch(html,/[｜・→]/)
+})
+test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=>{
+  const els={'#calendarNote':{},'#committeeList':{}}
+  const code=app.slice(app.indexOf('function renderCommittees()'),app.indexOf('function backToBill()'))
+  vm.runInNewContext(code+'\nrenderCommittees()',{
+    $:s=>els[s],B:{committees:[B.committees[0]]},MEMBERS:{interior:[{name:'甲',party:'民進黨'}]},
+    calendarNote:()=>'',bookmark:'',conveners:()=>'',partyBar:()=>'',memberName:()=>'',ccwBadge:()=>'',
+    scheduleHtml:()=>'',agencyProgress:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{}
+  })
+  const html=els['#committeeList'].innerHTML
+  assert.match(html,/<button data-committee="interior">委員與議程<\/button>/)
+  assert.match(html,/<div class="committee-seats"><b>全體委員 1 人<\/b>/)
+  assert.doesNotMatch(html,/查看所有委員|→/)
 })

@@ -260,3 +260,20 @@ node --test test/check-cases.test.mjs
 - [動支附件](https://ppg.ly.gov.tw/ppg/RootPath/download/Dpaper/1154002128/1154002128_0_0.pdf#page=1)：PDF 第 1 頁第 6 案列同年度、機關、第 7 目、計畫、業務費及 150 萬元，決議欄為「得以動支」。[議案 311110241590000](https://ppg.ly.gov.tw/ppg/bills/311110241590000/details)列 115-12-01 委員會發文，不能據此斷言表決日或帳務解除日。附件未列原決議編號，需回對機關函文。
 - 缺口：原始提案單及併案過程、原始核定計畫與法定預算書、審查總報告第一冊第 84 至 85 頁與個別決議通過日期、同筆業務費實支及付款明細、成果驗收及成效前後測。正式決議目前依機關函文引用，未冒稱已讀審查總報告原件。機關稱截至 115 年 8 月底核定 869 案，屬整體計畫陳述，不能代替本筆業務費支出或完工證據。
 - 搜尋找到國土署 115 年度預算書候選網址 `https://www.nlma.gov.tw/uploads/files/34875f2506980704a00a3894d5bd460f.pdf`，但本次 HTTP 回應為防護頁，未採用搜尋摘要作已核實證據。立法院原件直接 HTTP 存取曾回 403；先開官方議案頁，再由同站瀏覽器讀取附件成功。
+
+<a id="participation"></a>
+
+## 民眾參與管道
+
+`#act` 六卡最後查核：2026-12-21。連結與受理範圍以各機構原始頁為據，電話與信箱只列機構公開窗口；本次僅讀頁、核對連結，沒有送件、登入、寄信或撥號。
+
+- 立委、黨團與委員會：[本屆立委](https://www.ly.gov.tw/Pages/List.aspx?nodeid=109)、[黨團](https://www.ly.gov.tw/Pages/List.aspx?nodeid=125)、[委員會窗口](https://www.ly.gov.tw/Pages/List.aspx?nodeid=126)。站內名錄只協助找人，聯絡資料回官方頁核對。
+- 請願：[書面送件要求](https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37529)、[程序](https://www.ly.gov.tw/Pages/List.aspx?nodeid=152)、[總機與地址](https://www.ly.gov.tw/Pages/List.aspx?nodeid=130)。總機 02-2358-5858 是查詢窗口；寄送至 100220 臺北市中正區中山南路 1 號立法院。沒有將一般信箱列為請願受理頁。
+- 意見與旁聽：[議事網會議區](https://ppg.ly.gov.tw/ppg/#section-2)有「公聽會」篩選與各場通知單，書面意見須詢問該場承辦單位，不能保證開放發言。[院會旁聽說明](https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37540)明載民眾團體於三個上班日前附申請表及名冊，申請前先洽議事處會務科辦公電話 02-2358-5738，傳真 02-2358-5112，可傳真或備函申請，不據此推定個人資格；其[預約連結](https://www.ly.gov.tw/Pages/List.aspx?nodeid=147)現為「國會參訪」日曆，卡片不再提供此連結作為旁聽入口，並明示用途差異。[IVOD](https://ivod.ly.gov.tw/)僅供觀看。
+- 行政端：[提議](https://join.gov.tw/idea/propose/search)、[附議](https://join.gov.tw/idea/index)、[範圍 FAQ](https://join.gov.tw/faq/detail/c80465b3-b1d0-463d-b09f-d5c22aa9163c)及[主管機關信箱清單](https://join.gov.tw/govcontact/index)。提議檢核、附議門檻與正式個案陳情分開說明，回應不代表實施。
+- 監察院：[網路陳情流程](https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/desc)、[受理與保密說明](https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/descConfirm)。保密需求改書面或親至受理中心，不承諾網路管道適用所有案件。[審計部全民監督](https://www.audit.gov.tw/p/423-1000-6.php?Lang=zh-tw)受理財務監督事項，列出信箱諮詢專線 02-2392-7799 及 120 小時確認信限制；法令諮詢與興革建議另循審計建言。
+- 長期監督：[公督盟志工參與](https://ccw.org.tw/donation/volunteer)與該頁公開的 02-2367-1571、ccw@ccw.org.tw 屬民間團體窗口，不當成政府送件管道；[中選會為民服務](https://web.cec.gov.tw/central/menu/6)提供選務聯絡與選舉罷免表單，資格及期限回各項公告核對。
+
+查核只證明當次入口可讀與所列內容相符，不證明實際受理、名額、後續處理速度或機構採納。外站變動、登入、驗證信與個人資格仍需由當事人確認。
+
+外站實測限制：移除國會參訪預約頁後，18 個不同的 HTTPS 入口中，16 個以瀏覽器取得 HTTP 200 並核對標題及內容；監察院陳情流程及受理說明兩頁回 HTTP 403「Just a moment...」網站驗證，未繞過或測試表單。監察院範圍、郵寄地址與保密方式僅依官方頁的搜尋索引內容核對，不能宣稱完成網路受理測試；卡片保留書面替代方式。

@@ -38,6 +38,9 @@
 .factors { display: flex; gap: .45rem; flex-wrap: wrap }
 .factors div { flex: 1 0 8em; padding: .8rem; border-top: 4px solid var(--orange); background: #f1ede6 }
 .factors b { display: block; font-size: 1.22rem }
+.drone-budget { max-width:850px }
+.drone-budget .actions > a { display:flex; align-items:center; min-height:46px; padding:.45rem 0; overflow-wrap:anywhere }
+.drone-budget ol { padding-left:1.5em }
 @media(max-width: 1000px) {
   .areas { grid-template-columns: repeat(2,1fr) }
 }
@@ -75,6 +78,12 @@
 #health details { margin:0; padding:.5em 0 }
 #health summary { font-size:1.08rem }
 #health .line { margin:1rem 0 }
+#dataGuide { margin:0; padding:.5em 0 }
+#dataGuide summary { min-height:46px; font-size:1.08rem }
+.data-guide { max-width:850px; padding-bottom:1rem }
+.data-guide li { margin-bottom:1.5rem }
+.data-guide h3 { margin-bottom:.5rem }
+.data-guide a { display:inline-block; padding-block:.35em }
 .audit-log div { border-top:1px solid var(--rule); display:flex; flex-wrap:wrap; gap:.3rem 1em; padding:.8em 0 }
 @media(max-width: 540px) {
   .report-head { align-items:start; gap:.65em; padding:.8em }

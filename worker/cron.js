@@ -1,3 +1,4 @@
+import {makeShareBundle,shareShardNames,shareShardCount,validShareManifest} from '../scripts/share-snapshot.mjs'
 import {makeRSSBundle,rssVariants} from '../scripts/rss.mjs'
 import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
@@ -75,6 +76,7 @@ export async function publish(db,state,data,now) {
   }
   const at=now.toISOString()
   const id=String(now.getTime())
+  const shareBundle=makeShareBundle(agenda,status)
   const hashes={}
   for (const name of feeds) {
     const raw=JSON.stringify(data[name])
@@ -86,8 +88,13 @@ export async function publish(db,state,data,now) {
     rss[key]=await checksum(xml)
     await db.put(snapshotKey(id,key),xml)
   }
+  const share={format:1,shards:shareShardCount,hashes:{}}
+  for(const [key,raw] of Object.entries(shareBundle)) {
+    share.hashes[key]=await checksum(raw)
+    await db.put(snapshotKey(id,key),raw)
+  }
   const {total,annotated,differences,sizes}=status.check
-  const version={id,at,hashes,rss,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
+  const version={id,at,hashes,rss,share,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     meetingKeys,committees:new Set(status.schedule.meetings.filter(m=>m.budget).map(m=>m.unit)).size,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
@@ -96,6 +103,7 @@ export async function publish(db,state,data,now) {
 }
 
 export async function verify(site,version,request=fetch) {
+  // Free 每次最多 50 次外部子請求：三份資料 + 18 RSS + 24 分享 = 45，含通知 46。
   // 分類增加後仍須在下一輪兩分鐘觸發前結束，保留狀態寫入與通知時間。
   const deadline=AbortSignal.timeout(90000)
   const read=url=>{
@@ -113,6 +121,11 @@ export async function verify(site,version,request=fetch) {
     const r=await read(site+'/rss.xml?'+query)
     if (!r.ok || r.headers.get('X-Snapshot')!==version.id || await checksum(await r.arrayBuffer())!==version.rss[v.key])
       throw Error('發布後 RSS 讀回不符，請檢查 '+v.key)
+  }
+  if(version.share) for(const key of shareShardNames) {
+    const r=await read(site+'/api/share?shard='+key+'&verify='+version.id)
+    if(!r.ok || r.headers.get('X-Snapshot')!==version.id || await checksum(await r.arrayBuffer())!==version.share.hashes[key])
+      throw Error('發布後分享分片讀回不符，請檢查 '+key)
   }
 }
 
@@ -146,8 +159,8 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
   if (!state.retry || now.getTime()>=state.retry) {
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
-    // 舊版缺 RSS、事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
-    if (verifyOnly || !cur?.rss || !cur.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
+    // 舊版缺 RSS、分享分片、事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
+    if (verifyOnly || !cur?.rss || !validShareManifest(cur.share) || !cur.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
       state.attemptedAt=at
       state.trigger=event.cron
       try {
@@ -195,9 +208,9 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
       state.notificationFailed=true
       console.error('維護通知失敗，下次排程重試')
     }
-    // 議案、排審、焦點與 RSS 全部寫好才切換。前一版留給讀取與還原。
+    // 議案、排審、焦點、RSS 與分享分片全部寫好才切換。前一版留給讀取與還原。
     await db.put(indexKey,JSON.stringify(state))
-    if (discard) for (const name of [...feeds,...(discard.rss?rssVariants.map(v=>v.key):[])])
+    if (discard) for (const name of [...feeds,...(discard.rss?rssVariants.map(v=>v.key):[]),...Object.keys(discard.share?.hashes || {}).filter(key=>/^share-[0-9a-f]{2}$/.test(key))])
       await db.delete(snapshotKey(discard.id,name))
   }
   return state

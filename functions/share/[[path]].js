@@ -1,4 +1,4 @@
-import {serve} from '../../scripts/publication.mjs'
+import {serveShareShard,readShareShard,shareShardName} from '../../scripts/share-snapshot.mjs'
 import {shareTarget,shareModel,sharePage,shareLinks} from '../../scripts/share.mjs'
 import {renderSharePNG} from '../../scripts/share-image.mjs'
 
@@ -19,20 +19,18 @@ export async function onRequestGet({request,env,params}) {
   const headers={'cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'}
   try {
     const catalog=await (await asset(env,origin,'/share-catalog.json')).json()
-    let agenda=null,comparison=null,stale=false
+    let agenda=null,comparison=null,stale=false,snapshotHeaders={}
     if(kind==='agenda') {
-      let response
-      try { response=await serve(env,'agenda') } catch {}
-      if (!response?.ok) {response=await asset(env,origin,'/agenda.json');stale=true}
-      stale ||= response.headers.has('X-Agenda-Stale')
-      agenda=await response.json()
-      try {comparison=await (await serve(env,'status')).json()} catch {}
+      const response=await serveShareShard(env,shareShardName(id),origin)
+      ;({agenda,comparison,stale}=await readShareShard(response))
+      for(const name of ['X-Snapshot','X-Agenda-Stale','X-Share-Backup']) if(response.headers.has(name)) snapshotHeaders[name]=response.headers.get(name)
     }
+    Object.assign(headers,snapshotHeaders)
     const model=shareModel(target,catalog,agenda,Date.now(),stale,comparison)
     if (!model) return new Response('本次資料查無這張卡片，請回看板查詢。',{status:404,headers})
     if(file==='data.json') return Response.json({...model,...shareLinks(model,origin)},{headers})
     if(file==='image.png') {
-      glyphs ||= asset(env,origin,'/share-glyphs.bin.gz').then(r=>r.body.pipeThrough(new DecompressionStream('gzip'))).then(stream=>new Response(stream).arrayBuffer()).then(buffer=>new Uint8Array(buffer)).catch(error=>{glyphs=null;throw error})
+      glyphs ||= asset(env,origin,'/share-glyphs.bin').then(r=>r.arrayBuffer()).then(buffer=>new Uint8Array(buffer)).catch(error=>{glyphs=null;throw error})
       return new Response(await renderSharePNG(model,await glyphs),{headers:{...headers,'content-type':'image/png'}})
     }
     return new Response(sharePage(model,origin),{headers:{...headers,'content-type':'text/html; charset=utf-8',

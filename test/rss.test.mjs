@@ -1,14 +1,15 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {makeRSS,xml,committees} from '../scripts/rss.mjs'
+import {makeRSS,makeRSSBundle,xml,committees} from '../scripts/rss.mjs'
 import {onRequestGet} from '../functions/rss.xml.js'
 import {indexKey,snapshotKey} from '../scripts/publication.mjs'
 const row={id:'301110233820000',date:'2026-12-18',title:'預算 <審查> & "紀錄"',status:'交付審查',org:'行政院',type:'預算案',units:['財政委員會'],latest:'財政委員會'}
 const data={at:'2026-12-21T00:00:00Z',rows:[row]}
 const guids=body=>[...body.matchAll(/<guid[^>]*>(.*?)<\/guid>/g)].map(m=>m[1])
 function call(payload=data,query='',extra={}) {
-  const env={SUBS:{get:async(key,type)=>key===indexKey?{current:{id:'v1',at:new Date().toISOString()}}:
-    key===snapshotKey('v1','agenda')?JSON.stringify(payload):null},...extra}
+  const bundle=Array.isArray(payload?.rows)?makeRSSBundle(payload):{}
+  const env={SUBS:{get:async(key,type)=>key===indexKey?{current:{id:'v1',at:new Date().toISOString(),rss:{'rss-all':'hash'}}}:
+    key===snapshotKey('v1','rss-all')?bundle['rss-all']:null},...extra}
   return onRequestGet({env,request:new Request('https://example.org/rss.xml'+query)})
 }
 
@@ -74,6 +75,6 @@ test('來源故障或結構錯誤回傳 503 而非空 feed；保留舊版標記'
     assert.equal(r.status,503)
     assert.equal(r.headers.get('Cache-Control'),'no-store')
   }
-  const response=await call(data,'',{SUBS:{get:async key=>key===indexKey?{current:{id:'v1',at:'2020-01-01'}}:JSON.stringify(data)}})
+  const response=await call(data,'',{SUBS:{get:async key=>key===indexKey?{current:{id:'v1',at:'2020-01-01',rss:{'rss-all':'hash'}}}:makeRSS(data)}})
   assert.equal(response.headers.get('X-Agenda-Stale'),'1')
 })

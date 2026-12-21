@@ -1,5 +1,6 @@
 import './build-share.mjs'
 import {writeFile} from 'node:fs/promises'
+import {writeRSSBackup} from './build-rss.mjs'
 import {verifiedCalendar} from './calendar.mjs'
 import {collectAgenda} from './agenda.mjs'
 import {checksum, readPublicData} from './publication.mjs'
@@ -24,6 +25,7 @@ async function previewBackup() {
   const {collectNews}=await import('./news.mjs')
   const [{schedule},news]=await Promise.all([verifiedCalendar(),collectNews()])
   const agenda=JSON.parse(new TextDecoder().decode(files.find(f=>f.name==='agenda').bytes))
+  await writeRSSBackup(agenda)
   const focus=makeFocus(agenda,news,taipeiDay(new Date()),taipeiDay(new Date(agenda.at)))
   await writeFile('public/focus.json',JSON.stringify(focus))
   console.log('預覽焦點',focus.rows,focus.count,focus.events.slice(0,5).map(e=>e.label))
@@ -42,6 +44,7 @@ async function buildSnapshot() {
   const data = await collectAgenda()
   console.log(data.at, data.rows.length, '議案')
   await writeFile('public/agenda.json', JSON.stringify(data))
+  await writeRSSBackup(data)
 
   // 靜態備份可在來源故障或本機預覽時使用。
   const {makeBrief} = await import('./brief.mjs')

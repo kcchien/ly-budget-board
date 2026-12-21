@@ -10,25 +10,44 @@ function progressDate(value) {
   return Number.isFinite(ms) && new Date(ms+8*3600000).toISOString().slice(0,10)===value ? ms : null
 }
 
-export function makeRSS(data,{kind='',committee='',now=Date.now()}={}) {
+// 每個分類各存一份 XML，讀者請求不再解析全屆資料。保留既有預算與委員會交集。
+export const rssVariants=[{key:'rss-all',query:''},{key:'rss-budget',kind:'budget',query:'kind=budget'},
+  ...committees.flatMap((committee,i)=>[
+    {key:'rss-committee-'+i,committee,query:new URLSearchParams({committee}).toString()},
+    {key:'rss-budget-committee-'+i,committee,kind:'budget',query:new URLSearchParams({kind:'budget',committee}).toString()},
+  ])]
+
+function prepare(data,now) {
   if (!Array.isArray(data?.rows)) throw Error('議案資料不完整')
+  const unique=new Map()
+  for (const row of data.rows) {
+    const time=progressDate(row?.date)
+    if (!row || !/^\d{15}$/.test(row.id) || typeof row.title!=='string' || !row.title.trim() || typeof row.status!=='string' || !row.status.trim() || time===null || time>now) continue
+    const units=Array.isArray(row.units)?row.units.filter(s=>typeof s==='string'):[]
+    // 同案同日同狀態是同一筆事件，擷取時間與摘要修字不另發新 GUID。
+    const guid='urn:ly-budget-board:progress:'+row.id+':'+row.date+':'+encodeURIComponent(row.status)
+    unique.set(guid,{time,guid,row,units})
+  }
+  return [...unique.values()].sort((a,b)=>b.time-a.time || (a.guid<b.guid?-1:a.guid>b.guid?1:0))
+}
+
+export function makeRSS(data,options={}) {
+  return renderRSS(prepare(data,options.now ?? Date.now()),options)
+}
+
+export function makeRSSBundle(data,now=Date.now()) {
+  const prepared=prepare(data,now)
+  return Object.fromEntries(rssVariants.map(v=>[v.key,renderRSS(prepared,v)]))
+}
+
+function renderRSS(prepared,{kind='',committee=''}={}) {
   if (!['','budget'].includes(kind) || (committee && !committees.includes(committee))) throw Error('不支援的訂閱分類')
   const query=new URLSearchParams()
   if (kind) query.set('kind',kind)
   if (committee) query.set('committee',committee)
   const self=site+'/rss.xml'+(query.size?'?'+query:'')
-  const unique=new Map()
-  for (const row of data.rows) {
-    const time=progressDate(row?.date)
-    if (!row || !/^\d{15}$/.test(row.id) || typeof row.title!=='string' || !row.title.trim() || typeof row.status!=='string' || !row.status.trim() || time===null || time>now) continue
-    if (kind==='budget' && !String(row.type ?? '').includes('算')) continue
-    const units=Array.isArray(row.units)?row.units.filter(s=>typeof s==='string'):[]
-    if (committee && !units.includes(committee) && row.latest!==committee) continue
-    // 同案同日同狀態是同一筆事件，擷取時間與摘要修字不另發新 GUID。
-    const guid='urn:ly-budget-board:progress:'+row.id+':'+row.date+':'+encodeURIComponent(row.status)
-    unique.set(guid,{time,guid,row,units})
-  }
-  const rows=[...unique.values()].sort((a,b)=>b.time-a.time || (a.guid<b.guid?-1:a.guid>b.guid?1:0)).slice(0,200)
+  const rows=prepared.filter(({row,units})=>(kind!=='budget' || String(row.type ?? '').includes('算')) &&
+    (!committee || units.includes(committee) || row.latest===committee)).slice(0,200)
   // 先取最新紀錄，避免為全屆數萬筆議案建立不會送出的 XML。
   const items=rows.map(({row,units,time,guid})=>{
     const categories=[row.type,...units].filter(s=>typeof s==='string' && s)

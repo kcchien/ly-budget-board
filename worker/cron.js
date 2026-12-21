@@ -1,3 +1,4 @@
+import {makeRSSBundle,rssVariants} from '../scripts/rss.mjs'
 import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
@@ -80,8 +81,13 @@ export async function publish(db,state,data,now) {
     hashes[name]=await checksum(raw)
     await db.put(snapshotKey(id,name),raw)
   }
+  const rss={}
+  for (const [key,xml] of Object.entries(makeRSSBundle(agenda,now.getTime()))) {
+    rss[key]=await checksum(xml)
+    await db.put(snapshotKey(id,key),xml)
+  }
   const {total,annotated,differences,sizes}=status.check
-  const version={id,at,hashes,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
+  const version={id,at,hashes,rss,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     meetingKeys,committees:new Set(status.schedule.meetings.filter(m=>m.budget).map(m=>m.unit)).size,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
@@ -90,10 +96,23 @@ export async function publish(db,state,data,now) {
 }
 
 export async function verify(site,version,request=fetch) {
+  // 分類增加後仍須在下一輪兩分鐘觸發前結束，保留狀態寫入與通知時間。
+  const deadline=AbortSignal.timeout(90000)
+  const read=url=>{
+    if (deadline.aborted) throw Error('發布讀回核對超過 90 秒')
+    return request(url,{signal:AbortSignal.any([deadline,AbortSignal.timeout(25000)]),redirect:'manual'})
+  }
   for (const name of feeds) {
-    const r=await request(site+'/api/'+name+'?verify='+version.id,{signal:AbortSignal.timeout(25000),redirect:'manual'})
+    const r=await read(site+'/api/'+name+'?verify='+version.id)
     if (!r.ok || r.headers.get('X-Snapshot')!==version.id || await checksum(await r.arrayBuffer())!==version.hashes[name])
       throw Error('發布後讀回不符，請檢查 '+name)
+  }
+  if (version.rss) for (const v of rssVariants) {
+    const query=new URLSearchParams(v.query)
+    query.set('verify',version.id)
+    const r=await read(site+'/rss.xml?'+query)
+    if (!r.ok || r.headers.get('X-Snapshot')!==version.id || await checksum(await r.arrayBuffer())!==version.rss[v.key])
+      throw Error('發布後 RSS 讀回不符，請檢查 '+v.key)
   }
 }
 
@@ -127,15 +146,15 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
   if (!state.retry || now.getTime()>=state.retry) {
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
-    // 舊版缺事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
-    if (verifyOnly || !cur?.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
+    // 舊版缺 RSS、事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
+    if (verifyOnly || !cur?.rss || !cur.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
       state.attemptedAt=at
       state.trigger=event.cron
       try {
         if (verifyOnly) {
           await readBack(env.SITE,cur)
           cur.verified=at
-          record(state,at,'讀回相符','議案、排審與焦點三份資料均與發布版本相符')
+          record(state,at,'讀回相符','議案、排審、焦點與 RSS 均與發布版本相符')
         } else {
           const data=await collectData(db,now)
           const next=await publish(db,state,data,now)
@@ -176,9 +195,10 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
       state.notificationFailed=true
       console.error('維護通知失敗，下次排程重試')
     }
-    // 三份資料都寫好，才切換公開版本。前一版留給讀取與還原。
+    // 議案、排審、焦點與 RSS 全部寫好才切換。前一版留給讀取與還原。
     await db.put(indexKey,JSON.stringify(state))
-    if (discard) for (const name of feeds) await db.delete(snapshotKey(discard.id,name))
+    if (discard) for (const name of [...feeds,...(discard.rss?rssVariants.map(v=>v.key):[])])
+      await db.delete(snapshotKey(discard.id,name))
   }
   return state
 }

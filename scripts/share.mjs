@@ -1,4 +1,5 @@
 import {reviewedDecision} from '../public/decisions.js'
+import {shareHeading,agendaCategory} from './share-heading.mjs'
 export const shareKinds=['agenda','board','committees']
 export const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 export function shareTarget(kind,id) {
@@ -16,7 +17,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
     const different=comparison?.check?.differences?.some(item=>item.id===id)
     const status=reviewed?.result || (different?'來源不同，待核對':row.status)
     const fresh=!stale && Number.isFinite(Date.parse(agenda.at)) && now>=Date.parse(agenda.at) && now-Date.parse(agenda.at)<4*3600000
-    return {...target,title:row.title,heading:reviewed?.question || '這件議案進行到哪裡？',identity:'案號 '+id,
+    return {...target,title:row.title,category:agendaCategory(row.type),heading:shareHeading(kind,reviewed?.question || row.title,row.type),identity:agendaCategory(row.type)+'・案號 '+id,
       state:(fresh?'來源記載：':'歷史紀錄：')+status,
       cardNote:reviewed?.next || '審查完畢不等於三讀通過，請核對原文。',
       description:reviewed?.answer || '點開查案名、分工與原始文件。審查完畢不等於三讀通過。',
@@ -31,7 +32,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
     const days=Math.round((Date.parse(vote || date)-Date.parse(row.deadline))/86400000)
     if(days>0) cardNote=vote?'公務預算：晚 '+days+' 天三讀（'+vote+'）':'公務預算：截至 '+date+' 逾期 '+days+' 天'
   }
-  return {...target,cardNote,title:kind==='board'?row.title:row.name,heading:kind==='board'?row.title:row.name,
+  return {...target,cardNote,title:kind==='board'?row.title:row.name,heading:shareHeading(kind,kind==='board'?row.title:row.name),
     identity:kind==='board'?'預算教學卡・案號 '+row.billNo:'第 11 屆第 6 會期・委員會',
     state:'整理進度：'+(kind==='board'?({committee:'委員會審查中',consolidation:'彙整與協商',third:'三讀通過',promulgated:'總統公布'})[row.stage]:row.status),
     description:kind==='board'?'同案號可能含多筆預算，請分開核對程序與結果。':'查主管機關、委員與議程；排入議程不代表已議決。',
@@ -40,7 +41,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
 export function shareLinks(model,origin) {
   const url=origin+model.path
   // 不帶入查詢參數、來源網址或關注清單。
-  const text='國會進行式｜'+model.heading+'\n'+model.state+'（'+model.date+'）\n'+model.cardNote+'\n'+model.warning
+  const text='國會進行式｜'+model.heading+'\n'+model.identity+'\n'+model.state+'（'+model.date+'）\n'+model.cardNote+'\n'+model.warning
   return {url,text,
     threads:'https://www.threads.com/intent/post?'+new URLSearchParams({text,url}),
     line:'https://social-plugins.line.me/lineit/share?'+new URLSearchParams({url,text})}
@@ -50,5 +51,5 @@ export function sharePage(model,origin) {
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(model.title)}｜國會進行式</title>
 <meta name="description" content="${e(model.state+'。'+model.warning)}"><link rel="canonical" href="${e(links.url)}">
 <meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="國會進行式"><meta property="og:title" content="${e(model.title)}"><meta property="og:description" content="${e(model.state+'（'+model.date+'）。'+model.warning)}"><meta property="og:url" content="${e(links.url)}"><meta property="og:image" content="${e(image)}"><meta property="og:image:secure_url" content="${e(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(model.heading+'。'+model.state+'。'+model.date+'。'+model.warning)}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/share.css"></head>
-<body><main class="wrap share-page"><p class="kicker">國會進行式・公開分享</p><h1>${e(model.title)}</h1><p>${e(model.identity)}</p><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(model.warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><p><a class="share-primary" href="/${model.hash}">開啟這張卡片與原文 →</a></p><section data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"><p class="note">圖卡使用簡短提問與案號識別；完整案名如上，不把長案名截成片段。</p></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
+<body><main class="wrap share-page"><p class="kicker">國會進行式・公開分享</p><h1>${e(model.title)}</h1><p>${e(model.identity)}</p><p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(model.warning)}</p><p>${e(model.description)}</p><p>${e(model.cardNote)}</p><p><a class="share-primary" href="/${model.hash}">開啟這張卡片與原文 →</a></p><section data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"><p class="note">圖卡優先顯示完整短案名；長案名或字形不支援時，改用類別與案號辨識。完整案名如上，不截成片段。</p></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
 }

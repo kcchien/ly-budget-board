@@ -5,6 +5,7 @@ import vm from 'node:vm'
 import {gunzipSync,inflateSync} from 'node:zlib'
 import {shareTarget,shareModel,shareLinks,sharePage} from '../scripts/share.mjs'
 import {renderSharePNG,wrapText} from '../scripts/share-image.mjs'
+import {fitsShareHeading,shareHeading,supportedShareText} from '../scripts/share-heading.mjs'
 import {onRequestGet} from '../functions/share/[[path]].js'
 const context={window:{}}
 vm.runInNewContext(await readFile(new URL('../public/data.js',import.meta.url),'utf8'),context)
@@ -50,6 +51,51 @@ test('議案保留完整案名，過時與備份不冒充最新資料',()=>{
     assert.match(old.state,/歷史紀錄/)
     assert.match(old.warning,/更新未確認/)
   }
+})
+test('一般議案以完整短案名辨識，複製與平台文字保留類別及案號',()=>{
+  for(const title of ['國民年金法修正草案','「國家鐵道博物館設置條例草案」，請審議案。','法'.repeat(40)]) {
+    const short=shareModel(shareTarget('agenda',id),catalog,{at,rows:[{...row,title}]},now)
+    assert.equal(short.heading,title)
+    assert.equal(wrapText(short.heading,20).length<=2,true)
+    const links=shareLinks(short,'https://example.test')
+    assert.ok(links.text.includes(title+'\n法律案・案號 '+id))
+    assert.equal(new URL(links.threads).searchParams.get('text'),links.text)
+    assert.equal(new URL(links.line).searchParams.get('text'),links.text)
+    assert.ok(!links.text.includes('這件議案進行到哪裡'))
+  }
+})
+test('長案名與不支援字形不截字，改用來源類別，分享頁仍保留全名',()=>{
+  for(const title of ['法'.repeat(41),'國民年金法'.repeat(20),'𠮷野法修正草案','鿿字法修正草案','修法🙂','法\n案']) {
+    const value=shareModel(shareTarget('agenda',id),catalog,{at,rows:[{...row,title}]},now)
+    assert.equal(value.title,title)
+    assert.equal(value.heading,'法律案｜完整案名請見原文')
+    assert.ok(supportedShareText(value.heading))
+    assert.ok(sharePage(value,'https://example.test').includes(title))
+    const text=shareLinks(value,'https://example.test').text
+    assert.ok(text.includes(value.heading+'\n法律案・案號 '+id))
+    assert.ok(!text.includes('預算卡'))
+    assert.ok(!text.includes(title))
+  }
+  assert.equal(fitsShareHeading('法'.repeat(40)),true)
+  assert.equal(fitsShareHeading('法'.repeat(41)),false)
+  assert.equal(supportedShareText('𠮷'),false)
+  assert.equal(supportedShareText('鿿'),false)
+  assert.equal(supportedShareText('\u0080'),false)
+  assert.equal(shareHeading('agenda','𠮷','類別🙂'),'議案｜完整案名請見原文')
+  assert.equal(shareHeading('committees','委'.repeat(41)),'委員會｜完整名稱請見原文')
+  assert.equal(shareHeading('board','預'.repeat(41)),'預算教學卡｜完整名稱請見原文')
+})
+test('實際 PNG 會隨短案名改變，超長或缺字的議案標題使用同一辨識後備',async()=>{
+  const glyphs=gunzipSync(await readFile(new URL('../public/share-glyphs.bin.gz',import.meta.url)))
+  const make=title=>shareModel(shareTarget('agenda',id),catalog,{at,rows:[{...row,title}]},now)
+  const render=async value=>Buffer.from(await (await renderSharePNG(value,glyphs)).arrayBuffer())
+  const short=make('國民年金法修正草案')
+  assert.notDeepEqual(await render(short),await render(make('就業保險法修正草案')))
+  const fallback=make('法'.repeat(41))
+  assert.notDeepEqual(await render(short),await render(fallback))
+  assert.deepEqual(await render(fallback),await render({...fallback,heading:'法律案｜完整案名請見原文'}))
+  assert.deepEqual(await render({...fallback,heading:'𠮷野法'}),await render(fallback))
+  assert.deepEqual(await render({...fallback,heading:'法'.repeat(41)}),await render(fallback))
 })
 test('公報核對與來源差異沿用看板判讀，後續新紀錄不被舊決議覆蓋',()=>{
   const reviewed={...row,id:'212110273310000',title:'普發現金',type:'一般提案',status:'排入院會(討論事項)',date:'2026-12-22'}

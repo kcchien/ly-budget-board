@@ -1,3 +1,4 @@
+import {shareHeading} from './share-heading.mjs'
 // 40 × 48、單色 Noto Sans CJK TC 字形。來源與授權見 public/share-font-license.txt。
 const ranges=[[32,255],[0x3000,0x30ff],[0x3400,0x9fff],[0xff00,0xffef]]
 function glyphIndex(char) {
@@ -59,9 +60,10 @@ export async function renderSharePNG(model,glyphs) {
     }
   }
   text('國會進行式｜一起查原文',48,22,36)
-  // 不截斷長標題；圖卡改用程序提問，完整案名留在 HTML。
-  const title=Array.from(model.heading).length<=36?model.heading:'這張預算卡進行到哪裡？'
-  wrapText(title,20).forEach((line,i)=>text(line,48,122+i*60,54))
+  // 和分享文字共用完整標題規則，議案不借用預算卡的後備名稱。
+  const title=shareHeading(model.kind,model.heading,model.category)
+  const titleLength=Array.from(title).length
+  wrapText(title,titleLength>20?Math.ceil(titleLength/2):20).forEach((line,i)=>text(line,48,122+i*60,54))
   text(model.identity,48,260,28)
   const stateLines=wrapText(model.state,26)
   const state=stateLines.length<=3?stateLines:['來源列有程序紀錄，請開啟原文核對']

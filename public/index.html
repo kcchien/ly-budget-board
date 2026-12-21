@@ -44,7 +44,42 @@
       <div id="outage" role="status"></div>
       <div id="notice" role="status"></div>
       <div id="main"></div>
-      <section data-page="health" hidden><h1>資料健康狀態</h1><div id="health"></div></section>
+      <section data-page="health" hidden>
+        <h1>資料健康狀態</h1>
+        <details id="dataGuide">
+          <summary>這些資料怎麼來？</summary>
+          <div class="data-guide">
+            <p>立法院公開紀錄，本站定時取得資料、檢查後發布，再由看板呈現。網站沒有開著，也會自動更新；來源登錄到本站顯示仍可能有時間差。</p>
+            <h2>哪些自動更新，哪些要人整理？</h2>
+            <p><b>自動更新：</b>議案看板透過民間整理的 LYAPI 取得立法院案號與進度，另比對立法院開放資料。排審、新聞與近期焦點也由程式整理，排入議程不代表已經議決。</p>
+            <p><b>人工整理：</b>預算教學卡、案例解說與部分進度摘要由編輯依文件整理。其中五個試審案例有 AI 協助摘要及出題，目前沒有獨立人工審稿。自動更新不會改寫這些教學內容。</p>
+            <p><b>待核對：</b>兩個來源用詞不同、缺少原件或尚未確認的結果，不能直接當成通過或出錯。網站核對完成，只代表資料完整發布，不代表內容都已人工查證。</p>
+            <h2>用一筆人行道預算，自己查一次</h2>
+            <p>案號 <strong>311110241590000</strong>，是內政部送來的「永續提升人行安全計畫」業務費凍結 150 萬元書面報告。以下連結會另開分頁，查完關閉分頁即可回來。</p>
+            <ol>
+              <li><h3>先看立法院原件</h3>
+                <p><a href="https://ppg.ly.gov.tw/ppg/bills/311110241590000/details" target="_blank" rel="noopener">開啟立法院議案紀錄 ↗</a>，核對網址中的案號、案名及審議進度。往下找「委員會發文」：本次示範核對到民國 115 年 12 月 1 日，也就是西元 2026 年 12 月 1 日。</p>
+                <p><a href="https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00152.pdf#page=3" target="_blank" rel="noopener">讀立法院關係文書第 3 頁 ↗</a>，找凍結 150 萬元的理由；第 4 頁是機關答覆。書面報告不能單獨證明已同意動支或工程已改善。</p>
+              </li>
+              <li><h3>再找公開 JSON 裡的同一案</h3>
+                <p><a href="/api/agenda" target="_blank" rel="noopener">開啟本站公開議案 JSON ↗</a>。用瀏覽器「在網頁中尋找」（電腦按 Ctrl+F，Mac 按 Command+F），搜尋上面的案號。JSON 是程式使用的文字資料，不必寫程式也能比對。</p>
+                <p>在同一筆資料中，<code>id</code> 是案號、<code>title</code> 是案名、<code>status</code> 是進度、<code>date</code> 是最近一筆紀錄日期。2026 年 12 月 21 日核對時，這筆寫「審查完畢」及 <code>2026-12-01</code>；之後可能更新，請以你打開時的內容為準。</p>
+                <p><b>更新時間不等於進度時間。</b>整份 JSON 開頭的 <code>at</code> 是本站擷取時間；結尾的 <code>Z</code> 表示世界協調時間，加 8 小時才是台灣時間。單筆的 <code>date</code> 是議案紀錄日期。今天重新取得資料，不表示今天有新進度。</p>
+              </li>
+              <li><h3>回到看板，確認解讀的範圍</h3>
+                <p><a href="#agenda/311110241590000" target="_blank" rel="noopener">查看同案的看板詳細資料 ↗</a>，對照案名、狀態及日期。這是預算決議的書面報告，「審查完畢」不能套成法律案三讀。</p>
+                <p><a href="https://github.com/kcchien/ly-budget-board/blob/main/SOURCES.md#practice" target="_blank" rel="noopener">讀來源說明的人行道對照列 ↗</a>，再查列出的委員會附件第 6 案，確認「得以動支」的依據。金額是業務費，不能當成你家路口的工程款。</p>
+              </li>
+            </ol>
+            <h2>資料中斷，或兩邊寫得不同呢？</h2>
+            <p>整批更新失敗或未通過檢查，本站保留上次成功的資料與日期；頁面可能標示「沿用舊資料」或「備份資料」。部分新聞來源失效時仍可能更新，並顯示提醒。健康服務也連不上時，會寫明無法確認，不會宣稱資料最新。</p>
+            <p>兩個來源進度不同時，下方「比對兩個來源的議案進度」保留兩邊文字。先比案號、日期與文件版本，再回原件查結果；差異可能是更新時間或用詞不同，不能自行選一邊當結論。立法院連結暫時受限時，可到議事暨公報資訊網用案名查找。</p>
+            <p><a href="https://github.com/kcchien/ly-budget-board/blob/main/SOURCES.md#health" target="_blank" rel="noopener">查看更新方法與限制 ↗</a></p>
+            <button id="closeDataGuide" type="button">← 收起導覽，回到健康摘要</button>
+          </div>
+        </details>
+        <div id="health"></div>
+      </section>
       <section data-page="topic" hidden><h1>生活議題</h1></section>
       <section data-page="agenda" hidden>
         <div class="line"><h1>議案看板</h1><a class="budget-link" href="#board">預算專區 →</a></div>

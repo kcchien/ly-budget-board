@@ -8,12 +8,14 @@
       name="description"
       content="看近期國會焦點與未來七天議程，從生活議題查立法院法案、預算案和各類議案的進度、審查分工與原文。"
     />
+    <link rel="alternate" type="application/rss+xml" title="國會進行式全站進度" href="/rss.xml" />
     <link rel="alternate" type="application/json" title="第 11 屆第 6 會期立委與公開連結" href="members.json" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="lesson.css" />
     <link rel="stylesheet" href="agenda.css" />
     <link rel="stylesheet" href="flow.css" />
     <link rel="stylesheet" href="front.css" />
+    <link rel="stylesheet" href="rss.css" />
   </head>
   <body>
     <header>
@@ -272,6 +274,7 @@
         <h1>我的關注</h1>
         <p>清單綁定這個瀏覽器，不會主動發送通知。清單存在這台裝置，連線時用這個瀏覽器的 Cookie 同步。雲端副本在最後一次儲存 90 天後到期。</p>
         <ul class="list" id="myWatch"></ul>
+        <div class="card" data-rss></div>
         <a href="#home">找生活議題</a>　<a href="#board">找預算案</a>
       </section>
     </main>
@@ -288,6 +291,7 @@
         <a href="https://www.dgbas.gov.tw/">主計總處</a>
         <a href="#act">參與管道</a>
       </div>
+      <details><summary>RSS 訂閱與複製連結</summary><div data-rss></div></details>
       <p>民間公民教育網站。議事資料與教學情境分開標示，民間評鑑屬於評鑑團體的觀點。</p>
     </footer>
     <dialog id="drawer">
@@ -297,6 +301,7 @@
     </dialog>
     <script src="data.js"></script>
     <script src="app.js"></script>
+    <script src="rss.js"></script>
     <script src="directory.js"></script>
     <script src="cases.js"></script>
     <script src="freezes.js"></script>

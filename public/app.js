@@ -145,7 +145,8 @@ document.addEventListener('click', (e) => {
 /* progress */
 const STAGES = ['立委問、官員答', '逐案討論', '初審完，等協商', '送院會決定']
 function progress(idx) {
-  return `<div class="progress" role="img" aria-label="審查階段：${STAGES[idx]}">${STAGES.map((s, i) => `<div class="seg ${i < idx ? 'done' : i === idx ? 'now' : ''}">${i < idx ? check : i === idx ? dotSvg : ''}</div>`).join('')}</div><div class="seg-labels">${STAGES.map((s) => `<span>${s}</span>`).join('')}</div>`
+  const known = Number.isInteger(idx) && idx >= 0 && idx < STAGES.length
+  return `<div class="progress" role="img" aria-label="審查階段：${known ? STAGES[idx] : '未確認審查階段'}">${STAGES.map((s, i) => `<div class="seg ${known && i < idx ? 'done' : known && i === idx ? 'now' : ''}">${known && i < idx ? check : known && i === idx ? dotSvg : ''}</div>`).join('')}</div><div class="seg-labels">${STAGES.map((s) => `<span>${s}</span>`).join('')}</div>`
 }
 /* home committees */
 $('#homeCommittees').innerHTML = B.committees
@@ -303,7 +304,7 @@ function agencyReviewList(c) {
     const stage = !scheduled && Number.isInteger(review?.stage) && review.stage >= 0 && review.stage < STAGES.length ? review.stage : null
     const label = scheduled ? (day < calendarDay() ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : STAGES[stage]
     const url = review?.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date))
-    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${stage === null ? '' : progress(stage)}${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
+    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div></dl>${progress(stage)}${stage === null ? '<p class="note">未確認審查階段</p>' : ''}<dl class="review-fields"><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
   }).join('')}</section>`
 }
 let SCHEDULE = null
@@ -356,14 +357,14 @@ function partyBar(ms) {
     .join('')}</div>`
 }
 function ccwBadge(name) {
-  if (B.ccw.excellent.includes(name)) return '<span class="badge ccw">公督盟第 5 會期優秀</span>'
+  if (B.ccw.excellent.includes(name)) return '<span class="badge ccw ccw-medal" role="img" aria-label="公督盟第 5 會期優秀立委"><span aria-hidden="true">5</span></span>'
   if (B.ccw.watch.includes(name)) return '<span class="badge watchb">公督盟第 5 會期待觀察</span>'
   return ''
 }
 function conveners(c) {
   return c.conveners.map(([name,party])=>personButton(name,party,`<small>${party}</small>`)).join('')
 }
-$('#jumpCommittee').innerHTML=B.committees.map(c=>`<button data-jump="${c.slug}">${c.short}</button>`).join('')
+$('#jumpCommittee').innerHTML=B.committees.map(c=>`<button data-jump="${c.slug}">${stamp(c.icon)}${c.short}</button>`).join('')
 $('#jumpCommittee').onclick=e=>{
   const slug=e.target.closest('[data-jump]')?.dataset.jump
   if (!slug) return
@@ -379,11 +380,11 @@ function renderCommittees() {
     .map((c) => {
       const ms = MEMBERS[c.slug] || []
       return `<article class="card committee" tabindex="-1" id="c-${c.slug}">
- <div class="c-head"><h3>${c.name}</h3><button class="watch committee-watch" data-watch="${c.name}" aria-label="關注${c.name}" aria-pressed="false">${bookmark}<span>關注</span></button></div>
+ <div class="c-head"><h3>${stamp(c.icon)}${c.name}</h3><button class="watch committee-watch" data-watch="${c.name}" aria-label="關注${c.name}" aria-pressed="false">${bookmark}<span>關注</span></button></div>
  <p class="committee-description">${c.money}</p>
  <div class="conveners"><span class="lab">召委</span>${conveners(c)}</div>
  <div class="committee-seats"><b>全體委員 ${ms.length} 人</b>${partyBar(ms)}</div>
- <div class="committee-entry"><button data-committee="${c.slug}">委員與議程</button><p class="filter-count note" hidden></p><div class="roster" hidden>
+ <div class="committee-entry"><button data-committee="${c.slug}">委員與議程</button><p class="filter-count note" hidden></p><div class="roster">
  <div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div>
  </div></div>
  <div class="committee-schedule">${scheduleHtml(c)}<p class="note">排定不代表已審，請再看會後紀錄。</p></div>
@@ -486,7 +487,7 @@ function applyMemberFilter() {
   })
   $('#memberResult').textContent = q || partyFilter ? `找到 ${shown} 位委員` : ''
   $$('#committeeList .committee').forEach((card) => {
-    card.querySelector('.roster').hidden = !q && !partyFilter
+    card.querySelector('.roster').hidden = false
     const count = [...card.querySelectorAll('.member')].filter(b => b.style.display !== 'none').length
     const tally = card.querySelector('.filter-count')
     tally.hidden = !q && !partyFilter

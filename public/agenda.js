@@ -321,7 +321,7 @@ function issueDrawer(id) {
       <dt>${a.review?'議程所列日期':a.future ? '預排日期' : '進度紀錄'}</dt><dd>${esc(a.listing?.date || a.date || '日期待查')}・${esc(a.latest || '單位未列')}${a.room ? '・' + esc(a.room) : ''}</dd>
     </dl>
     <p class="note">${timingNote(a)}</p>
-    <div class="actions"><button data-watch="${esc(watch)}"></button><button id="copyIssue">複製本案網址</button></div>
+    <div class="actions"><button data-watch="${esc(watch)}"></button><button data-share-kind="agenda" data-share-id="${id}" aria-expanded="false">分享這件議案</button><button id="copyIssue">複製本案網址</button></div>
     <div id="issueCopied" role="status"></div>
     ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title} →</a>`).join('') : ''}
     ${contactList(a)}
@@ -329,7 +329,7 @@ function issueDrawer(id) {
     <p class="note">清單擷取於 ${localStamp(agenda.at,true)}（台灣時間），個案另向 LYAPI 查詢，兩者可能有時間差。黨籍依第 11 屆第 6 會期名單。提案與主持會議都不代表個人能決定進度。</p>`)
   $('#copyIssue').onclick = async () => {
     const target = $('#issueCopied')
-    const url = location.href
+    const url = location.origin+'/share/agenda/'+id
     try {
       await navigator.clipboard.writeText(url)
       target.textContent = '已複製本案網址。'

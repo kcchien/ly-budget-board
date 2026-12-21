@@ -667,6 +667,15 @@ function route() {
       start.scrollIntoView({block:'start'})
     }
   }
+  if (k === 'committees' && part) {
+    const committee = B.committees.find(c => c.slug === part)
+    if (committee) {
+      rosterReady.then(() => {
+        if (location.hash === '#committees/' + part) committeeDrawer(committee)
+      })
+      pageTitle = committee.name
+    }
+  }
   if (k === 'board' && part) {
     const bill = B.bills.find(b => b.slug === part)
     if (bill) {

@@ -1,0 +1,10 @@
+.share-page {max-width:850px;padding-block:2rem;overflow-wrap:anywhere}
+.share-page h1 {font-size:clamp(1.6rem,4vw,2.6rem)}
+.share-tools {border-top:2px solid var(--ink);margin-block:1rem;padding-block:1rem;overflow-wrap:anywhere}
+.share-tools img {display:block;width:100%;height:auto;border:1px solid var(--rule);margin-block:1rem}
+.share-tools .actions {display:flex;flex-wrap:wrap;gap:12px}
+.share-tools button,.share-tools a,.share-primary {min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.share-tools a,.share-primary {display:inline-flex;align-items:center;padding:.5rem .75rem;border:1px solid var(--ink)}
+.share-tools textarea {width:100%;min-width:0;font:inherit;box-sizing:border-box;resize:vertical;background:white;color:var(--ink);border:1px solid var(--rule);padding:.5rem}
+.share-feedback:empty {display:none}
+.share-feedback {margin-block:.75rem}

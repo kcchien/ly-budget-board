@@ -535,38 +535,42 @@ function compare(index) {
 }
 demoButtons.forEach((b, i) => b.onclick = () => compare(i))
 compare(2)
-/* participation */
+/* participation: source links and review date belong to each receiving channel. */
 const ACT = [
-  [
-    '審查中',
-    '直接找立委陳情',
-    '找選區立委、審該預算的委員會委員與召委、或各黨團，透過服務處、電話、信箱、社群陳情。範例寫法：「116年度國防部某筆經費編列X億元，我認為問題在……，希望委員在審查時要求……」。具體金額加理由，比泛泛反對有用。',
-  ],
-  [
-    '正式管道',
-    '向立法院請願',
-    '依請願法檢具請願書，委員會負責審查人民請願書。但請願不具拘束力，多函轉相關機關參考，比較像留下正式紀錄。',
-  ],
-  [
-    '表達意見',
-    '公聽會與旁聽',
-    '委員會審查得舉行公聽會，發言多由邀請，可向召委推薦人選或提交書面意見。院會有民眾旁聽席可申請；平常可用IVOD盯排審現場。',
-  ],
-  [
-    '行政端',
-    '公共政策網路參與平臺',
-    '提議60天內5,000份附議成案，權責機關必須公開回應。範圍限行政院所屬機關，管不到立法院；適合要求部會說明或調整計畫。',
-  ],
-  ['違法失職', '監察院與審計部', '公務員違法失職向監察院陳情；預算執行與決算問題向審計部反映。'],
-  [
-    '長期監督',
-    '公民評鑑與選舉',
-    '公民監督國會聯盟做立委評鑑，民眾可參與公民評鑑質詢影片。最後手段是選舉與罷免；預算事項不在公投範圍內。',
-  ],
+  {tag:'審查中', title:'直接找立委陳情', intro:'先說清楚年度、機關、案號與希望改變的事，再找選區立委、審查委員、召委或黨團。', groups:[
+    {name:'立法院與立委辦公室', text:'站內名錄協助找人；公開辦公室電話與服務處以立法院個人頁為準。陳情不等於委員已提案或承諾採納。', links:[['立委名錄','#directory'],['審查委員與召委','#committees'],['立委服務處','https://www.ly.gov.tw/Pages/List.aspx?nodeid=109'],['黨團窗口','https://www.ly.gov.tw/Pages/List.aspx?nodeid=125']]},
+  ]},
+  {tag:'正式管道', title:'向立法院請願', intro:'請願須提出請願書，寫明請願事項、理由與法定資料並簽章，依官方說明以書面函寄。', groups:[
+    {name:'立法院收文窗口', text:'郵寄：100220 臺北市中正區中山南路 1 號，立法院收。請願不保證採納，也不能直接改變預算；一般電子郵件不能代替此書面程序。', links:[['請願送件方式','https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37529'],['請願審查程序','https://www.ly.gov.tw/Pages/List.aspx?nodeid=152']]},
+    {name:'立法院總機', text:'不確定收件或應備文件時，請總機轉請願收文承辦單位。這是查詢電話，並非電話請願。', links:[['02-2358-5858','tel:+886223585858'],['總機與地址來源','https://www.ly.gov.tw/Pages/List.aspx?nodeid=130']]},
+  ]},
+  {tag:'表達意見', title:'公聽會、旁聽與影音', intro:'表達意見、進場旁聽和觀看影音是三種不同的參與方式。', groups:[
+    {name:'公聽會主辦委員會', text:'到會議區選「公聽會」，開啟該場公告與開會通知單，再向通知單上的承辦窗口詢問書面意見或出席方式。各場規定不同，沒有全院統一的意見送件表單，也不保證可發言。', links:[['公聽會公告','https://ppg.ly.gov.tw/ppg/#section-2'],['委員會聯絡窗口','https://www.ly.gov.tw/Pages/List.aspx?nodeid=126']]},
+    {name:'立法院議事處會務科', text:'官方說明適用民眾團體，不據此推定個人旁聽資格。申請前先電洽會務科安排時間，於三個上班日前附申請表及名冊，以傳真或備函申請。傳真：02-2358-5112。官方說明連到的預約頁實為國會參訪，請勿當作旁聽申請入口。', links:[['旁聽申請說明','https://www.ly.gov.tw/Pages/Detail.aspx?nodeid=217&pid=37540'],['會務科 02-2358-5738','tel:+886223585738']]},
+    {name:'立法院 IVOD', text:'直播與隨選影音供觀看、核對發言，不受理請願、陳情或旁聽申請。', links:[['會議影音','https://ivod.ly.gov.tw/']]},
+  ]},
+  {tag:'行政端', title:'要求行政機關回應', intro:'公共政策提議與個別陳情分開辦理。先選擇你希望機關處理的事項。', groups:[
+    {name:'公共政策網路參與平臺', text:'提議須先檢核，進入附議後 60 天內達 5,000 份才成案。範圍限行政院及所屬機關業務，不能要求立法院表決；成案須回應，不代表政策必定實施。提議、附議須依平臺完成登入與驗證。', links:[['提議入口','https://join.gov.tw/idea/propose/search'],['附議中的提議','https://join.gov.tw/idea/index'],['提議範圍','https://join.gov.tw/faq/detail/c80465b3-b1d0-463d-b09f-d5c22aa9163c']]},
+    {name:'主管機關首長信箱', text:'由「找首長」選主管機關，再依該信箱的受理範圍與驗證程序陳情。不是在提議留言區留言就完成陳情。', links:[['各部會陳情信箱','https://join.gov.tw/govcontact/index']]},
+  ]},
+  {tag:'違法失職', title:'向監察或審計機關陳情', intro:'依問題性質選受理機關，具體敘明事實與證據。受理不代表已認定違法。', groups:[
+    {name:'監察院', text:'針對公務人員違法失職或政府機關行為提出陳情；私人糾紛不屬監察對象。網路陳情須註冊及驗證信箱；有保密需求時，官方建議改用書面或親至受理中心。入口可能要求網站驗證，無法開啟時可郵寄至 100216 臺北市忠孝東路一段 2 號監察院收，需保密請加註「保密」。', links:[['監察院陳情信箱','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/desc'],['受理範圍與保密方式','https://cybsbox.cy.gov.tw/CYBSBoxSSL/complaint/descConfirm']]},
+    {name:'審計部', text:'「全民監督」受理政府財務效能不彰、財務違法失職及其他財務監督事項；須於 120 小時內點選確認信。審計法令諮詢及興革意見請改用該頁所列「審計建言」。', links:[['審計部全民監督','https://www.audit.gov.tw/p/423-1000-6.php?Lang=zh-tw'],['信箱諮詢 02-2392-7799','tel:+886223927799']]},
+  ]},
+  {tag:'長期監督', title:'公民參與與選務資訊', intro:'民間監督與政府選務由不同機構辦理。', groups:[
+    {name:'公民監督國會聯盟（民間團體）', text:'志工招募頁提供倡議與影音等參與方式；評鑑參與及招募梯次請向公督盟確認。這不是政府受理窗口。', links:[['公督盟志工參與','https://ccw.org.tw/donation/volunteer'],['02-2367-1571','tel:+886223671571'],['ccw@ccw.org.tw','mailto:ccw@ccw.org.tw']]},
+    {name:'中央選舉委員會（政府機關）', text:'查選舉、罷免表單與選務聯絡資訊；實際資格、期限及送件窗口依各項公告辦理。瀏覽資訊不等於完成登記或連署。', links:[['中選會選務服務','https://web.cec.gov.tw/central/menu/6']]},
+  ]},
 ]
-$('#actGrid').innerHTML = ACT.map(
-  (a) => `<div class="card"><p class="kicker">${a[0]}</p><h3>${a[1]}</h3><p>${a[2]}</p></div>`,
-).join('')
+function actLink([label, href]) {
+  const external = href.startsWith('https:')
+  return `<a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${label}${external ? '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg><span class="sr-only">（另開分頁）</span>' : ''}</a>`
+}
+$('#actGrid').innerHTML = ACT.map((a, i) => `<article class="card" aria-labelledby="act-title-${i}">
+  <p class="kicker">${a.tag}</p><h2 id="act-title-${i}">${a.title}</h2><p>${a.intro}</p>
+  ${a.groups.map(g => `<section aria-label="${g.name}"><h3>${g.name}</h3><p>${g.text}</p><ul>${g.links.map(link => `<li>${actLink(link)}</li>`).join('')}</ul></section>`).join('')}
+  <p class="note">來源：上列機構原始頁。最後查核 <time datetime="2026-12-21">2026-12-21</time>。</p>
+</article>`).join('')
 /* subscriptions via Pages Functions + KV */
 const storage = {
   get(key) {

@@ -270,14 +270,14 @@ function billDrawer(b) {
 <p>${b.slug === '116-general' ? '政府規劃 2027 年要收多少、花多少。歲入是預計收到的錢，歲出是預計要花的錢。8 個委員會還在分組審查，國防預算也在這一案裡。' : b.summary}</p>
 <h3>這案走到哪裡？</h3>${timeline(b)}
 ${b.slug === '116-general' ? budgetReviewers() : ''}
-<p><a href="#agenda/${b.billNo}">看送審案的流程與分工</a></p><p><button class="watch" data-watch="${esc(b.title)}">關注這個預算案</button></p>
+<p><a href="#agenda/${b.billNo}">看送審案的流程與分工</a></p><p><button class="watch" data-watch="${esc(b.title)}">關注預算案</button></p>
 ${b.slug === '115-general' ? '<p><a href="#case/walk">從這份預算挑 5 個真實案例，換你審審看</a></p>' : ''}
 <h3>自己核對</h3>
 <p>${link('立法院議案 ' + b.billNo, 'https://ppg.ly.gov.tw/ppg/bills/' + b.billNo + '/details')}</p>
 ${b.slug === '116-general' ? '<p>' + link('主計總處 歲入歲出第 1 頁', totals) + '</p>' : ''}
 ${b.refs.map(([label, href]) => '<p>' + link(label, href) + '</p>').join('')}
 <p>${link('逐案對照與限制', docs + '#bills')}</p>
-<button data-share-kind="board" data-share-id="${b.slug}" aria-expanded="false">分享這張預算卡</button>
+<button data-share-kind="board" data-share-id="${b.slug}" aria-expanded="false">分享預算卡</button>
 <button id="copyBill">複製預算詳情連結</button><p role="status" id="copied"></p>`)
   $('#copyBill').onclick = async () => {
     const feedback = $('#copied')
@@ -407,8 +407,8 @@ function committeeDrawer(c) {
 <div><h3>全體委員（${ms.length}人）</h3><p class="note">選名字看立委資料。公督盟標記採上個會期的民間評鑑，和本案投票無關。</p>${partyBar(ms)}<div class="members">${ms.map((m) => `<button class="member" data-member="${m.name}" aria-haspopup="dialog">${memberName(m.name, m.party)}${ccwBadge(m.name)}</button>`).join('')}</div></div>
 <div id="drawerSchedule" data-slug="${c.slug}">${scheduleHtml(c,true)}</div>
 <div><p><b>主管機關：</b>${c.agencies.join('、')}</p></div>${agencyReviewList(c)}
-<p><button class="watch" data-watch="${c.name}">關注這個委員會</button></p>
-<button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享這個委員會</button>
+<p><button class="watch" data-watch="${c.name}">關注委員會</button></p>
+<button data-share-kind="committees" data-share-id="${c.slug}" aria-expanded="false">分享委員會</button>
 <p class="note">名單來源：立法院議事系統委員會名單（第11屆第6會期）。點來源可查會議資料或報導。</p>${link('立法院議事系統','https://ppg.ly.gov.tw/')}`)
 }
 $('#drawer').addEventListener('close', () => {
@@ -635,7 +635,10 @@ function renderSubs() {
       b.setAttribute('aria-label', (active ? '取消關注' : '關注') + b.dataset.watch)
       // 同步期間保留鍵盤焦點；toggleWatch 的 pending 檢查阻擋重複送出。
       b.setAttribute('aria-disabled', pending)
-    } else b.textContent = active ? '取消關注' : '關注'
+    } else {
+      b.textContent = active ? '取消關注' : '關注'
+      b.setAttribute('aria-label', (active ? '取消關注' : '關注') + b.dataset.watch)
+    }
     b.setAttribute('aria-pressed', active)
     b.disabled = pending && !b.classList.contains('committee-watch')
   })

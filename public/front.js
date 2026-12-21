@@ -195,7 +195,7 @@ function eventPage(e,f) {
       <p>${e.tags.length?'比對標題中的「'+esc(e.tags.join('、'))+'」。同一個詞可能指不同事件。':'案名太長或太短，沒有適合比對的新聞關鍵字。'}手動附上的報導不另加分。</p>
       ${e.articles.map(a=>`<div class="entry"><small>${esc(a.date)}，${esc(a.name)}</small>${namedSource(a.title,a.url,'新聞原文')}</div>`).join('') || (f.sources.some(s=>s.ok)?'這批標題沒有配對到相關報導。':'新聞來源暫時無法讀取。')}</section></div>
     ${focusScoring(f,e)}
-    ${f.preview?'<p class="note">Beta 只在部署時試算，不計入推薦。</p>':'<div class="actions"><button class="primary" id="recommend">推薦這個事件</button><small id="voteNote" role="status">只送出事件代號，每個瀏覽器每天限一次。</small></div>'}`
+    ${f.preview?'<p class="note">Beta 只在部署時試算，不計入推薦。</p>':'<div class="actions"><button class="primary" id="recommend">推薦事件</button><small id="voteNote" role="status">只送出事件代號，每個瀏覽器每天限一次。</small></div>'}`
 }
 function voting(t) {
   const btn = $('#recommend')

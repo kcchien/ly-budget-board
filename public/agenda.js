@@ -321,7 +321,7 @@ function issueDrawer(id) {
       <dt>${a.review?'議程所列日期':a.future ? '預排日期' : '進度紀錄'}</dt><dd><span>${esc(a.listing?.date || a.date || '日期待查')}</span><span>${esc(a.latest || '單位未列')}</span>${a.room ? '<span>地點：' + esc(a.room) + '</span>' : ''}</dd>
     </dl>
     <p class="note">${timingNote(a)}</p>
-    <div class="actions"><button data-watch="${esc(watch)}"></button><button data-share-kind="agenda" data-share-id="${id}" aria-expanded="false">分享這件議案</button><button id="copyIssue">複製議案詳情連結</button></div>
+    <div class="actions"><button data-watch="${esc(watch)}"></button><button data-share-kind="agenda" data-share-id="${id}" aria-expanded="false">分享議案</button><button id="copyIssue">複製議案詳情連結</button></div>
     <div id="issueCopied" role="status"></div>
     ${related.length ? '<h3>這個送審案號的預算專題</h3>' + related.map(b => `<a class="row" href="#board/${b.slug}">${b.title}</a>`).join('') : ''}
     ${contactList(a)}

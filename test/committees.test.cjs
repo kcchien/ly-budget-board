@@ -18,7 +18,7 @@ test('八卡的每筆紀錄保留原日期與來源，階段另附適用範圍�
   assert.equal(B.committees.length,8)
   for (const c of B.committees) for (const [agency,original,date,id,r] of c.progress) {
     assert.ok(agency && original && date && id)
-    assert.ok(r.scope && r.note)
+    assert.ok(r.scope && (r.kind==='scheduled' ? r.agenda : r.note))
     if (Number.isInteger(r.stage)) {
       assert.ok(r.stage>=0 && r.stage<=3)
       assert.ok(r.source || id.startsWith('https:'))
@@ -86,7 +86,7 @@ test('新增列表以語意欄位分開機關、進度、日期、範圍與來�
   for (const field of ['進度','會議日期','報導日期','適用範圍','來源']) assert.ok(html.includes('<dt>'+field+'</dt>'))
   assert.match(html,/<time datetime="2026-12-14">12\/14<\/time>/)
   assert.ok(html.includes('新聞報導') && html.includes('立法院議事錄第 84 頁'))
-  assert.ok(html.includes('未核對逐筆提案') && html.includes('只有預報，不推算審查階段。'))
+  assert.ok(html.includes('未核對逐筆提案') && html.includes('議程註明僅詢答。'))
   assert.doesNotMatch(html,/[｜・→]/)
 })
 test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=>{
@@ -101,4 +101,46 @@ test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=
   assert.match(html,/<button data-committee="interior">委員與議程<\/button>/)
   assert.match(html,/<div class="committee-seats"><b>全體委員 1 人<\/b>/)
   assert.doesNotMatch(html,/查看所有委員|→/)
+})
+test('八筆預報只列已核對的排定事項，不引用舊摘要或未證實結果',()=>{
+  const scheduled=B.committees.flatMap(c=>c.progress).filter(r=>r[4]?.kind==='scheduled')
+  assert.equal(scheduled.length,8)
+  const scopes={
+    '國安局':'國家安全局收支公開及機密預算',
+    '金管會附屬單位':'中央存款保險公司、金融監督管理基金、保險業務發展基金預算',
+    '賦稅署、各區國稅局':'賦稅署及所列各區國稅局歲出預算',
+    '土地銀行':'臺灣土地銀行營業預算',
+    '文化部':'文化部及所屬、一般性補助款、所列基金與行政法人預算',
+    '氣象署、觀光署':'中央氣象署、觀光署及所屬、觀光署一般性補助款與觀光發展基金預算',
+    '法務部':'法務部及所屬、矯正機關作業基金、毒品防制基金與所列財團法人預算',
+    '環境部':'環境部公務及非營業基金、一般性補助款與所列財團法人預算'
+  }
+  for (const row of scheduled) {
+    const [,oldSummary,,,review]=row
+    assert.ok(review.agenda && review.scope)
+    assert.equal(review.scope,scopes[row[0]])
+    assert.equal(review.note,undefined)
+    const html=render([row])
+    assert.ok(html.includes('<dt>排定事項</dt><dd>'+review.agenda))
+    assert.ok(!html.includes('class="progress"'))
+    assert.doesNotMatch(html,/先前整理|原整理|只有預報|無足夠依據|這次只問答|已逐案討論/)
+    if (/這次只問答|已逐案討論/.test(oldSummary)) assert.ok(!html.includes(oldSummary))
+  }
+})
+test('預報隔離舊結果文字，未知及過去預報的狀態各只說一次',()=>{
+  const rows=[['預報','已完成審查','12/16','2026121160',{kind:'scheduled',stage:2,agenda:'審查預算，議程註明僅詢答。',note:'先前整理記載已完成'}],
+    ['缺資料','原整理記載已逐案討論','12/02','2026112662',{}]]
+  for (const row of rows) {
+    const html=render([row])
+    const card=html.slice(html.indexOf('<div class="agency-review">'))
+    assert.equal((card.match(/待查/g)||[]).length,1)
+    assert.doesNotMatch(html,/已完成|先前整理|原整理|只有預報|無足夠依據|class="progress"/)
+    assert.match(html,/<time datetime="2026-/)
+    assert.match(html,/<dt>來源<\/dt>/)
+  }
+})
+test('資料範圍與整理日期分行，不以間隔點排版',()=>{
+  const html=render([])
+  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-21">2026-12-21<\/time>/)
+  assert.doesNotMatch(html,/[・·｜]/)
 })

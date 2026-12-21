@@ -1565,6 +1565,7 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .committee-schedule > p:first-child { margin-top: 0 }
 .committee-schedule .note { margin-bottom: 0 }
 .agency-reviews h4 { font-size: 1.18rem; margin: 1rem 0 .4rem }
+.review-context > span { display: block }
 .agency-review { border-top: 1px dashed var(--rule); padding: .8rem 0 }
 .agency-review h5 { font-size: 1rem; margin: 0; overflow-wrap: anywhere }
 .agency-review p { margin: .4rem 0 }

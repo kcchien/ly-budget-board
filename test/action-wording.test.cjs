@@ -33,3 +33,26 @@ test('動態關注及取消名稱精簡，可及名稱仍指明同一個目標',
     assert.equal(redundant.test(button.textContent||''),false)
   }
 })
+test('推薦失敗重試與已推薦狀態不恢復冗詞，請求仍指向同一事件',async()=>{
+  const source=readFileSync('public/front.js','utf8')
+  const code=source.slice(source.indexOf('function voting('),source.indexOf('function droneTopic('))
+  const button={textContent:'推薦事件'},note={},saved=new Map(),requests=[]
+  const context=vm.createContext({$:s=>s==='#recommend'?button:note,
+    storage:{get:key=>saved.get(key),set:(key,value)=>saved.set(key,value)},
+    fetch:async(url,options)=>{requests.push({url,options});return {ok:requests.length>1,json:async()=>({ok:true})}}})
+  vm.runInContext(code+'\nvoting({id:"event-212110273310000"})',context)
+  await button.onclick()
+  assert.equal(button.disabled,false)
+  assert.equal(button.textContent,'推薦事件')
+  await button.onclick()
+  assert.equal(button.disabled,true)
+  assert.equal(button.textContent,'今天已推薦')
+  vm.runInContext('voting({id:"event-212110273310000"})',context)
+  assert.equal(requests.length,2)
+  for(const request of requests) {
+    assert.equal(request.url,'/api/interest?topic=event-212110273310000')
+    assert.equal(request.options.method,'POST')
+    assert.equal(request.options.headers['X-Topic-Vote'],'1')
+  }
+  assert.equal(redundant.test(button.textContent),false)
+})

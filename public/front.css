@@ -38,6 +38,9 @@
 .factors { display: flex; gap: .45rem; flex-wrap: wrap }
 .factors div { flex: 1 0 8em; padding: .8rem; border-top: 4px solid var(--orange); background: #f1ede6 }
 .factors b { display: block; font-size: 1.22rem }
+.drone-budget { max-width:850px }
+.drone-budget .actions > a { display:flex; align-items:center; min-height:46px; padding:.45rem 0; overflow-wrap:anywhere }
+.drone-budget ol { padding-left:1.5em }
 @media(max-width: 1000px) {
   .areas { grid-template-columns: repeat(2,1fr) }
 }

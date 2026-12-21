@@ -99,3 +99,19 @@ test('議題摘要不沿用備份內已過期或超出七天的預排日期',()=
  assert.equal(c.topicReason(t),'查看過去的議案')
  assert.match(c.topicReason({...t,dates:[{date:'2026-12-27'}]}),/12\/27 有相關會議/)
 })
+
+test('場次以具標籤的日期時間與地點分組，不用間隔點或文字箭頭串排',()=>{
+ const c=context(),html=c.meeting(m,{at,calendarOK:true})
+ const meta=html.match(/<dl class="meeting-meta">([\s\S]*?)<\/dl>/)[1]
+ for(const label of ['日期','時間（台灣時間）','會議單位','會議室']) assert.ok(meta.includes('<dt>'+label+'</dt>'))
+ assert.equal((meta.match(/<dt>/g)||[]).length,4)
+ assert.match(meta,/<time datetime="2026-12-23">/)
+ assert.doesNotMatch(meta,/[・·•]/)
+ assert.doesNotMatch(html,/[↗→←]/)
+ assert.match(html,/<svg[^>]*aria-hidden="true"/)
+ assert.equal((html.match(/href="https:\/\/ppg.ly.gov.tw/g)||[]).length,1)
+ assert.match(html,/>下載行事曆<\/button>/)
+ assert.match(html,/提前 15 分鐘提醒/)
+ assert.match(html,/<summary>發言資料與其他影音入口/)
+ assert.match(html,/召委與提案人不代表下一位發言者/)
+})

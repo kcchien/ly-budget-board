@@ -14,7 +14,7 @@ for(const width of [320,390,1280])for(const big of [false,true]) {
     const path=new URL(route.request().url()).pathname
     if(path==='/api/subscribe') return route.fulfill({json:{ok:true,items:[]}})
     if(path==='/api/status') return route.fulfill({json:{
-      schedule:{ok:true,updatedAt:'2026-12-22T04:00:00Z',coverage:{from:'2026-12-21',to:'2026-12-27'},
+      schedule:{ok:true,updatedAt:'2026-12-22T04:00:00Z',coverage:{from:'2026-12-21',to:'2026-12-27',verified:1},
       committees:{'內政委員會':{}},meetings:[{unit:'內政委員會',date:'2026-12-23',budget:true,time:'09:00',title:'李柏毅審查預算',room:'會議室',url:'https://ppg.ly.gov.tw/'}]}}})
     return route.fulfill({status:503,json:{error:'離線驗收'}})
   })
@@ -94,6 +94,6 @@ for(const width of [320,390,1280])for(const big of [false,true]) {
   results.push({width,height:900,big,all,aligned,errors})
   await context.close()
 }
-await writeFile(output+'/results.json',JSON.stringify({browser:browser.version(),base,api:'離線測試替身，日期固定於 2026-12-23',results},null,2))
+await writeFile(output+'/results.json',JSON.stringify({browser:browser.version(),base,api:'離線測試替身；時鐘 2026-12-22，議程 2026-12-23',results},null,2))
 console.log(JSON.stringify(results))
 } finally {await browser.close()}

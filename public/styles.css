@@ -1472,9 +1472,9 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
   #dirFilters input,#dirFilters select { font-size:1rem; margin:0 }
   #dirRows { margin-top:.5em }
   .dir-meta { gap:.2em; font-size:.9rem }
-  #dirStats { display:flex; gap:.8em; align-items:center; width:100%; justify-content:space-between; padding:.7em }
-  #dirStats b { font-size:1.7rem; white-space:nowrap }
-  #dirStats span { font-size:.93rem }
+  #dirStats { display:flex; flex-wrap:wrap; gap:.4em .8em; align-items:center; width:100%; justify-content:space-between; padding:.7em }
+  #dirStats b { font-size:1.7rem; white-space:nowrap; flex:none }
+  #dirStats span { font-size:.93rem; flex:1 1 10em }
   #dirRows li { grid-template-columns:1.2fr 1fr; padding:.75em 0 }
   .district { text-align:right }
   .social { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9.3rem),1fr)) }

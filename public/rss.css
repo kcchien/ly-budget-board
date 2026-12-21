@@ -1,0 +1,14 @@
+[data-rss] select,
+[data-rss] input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: .48em;
+  min-height: 46px;
+}

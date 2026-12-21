@@ -62,6 +62,10 @@
 | [認識立委](https://ly-budget-board.pages.dev/#directory) | [directory.js](public/directory.js) 的 `personButton()`、`memberText()`、`socialLinks()` | 姓名有底線，點開同一張個人卡。卡片主操作與姓名各自可點，不巢狀放按鈕。平台連結標明去向，競選網站另標性質。 |
 | [上公民課](https://ly-budget-board.pages.dev/#class)或[玩預算](https://ly-budget-board.pages.dev/#game) | [lesson.css](public/lesson.css) 的 `.journey`、`.moves`、`.wallet`，搭配 [learn.js](public/learn.js) | 每一步先交代目標、能做的動作和結果。籌碼旁保留數字。分清模擬情境、真實決議和讀者選擇。 |
 
+### 分享圖卡與預覽
+
+議案、預算與委員會的詳細資料提供「分享」按鈕；沿用紙白閱讀區、46px 操作高度與可換行按鈕。分享區就地展開，保留鍵盤焦點，顯示公開直達網址、1200 × 630 圖卡及資料日期。圖卡沿用主橘、墨黑和紙白，以案號或委員會名稱識別內容；完整長案名留在分享頁，圖卡優先顯示排得下且實際字形支援的完整短案名；長案名或缺字時改列來源議案類別與案號，不截斷案名。原生分享與平台入口由讀者選擇送出，失敗時保留複製及 PNG 下載。圖卡不包含個人關注、識別碼或私人輸入；過期資料明示歷史紀錄與待更新，不當成即時狀態。
+
 ### 互動與用字
 
 - 共用圖章用 `stamp(icon)` 和 `.seal`，採 24 × 24 的 SVG 座標、圓頭線條和略斜橘底。裝飾圖設 `aria-hidden="true"` 或空白替代文字。圖示按鈕要有能說明動作的名稱。

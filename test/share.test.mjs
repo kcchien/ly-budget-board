@@ -1,4 +1,6 @@
 import test from 'node:test'
+import {makeShareBundle} from '../scripts/share-snapshot.mjs'
+import {checksum} from '../scripts/publication.mjs'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import vm from 'node:vm'
@@ -138,18 +140,23 @@ test('圖卡是可解碼 1200 × 630 PNG，完整換行且不帶長案名片段'
     if(type==='IDAT') pixels=inflateSync(image.slice(offset+8,offset+8+len))
     offset+=12+len
   }
-  assert.equal(pixels.length,(1+1200)*630)
+  assert.equal(image[24],2)
+  assert.equal(pixels.length,(1+1200/4)*630)
   assert.deepEqual(wrapText('完整案名不截斷',3),['完整案','名不截','斷'])
 })
+const backup=makeShareBundle(agenda,{check:{differences:[]}})
+const backupInfo={format:1,at,hashes:Object.fromEntries(await Promise.all(Object.entries(backup).map(async([key,raw])=>[key,await checksum(raw)])))}
 function environment(extra={}) {
   const assets={
     '/share-catalog.json':JSON.stringify(catalog),'/agenda.json':JSON.stringify(agenda),
-    '/share-glyphs.bin.gz':readFile(new URL('../public/share-glyphs.bin.gz',import.meta.url)),
+    '/share-glyphs.bin':readFile(new URL('../public/share-glyphs.bin.gz',import.meta.url)).then(gunzipSync),
+    '/share-backup/index.json':JSON.stringify(backupInfo),
+    ...Object.fromEntries(Object.entries(backup).map(([key,raw])=>['/share-backup/'+key+'.json',raw])),
   }
   return {SUBS:{get:async()=>null},ASSETS:{fetch:async request=>{
     const path=new URL(request.url).pathname
     if(!Object.hasOwn(assets,path)) return new Response('missing',{status:404})
-    return new Response(await assets[path])
+    return new Response(await assets[path],{headers:{'Content-Type':path.endsWith('.json')?'application/json':'application/octet-stream'}})
   }},...extra}
 }
 test('Pages 函式在無 KV 時沿用備份，圖片端點回傳真正 PNG',async()=>{
@@ -172,4 +179,33 @@ test('缺少分享資產時清楚失敗，不回傳其他頁面作為圖卡',asy
   const result=await onRequestGet({env:environment({ASSETS:{fetch:async()=>new Response('missing',{status:404})}}),request:new Request('https://example.test/share/board/116-general'),params:{path:['board','116-general']}})
   assert.equal(result.status,503)
   assert.match(await result.text(),/暫時無法載入/)
+})
+
+test('錯誤字形資料拒絕渲染，不產出空白假圖卡',async()=>{
+  await assert.rejects(renderSharePNG(model,new Uint8Array(1)),/字形格式/)
+})
+
+test('低 CPU PNG 與既有四種圖卡逐像素相同且每張小於 190 KB',async()=>{
+  const {createHash}=await import('node:crypto')
+  const glyphs=gunzipSync(await readFile(new URL('../public/share-glyphs.bin.gz',import.meta.url)))
+  // 雜湊由修復前的 8 位元 PNG 解碼像素取得，避免只比對新編碼自身。
+  const fixtures=[{"model":{"kind":"agenda","category":"法律案","heading":"「國家鐵道博物館設置條例草案」，請審議案。","identity":"法律案（案號 202110267830000）","state":"來源記載：排入院會","cardNote":"審查完畢不等於三讀通過，請核對原文。","date":"2026-12-21","warning":"議案欄位可能晚於實際進度，請核對原文。"},"hash":"b8cae9268a6b4afb203f58d98393db35c3402aef8e5d4a437bb99808f4877829"},{"model":{"kind":"agenda","category":"法律案","heading":"法律案｜完整案名請見詳情","identity":"法律案（案號 203110157390000）","state":"來源記載：三讀","cardNote":"審查完畢不等於三讀通過，請核對原文。","date":"2026-12-21","warning":"議案欄位可能晚於實際進度，請核對原文。"},"hash":"3733d62f00591a9912d0b9dd5b9d32d1a1de4251e644a935ea64b086a98cb3fe"},{"model":{"kind":"board","category":"預算教學卡","heading":"116年度中央政府總預算案","identity":"預算教學卡（案號 301110233820000）","state":"整理進度：委員會審查中","cardNote":"公務預算：截至 2026-12-19 逾期 19 天","date":"2026-12-19","warning":"這是 2026-12-19 的整理，請開啟看板核對後續。"},"hash":"8a9fb921cf969cf9f9da4f859450ac5603c3bf5d31fdb0e3b73e53e36c1f1089"},{"model":{"kind":"committees","category":"委員會","heading":"財政委員會","identity":"第 11 屆第 6 會期委員會","state":"整理進度：部分已逐案討論，總預算尚未彙整","cardNote":"排入議程不代表已議決，請查會後紀錄。","date":"2026-12-20","warning":"這是 2026-12-20 的整理，請開啟看板核對後續。"},"hash":"724a732e8bdc5d735fb21ca9c98b46f53e28f24d4039b0f621c08a88bb8772c3"}]
+  for(const fixture of fixtures) {
+    const image=Buffer.from(await(await renderSharePNG(fixture.model,glyphs)).arrayBuffer())
+    assert.ok(image.length<190000)
+    assert.equal(image[24],2)
+    let offset=8,packed
+    while(offset<image.length) {
+      const size=image.readUInt32BE(offset),type=image.subarray(offset+4,offset+8).toString()
+      if(type==='PLTE') assert.deepEqual([...image.subarray(offset+8,offset+8+size)],[20,19,16,255,254,250,255,98,25])
+      if(type==='IDAT') packed=inflateSync(image.subarray(offset+8,offset+8+size))
+      offset+=size+12
+    }
+    const decoded=new Uint8Array(1200*630)
+    for(let y=0;y<630;y++) {
+      assert.equal(packed[y*301],0)
+      for(let x=0;x<1200;x++) decoded[y*1200+x]=(packed[y*301+1+(x>>2)]>>((3-(x&3))*2))&3
+    }
+    assert.equal(createHash('sha256').update(decoded).digest('hex'),fixture.hash)
+  }
 })

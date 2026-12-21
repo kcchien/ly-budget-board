@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {onRequestGet as shareShard} from '../functions/api/share.js'
 import assert from 'node:assert/strict'
 import {mkdtemp,readFile,rm} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
@@ -17,7 +18,7 @@ function store() {
   return {map,get:async(k,mode)=>mode==='json'?JSON.parse(map.get(k)||'null'):map.get(k),put:async(k,v)=>map.set(k,v),delete:async k=>map.delete(k)}
 }
 const reader=env=>(site,version)=>verify(site,version,url=>new URL(url).pathname==='/rss.xml'?
-  onRequestGet({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
+  onRequestGet({env,request:new Request(url)}):new URL(url).pathname==='/api/share'?shareShard({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
 
 test('快照中的 18 個 RSS 與原分類內容相同，日期與 GUID 不因重新發布改變',async()=>{
   const d=data(),db=store()
@@ -64,6 +65,7 @@ test('舊發布版本仍核對原三份資料，轉版只提前更新一次，�
   const initial=await run(0)
   const legacy={...initial.current}
   delete legacy.rss
+  delete legacy.share
   await verify(env.SITE,legacy,url=>serve(env,new URL(url).pathname.split('/').pop()))
   initial.current=legacy
   initial.current.verified=now.toISOString()

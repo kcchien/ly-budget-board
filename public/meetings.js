@@ -30,6 +30,15 @@ function meetingRemindersAllowed(b, now=Date.now()) {
   const age=now-Date.parse(b?.previewAt||b?.at)
   return b?.calendarOK===true && !b.stale && !b.backup && age>=0 && age<=4*3600000
 }
+function meetingReminderReason(m,b,now=Date.now()) {
+  if (b?.calendarOK!==true) return '議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。'
+  if (b.backup) return '目前使用備份預報，請重查原件，不提供提醒下載。'
+  if (!meetingRemindersAllowed(b,now)) return '資料可能過期，請重查原件，不提供提醒下載。'
+  const times=meetingTimes(m)
+  if (!times) return '開會時間未完整公布，不提供提醒下載。'
+  if (+times.start<=now) return '已到預定開會時間，不再提供提醒下載。'
+  return ''
+}
 function meetingWeek(today=calendarDay()) {
   return {from:today,to:new Date(Date.parse(today+'T00:00:00Z')+6*86400000).toISOString().slice(0,10)}
 }
@@ -37,11 +46,11 @@ function meetingLink(title,url) {
   return `<a class="meeting-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
 }
 function meeting(m, b=brief) {
+  const now=Date.now()
   const at=b?.previewAt||b?.at
-  const stale=b?.stale || !Number.isFinite(Date.parse(at)) || Date.now()-Date.parse(at)>4*3600000
   const video=typeof m.video==='string' && /^https:\/\/ivod\.ly\.gov\.tw\/Demand\/Meetvod\?Meet=\d+$/.test(m.video)?m.video:null
-  const reminder=meetingRemindersAllowed(b) && meetingCalendar(m,at)
-  const warning=(b?.calendarOK!==true?'議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。':'')+(stale||b?.backup?'資料可能過期，請重查原件。':'')
+  const reason=meetingReminderReason(m,b,now)
+  const reminder=!reason && meetingCalendar(m,at,new Date(now))
   return `<article class="entry meeting">
     <dl class="meeting-meta">
       <div><dt>日期</dt><dd><time datetime="${esc(m.date)}">${esc(m.date)}（週${weekDay(m.date)}）</time><b>${meetingDayLabel(m.date)}</b></dd></div>
@@ -50,13 +59,12 @@ function meeting(m, b=brief) {
       <div><dt>會議室</dt><dd>${esc(m.room||'地點未公布')}</dd></div>
     </dl>
     <h3 class="meeting-title">${esc(m.title)}</h3>
-    ${warning?'<small>'+warning+'</small>':''}
     <small>整理於 ${Number.isFinite(Date.parse(at))?localStamp(at,true):'時間未取得'}。預報可能臨時異動，非即時開會狀態。</small>
     <p class="note">本站未取得官方明列的發言順序、個別上台時間與質詢內容。</p>
     ${video?'':'<small>尚未取得本場影片連結，不代表沒有影片。</small>'}
     <div class="actions meeting-actions">${meetingLink('官方預報與附件',m.url)}${video?meetingLink('本場官方影音',video):''}
     ${reminder?`<button type="button" data-meeting-calendar="${encodeURIComponent(JSON.stringify({m,at}))}">下載行事曆</button>`:''}</div>
-    ${reminder?'<small>提前 15 分鐘提醒。匯入後請確認行事曆軟體已允許通知。下載的預排不會自動更新；異動時請刪除舊事件後重新匯入。</small>':'<small>議程來源失敗、使用備份、時間未完整公布、已到預定開會時間或資料過期時，不提供提醒下載。</small>'}
+    ${reminder?'<small>提前 15 分鐘提醒。匯入後請確認行事曆軟體已允許通知。下載的預排不會自動更新；異動時請刪除舊事件後重新匯入。</small>':'<small class="meeting-reminder-note">'+esc(reason)+'</small>'}
     <details class="meeting-extra"><summary>發言資料與其他影音入口</summary>
       <p>發言順序、時間與內容請查原件附件。召委與提案人不代表下一位發言者。</p>
       <div class="actions meeting-actions">${meetingLink('官方直播列表','https://ivod.ly.gov.tw/Live')}${meetingLink('官方影音查日期與委員會','https://ivod.ly.gov.tw/Demand')}</div>
@@ -66,16 +74,17 @@ function topicMeetings(b, terms) {
   const {from,to}=meetingWeek()
   const matches=b.meetings.filter(m=>m.date>=from && m.date<=to && terms.some(term=>term?.length>=2 && (m.content||m.title).includes(term)))
   return `<section><h2>這個議題何時開會？</h2><p>比對 ${from} 至 ${to} 的七天預報，排除範圍外場次。以議題用詞配對，可能是不同案子。會議開始時間不是個別議題或發言者的上台時間，請用原件核對案名。</p>
-    ${b.calendarOK!==true?'<p role="status">議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。</p>':b.stale||b.backup?'<p role="status">資料可能過期，僅列目前七天範圍內的舊預報，請重查原件。</p>':''}
-    ${matches.map(m=>meeting(m,b)).join('') || `<p>${b.calendarOK?'這批七天預報沒有配對到場次，不代表沒有排審。':'議程來源暫時無法讀取，無法判斷排審。'}</p>`}
+    ${matches.map(m=>meeting(m,b)).join('') || `<p>${!b.calendarOK?'議程來源暫時無法讀取，無法判斷排審。':b.backup?'目前使用備份預報，這批七天範圍內沒有配對到場次，請重查原件。':!meetingRemindersAllowed(b)?'資料可能過期，這批七天範圍內沒有配對到場次，請重查原件。':'這批七天預報沒有配對到場次，不代表沒有排審。'}</p>`}
     <p>${meetingLink('查全部官方預報',meetingForecast)}</p></section>`
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-meeting-calendar]')
   if (!button) return
   const {m,at}=JSON.parse(decodeURIComponent(button.dataset.meetingCalendar))
-  const data=meetingRemindersAllowed(brief) && at===(brief.previewAt||brief.at) && meetingCalendar(m,at)
-  if (!data) {button.textContent='來源狀態未確認、預報已過期或已到開會時間，請重查原件';button.disabled=true;return}
+  const now=Date.now()
+  const reason=meetingReminderReason(m,brief,now) || (at!==(brief?.previewAt||brief?.at)?'預報版本已更新，請重查原件。':'')
+  const data=!reason && meetingCalendar(m,at,new Date(now))
+  if (!data) {button.textContent=reason;button.disabled=true;return}
   const url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}))
   const a=document.createElement('a');a.href=url;a.download='立法院-'+m.date+'.ics';a.click()
   setTimeout(()=>URL.revokeObjectURL(url),1000)

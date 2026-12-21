@@ -35,12 +35,12 @@ test('今日明日按台北日期；發言、影音、過期狀態不冒充已�
  const c=context()
  assert.equal(c.meetingDayLabel('2026-12-21'),'今天')
  assert.equal(c.meetingDayLabel('2026-12-22'),'明天')
- const html=c.meeting({...m,chair:'測試召委',video:'https://outside.test/1'},{at,stale:true})
+ const html=c.meeting({...m,chair:'測試召委',video:'https://outside.test/1'},{at,stale:true,calendarOK:true})
  assert.match(html,/資料可能過期/)
  assert.match(html,/未取得官方明列的發言順序/)
  assert.match(html,/不代表沒有影片/)
  assert.doesNotMatch(html,/outside.test|測試召委|data-meeting-calendar=/)
- assert.match(c.meeting({...m,video:'https://ivod.ly.gov.tw/Demand/Meetvod?Meet=123'},{at,stale:true}),/本場官方影音/)
+ assert.match(c.meeting({...m,video:'https://ivod.ly.gov.tw/Demand/Meetvod?Meet=123'},{at,stale:true,calendarOK:true}),/本場官方影音/)
 })
 test('議題使用完整議程配對，沒有結果與來源失敗分開，始終能查原件',()=>{
  const c=context(),b={at,stale:true,calendarOK:true,meetings:[{...m,title:'短摘要',content:'住宅法與都更條例'}]}
@@ -57,7 +57,7 @@ test('來源失敗但仍有未來場次時保留查核入口、警示且禁止�
   const html=c.topicMeetings(state,['都更'])
   assert.doesNotMatch(html,/data-meeting-calendar=/)
   assert.match(html,/官方預報與附件/)
-  assert.match(html,/來源暫時無法讀取|資料可能過期/)
+  assert.match(html,/來源暫時無法讀取|資料可能過期|使用備份預報/)
  }
  assert.match(c.topicMeetings(b,['都更']),/保留資料僅供查核，不提供提醒下載/)
 })
@@ -66,7 +66,7 @@ test('下載當下重新核對來源狀態，不接受畫面先前產生的按�
  c.brief={at,calendarOK:false}
  c.handlers.click({target:{closest:()=>button}})
  assert.equal(button.disabled,true)
- assert.match(button.textContent,/來源狀態未確認/)
+ assert.match(button.textContent,/議程來源暫時無法讀取/)
 })
 test('過期資料依台北目前七天篩選，邊界外不冒充本週場次',()=>{
  const c=context(),b={at,stale:true,calendarOK:true,meetings:['2026-12-20','2026-12-21','2026-12-27','2026-12-28'].map(date=>({...m,date,title:'都更 '+date}))}
@@ -114,4 +114,42 @@ test('場次以具標籤的日期時間與地點分組，不用間隔點或文�
  assert.match(html,/提前 15 分鐘提醒/)
  assert.match(html,/<summary>發言資料與其他影音入口/)
  assert.match(html,/召委與提案人不代表下一位發言者/)
+})
+
+test('提醒限制只顯示當下相符的單一原因，不重複警示',()=>{
+ const c=context(),b={at,calendarOK:true}
+ const started={...m,date:'2026-12-21'}
+ const cases=[
+  [started,b,'已到預定開會時間，不再提供提醒下載。'],
+  [m,{...b,calendarOK:false},'議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。'],
+  [m,{...b,backup:true,stale:true},'目前使用備份預報，請重查原件，不提供提醒下載。'],
+  [m,{...b,stale:true},'資料可能過期，請重查原件，不提供提醒下載。'],
+  [{...m,time:''},b,'開會時間未完整公布，不提供提醒下載。'],
+ ]
+ for(const [record,state,reason] of cases) {
+  assert.equal(c.meetingReminderReason(record,state),reason)
+  const html=c.topicMeetings({...state,meetings:[record]},['都更'])
+  assert.equal(html.split(reason).length-1,1)
+  assert.doesNotMatch(html,/data-meeting-calendar=/)
+  const note=html.match(/class="meeting-reminder-note">([^<]*)/)[1]
+  assert.equal(note,reason)
+ }
+ const html=c.meeting(started,b)
+ assert.doesNotMatch(html,/來源失敗|來源暫時無法讀取|使用備份|資料可能過期|未完整公布/)
+ assert.equal(c.meetingReminderReason(m,b),'')
+})
+test('下載當下才跨過開始時間時，只提示已到預定時間',()=>{
+ const c=context(),record={...m,date:'2026-12-21'},button={dataset:{meetingCalendar:encodeURIComponent(JSON.stringify({m:record,at}))}}
+ c.brief={at,calendarOK:true}
+ c.handlers.click({target:{closest:()=>button}})
+ assert.equal(button.textContent,'已到預定開會時間，不再提供提醒下載。')
+ assert.equal(button.disabled,true)
+})
+
+test('下載前資料已換版時，只提示版本已更新',()=>{
+ const c=context(),button={dataset:{meetingCalendar:encodeURIComponent(JSON.stringify({m,at:'2026-12-21T07:59:00Z'}))}}
+ c.brief={at,calendarOK:true}
+ c.handlers.click({target:{closest:()=>button}})
+ assert.equal(button.textContent,'預報版本已更新，請重查原件。')
+ assert.equal(button.disabled,true)
 })

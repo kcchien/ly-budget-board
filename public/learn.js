@@ -59,6 +59,8 @@ function results() {
   const parent = $(q ? '#lookup' : '#lessons')
   if ($('#results').parentElement !== parent) parent.prepend($('#results'))
   if (q) {
+    if (['無人機','資通電軍','訓練型無人機採購'].some(word=>word.includes(q) || q.includes(word)))
+      matches.push('<a class="row" href="#topic/drone">議題預算試辦・無人機預算，誰在審？ →</a>')
     for (const e of brief?.focus?.events || []) {
       if ([e.label,...e.tags].some(s=>s.replace(/\s/g,'').includes(q) || q.includes(s)))
         matches.push(`<a class="row" href="#topic/${e.id}">近期焦點・${esc(e.label)} →</a>`)

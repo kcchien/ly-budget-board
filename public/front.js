@@ -132,6 +132,7 @@ async function showFront() {
       <section><h2>${b.stale?"七天議程（備份）":"未來 7 天議程"}</h2><div id="week"></div></section>
     </div>
     <div class="line"><h2>從生活找議題</h2><a href="#topic/budget">中央總預算 →</a></div>
+    <a class="entry" href="#topic/drone"><b>無人機預算，誰在審？ →</b><small>116 年度・人工核對 1 筆採購，查看科目與官方原件</small></a>
     <div class="areas">${b.areas.map(([id,name,icon])=>`<a href="#topic/${id}">${stamp(icon)}<span>${name}<small>${b.topics.filter(t=>t.area===id).map(t=>t.label).slice(0,2).join('、')}</small></span></a>`).join('')}</div>`
   highlights(b)
   dayPicker($('#week'),b)
@@ -214,8 +215,52 @@ function voting(t) {
     }
   }
 }
+function droneTopic() {
+  return `<article class="drone-budget">
+    <div class="actions"><a href="#home">← 回首頁</a><a href="#topic/defense">國防與外交議題</a></div>
+    <h1>無人機預算，誰在審？</h1>
+    <p>116 年度中央政府總預算案・公務單位預算（公開部分）。人工核對於 <time datetime="2026-12-21">2026 年 12 月 21 日</time>，不隨議案資料自動更新。</p>
+    <div class="ask"><h2>這個議題在預算裡</h2>已核對資通電軍的 1 筆訓練型無人機採購，由外交及國防委員會審查。本項初審、協商與三讀結果待查。</div>
+    <p>這是試辦案例，不是全國無人機預算總額。人工逐頁比對當年度預算書與審查分配表，可能漏列其他機關、科目及未公開內容；未以關鍵字命中或委員會職掌推定。</p>
+    <h2>哪個機關、哪個科目？</h2>
+    <p><b>主管機關：國防部。</b>預算書機關：國防部資通電軍指揮部；分支計畫承辦單位：作情處。</p>
+    <ol>
+      <li>工作計畫 <b>120100 教育訓練業務</b>：71,775 千元。</li>
+      <li>分支計畫 <b>120116 訓練綜合作業</b>：31,036 千元。</li>
+      <li>一級用途別 <b>2000 業務費</b>：29,136 千元。</li>
+      <li>用途別 <b>2048 軍事裝備及設施</b>：15,858 千元。</li>
+    </ol>
+    <p>「訓練型無人機採購」是上述用途別的說明項目，並非獨立科目。原件另在「四、其他」明列該採購案計需 15,858 千元，納入 116 年度執行。上層金額包含其他工作，不能相加。</p>
+    <h2>各階段的金額</h2>
+    <p>以下只列這筆採購案，單位為新臺幣千元；原編 15,858 千元等於 1,585.8 萬元。</p>
+    <div class="factors"><div>原編<b>15,858 千元</b></div><div>初審<b>待查</b></div><div>協商<b>待查</b></div><div>三讀<b>待查</b></div></div>
+    <p>待查表示尚未取得並核對本項結果，不代表零元、未審查或照原編通過。</p>
+    <h2>誰在審、查到哪一步？</h2>
+    <p>116 年度審查分配表把「國防部、國防部所屬（含國家安全局）」列在外交及國防委員會。當年度分案頁明載「交外交及國防委員會」，並列委員會審查紀錄。11 月 4 日議程明列國防部主管收支預算，但僅有詢答，不能當成本項已審畢。</p>
+    <p><b>本項可確認的階段：已交付委員會審查；後續個別決議待查。</b>分案涵蓋其他機關，最新會議日期不能直接套到本項；委員會卡片的整體進度也不代表這筆採購的結果。下一步須核對相同機關與科目的審查報告、協商及院會決議。</p>
+    <div class="actions"><button data-committee="foreign-defense" aria-haspopup="dialog">外交及國防委員會卡片 →</button><a href="#board/116-general">116 年度總預算 →</a></div>
+    <h2>逐頁核對官方原件</h2>
+    <p>PDF 頁次與紙上頁碼不同，請先確認頁首年度、機關與科目。若瀏覽器沒有跳到指定頁，手動輸入 PDF 頁次。</p>
+    <div class="actions">
+      ${link('國防部預算書：PDF 第 530 頁（印刷 494 頁），分支計畫', 'https://www.mnd.gov.tw/File/59015#page=530')}
+      ${link('國防部預算書：PDF 第 531 頁（印刷 495 頁），採購與金額', 'https://www.mnd.gov.tw/File/59015#page=531')}
+      ${link('立法院審查分配表：PDF 第 3 頁（報 3）', 'https://ppg.ly.gov.tw/ppg/download/agenda1/02/pdf/11/06/04/LCEWA01_110604_00255.pdf#page=3')}
+      ${link('立法院當年度分案與進度（網頁）', 'https://ppg.ly.gov.tw/ppg/bills/301110233820200/details')}
+      ${link('立法院 11 月 4 日國防部審查議程（網頁）', 'https://ppg.ly.gov.tw/ppg/sittings/2026103039/details?meetingDate=115%2F11%2F04')}
+      ${link('國防部預算書下載入口', 'https://www.mnd.gov.tw/Publication/71877')}
+      ${link('立法院審查分配表下載入口', 'https://ppg.ly.gov.tw/ppg/bills/301110242330000/details')}
+    </div>
+  </article>`
+}
 async function showTopic(part) {
   const box = $('[data-page="topic"]')
+  // 人工查核案例不依賴即時焦點服務，來源失效時仍可查原件。
+  if (part==='drone') {
+    document.title='無人機預算，誰在審？｜國會進行式'
+    box.innerHTML=droneTopic()
+    restoreFront(box)
+    return
+  }
   box.innerHTML='<h1>生活議題</h1><p role="status">正在找相關議案…</p>'
   const [b] = await Promise.all([getBrief(),rosterReady])
   if (location.hash !== '#topic/'+part) return
@@ -242,7 +287,7 @@ async function showTopic(part) {
     return
   }
   if (!t) {
-    box.innerHTML=head+b.topics.filter(x=>x.area===part).map(x=>
+    box.innerHTML=head+(part==='defense'?'<a class="entry" href="#topic/drone"><b>無人機預算，誰在審？ →</b><small>116 年度・人工核對 1 筆採購與審查分工</small></a>':'')+b.topics.filter(x=>x.area===part).map(x=>
       `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)} ・ ${x.total} 個案號 →</b>${esc(x.question)}<small>${topicReason(x)}</small></a>`).join('')
     restoreFront(box)
     return

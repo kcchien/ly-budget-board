@@ -350,9 +350,9 @@ function partyBar(ms) {
     .map(([p, n]) => p + n + '人')
     .join('、')}">${Object.entries(c)
     .map(([p, n]) => `<span class="p-${p}" style="width:${(n / ms.length) * 100}%"></span>`)
-    .join('')}</div><p class="note">${Object.entries(c)
-    .map(([p, n]) => `<span class="dot p-${p}"></span>${p} ${n}人`)
-    .join('　')}</p>`
+    .join('')}</div><div class="note party-legend">${Object.entries(c)
+    .map(([p, n]) => `<span><span class="dot p-${p}" aria-hidden="true"></span>${esc(p)} ${n} 人</span>`)
+    .join('')}</div>`
 }
 function ccwBadge(name) {
   if (B.ccw.excellent.includes(name)) return '<span class="badge ccw">公督盟第 5 會期優秀</span>'

@@ -1540,6 +1540,8 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .pins svg {width:.8em;height:.8em;vertical-align:middle}
 
 .entry small.metadata span, .credit .metadata span {color:inherit;font:inherit}
+.party-legend {display:flex;flex-wrap:wrap;gap:.25rem .8rem;margin-block:.3rem}
+.party-legend > span {display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap}
 /* 同列共用內容列高，機關紀錄的筆數不推動上半部。 */
 #committeeList { row-gap: 24px }
 #committeeList .committee { display: grid; grid-row: span 7; grid-template-rows: subgrid; gap: 0; align-content: start; min-width: 0 }

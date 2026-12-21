@@ -8,6 +8,12 @@ const B = context.window.BOARD
 const app = fs.readFileSync('public/app.js','utf8')
 const stages = app.slice(app.indexOf('const STAGES'),app.indexOf('/* home committees */'))
 const review = app.slice(app.indexOf('function agencyReviewList'),app.indexOf('let SCHEDULE'))
+test('席次圖例保留完整黨名與人數並以同一組換行',()=>{
+  const code=app.slice(app.indexOf('function partyBar('),app.indexOf('function ccwBadge('))
+  const html=vm.runInNewContext(code+'\npartyBar([{party:"無黨籍"},{party:"國民黨"},{party:"國民黨"}])',{esc:String})
+  assert.match(html,/aria-label="黨派組成：無黨籍1人、國民黨2人"/)
+  assert.match(html,/<div class="note party-legend"><span><span class="dot p-無黨籍" aria-hidden="true"><\/span>無黨籍 1 人<\/span><span><span class="dot p-國民黨" aria-hidden="true"><\/span>國民黨 2 人<\/span><\/div>/)
+})
 function render(rows,day='2026-12-21') {
   return vm.runInNewContext(stages+'\n'+review+'\nagencyReviewList({progress:rows})',{
     rows,B,calendarDay:()=>day,esc:s=>String(s).replaceAll('<','&lt;'),

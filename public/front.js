@@ -39,9 +39,12 @@ function sourceTime(b) {
   return `<small>${b.stale?'更新未確認，顯示上次整理。':''}焦點整理於 ${localStamp(b.at,true)}${b.day!==b.asOf?'，議案截至 '+esc(b.asOf):''}，新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':'，議程讀取失敗'}</small>`
 }
 function topicReason(t) {
+  const {from,to}=meetingWeek()
+  const dates=t.dates.filter(m=>m.date>=from && m.date<=to)
+  const first=t.first?.date>=from && t.first.date<=to ? t.first : null
   return [
     t.recent && `近 7 天：${t.recent} 個案號有紀錄`,
-    t.dates.length ? `${shortDay(t.dates[0].date)} 有相關會議` : t.first && `${shortDay(t.first.date)} 預排`,
+    dates.length ? `${shortDay(dates[0].date)} 有相關會議` : first && `${shortDay(first.date)} 預排`,
     t.outlets && `${t.outlets} 家媒體提及`,
   ].filter(Boolean).join('。') || '查看過去的議案'
 }
@@ -56,20 +59,18 @@ function briefEntry(a,note='') {
     <small class="metadata"><span>${esc(a.date || '日期未列')}</span><span>${issueOrg(a)}</span></small>
     ${issueLink(a.id,a.title)}<span>${esc(note || a.status)}</span></div>`
 }
-function meeting(m) {
-  return `<div class="entry"><div class="meeting-meta"><time datetime="${esc(m.date)}">${shortDay(m.date)} 週${weekDay(m.date)} ${esc(m.time||'時間未列')}</time><span>${esc(m.unit)}</span>${m.room?'<span>地點：'+esc(m.room)+'</span>':''}</div>${namedSource(m.title,m.url,"會議預報")}</div>`
-}
 function dayPicker(box,b) {
-  const dates = [...new Set(b.meetings.map(m=>m.date))]
-  box.innerHTML = `<div class="choices">${dates.map(d=>`<button data-date="${d}">${shortDay(d)}<br>週${weekDay(d)}</button>`).join('')}</div>
+  const today=calendarDay()
+  const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(today+'T00:00:00Z')+i*86400000).toISOString().slice(0,10))
+  box.innerHTML = `<div class="choices">${dates.map(d=>`<button data-date="${d}">${meetingDayLabel(d)} ${shortDay(d)}<br>週${weekDay(d)}</button>`).join('')}</div>
     <div id="dayList" aria-live="polite"></div>
-    <p class="note">${b.previewAt?'Beta 委員會預報核對於 '+localStamp(b.previewAt,true)+'。':''}${b.calendarOK?'預報可能更動，多日共用議程請查原文。':'暫時讀不到議程。'}${link('查立法院預報','https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135')}</p>`
+    <p class="note">${b.calendarOK?'預報可能更動，多日共用議程請查原文。':'暫時讀不到議程。'}${link('查立法院預報',meetingForecast)}</p>`
   function choose(d) {
-    $$('[data-date]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.date===d))
-    $('#dayList').innerHTML = b.meetings.filter(m=>m.date===d).map(meeting).join('') || '<p>這一週查無預報。</p>'
+    box.querySelectorAll('[data-date]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.date===d)))
+    $('#dayList').innerHTML = b.meetings.filter(m=>m.date===d).map(m=>meeting(m,b)).join('') || `<p>${b.calendarOK?'這批資料未列出當日預報，不代表沒有開會。':'議程讀取失敗，請查官方預報。'}</p>`
   }
-  $$('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))
-  choose(dates.includes(history.state?.day) ? history.state.day : dates[0])
+  box.querySelectorAll('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))
+  choose(dates.includes(history.state?.day) ? history.state.day : today)
 }
 function rememberRecord(a) {
   storage.set('seen-'+a.id, JSON.stringify([a.status,a.date]))
@@ -273,7 +274,7 @@ async function showTopic(part) {
   document.title=title+'｜國會進行式'
   const head = `<div class="line">${back}${area||t?sourceTime(b):focusTime(b.focus)}</div><h1>${esc(title)}</h1>`
   if (event) {
-    box.innerHTML=head+eventPage(event,b.focus)
+    box.innerHTML=head+topicMeetings(b,[event.label,...event.tags])+eventPage(event,b.focus)
     if (!b.focus.preview) voting(event)
     restoreFront(box)
     return
@@ -293,13 +294,15 @@ async function showTopic(part) {
     return
   }
   const parent = b.areas.find(a=>a[0]===t.area)
-  box.innerHTML=head+`<div class="ask"><h2>${esc(t.question)}</h2>${topicReason(t)}</div>
+  const {from,to}=meetingWeek()
+  const first=t.first?.date>=from && t.first.date<=to ? t.first : null
+  box.innerHTML=head+`<div class="ask"><h2>${esc(t.question)}</h2>${topicReason(t)}</div>${topicMeetings(b,t.terms)}
     <div class="actions">${parent?`<a href="#topic/${parent[0]}">同類議題，${parent[1]}</a>`:'<a href="#board/116-general">116 年度總預算進度</a>'}
     <a href="#agenda/topic?id=${t.id}">看全部 ${t.total} 個相關案號</a></div>
     <div class="digest">
     <section><h2>立法院有什麼紀錄？</h2><p>每種進度各選最近一案，最多三案。點案名看誰提案、誰審查。不同案號可能是不同版本，也可能是不同的事。</p>
     ${t.picks.map(a=>briefEntry(a,a.status+'，'+procedure(a.status)[1])).join('') || '沒有已到日期的紀錄。'}
-    ${t.dates.length || t.first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+t.dates.map(meeting).join('')+(t.first?briefEntry(t.first,'預排日期，等會後再確認'):''):''}</section>
+    ${first?'<h3>同議題的預排</h3><p>會議可能討論其他案子。要確認哪一案排進去了，請點開預報查案名。</p>'+briefEntry(first,'預排日期，等會後再確認'):''}</section>
     <section><h2>新聞怎麼報？</h2><p>近 7 天標題提到相同關鍵字，未必在報導這幾個案子。點標題讀原文。</p>
     <p class="note">只收錄可追溯原始出處的新聞。具有中國官方或中資背景，或高度依賴中國市場或中國補貼的媒體，不予收錄。</p>
     ${t.articles.map(a=>`<div class="entry"><small>${a.date}，${esc(a.name)}</small>${namedSource(a.title,a.url,"新聞原文")}</div>`).join('') || (b.sources.some(s=>s.ok) ? '<p>這次讀到的標題沒有配對到這個議題。</p>' : '<p>新聞來源暫時無法讀取，無法確認有沒有相關報導。</p>')}</section></div>

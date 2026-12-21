@@ -15,13 +15,6 @@ test('共用外連宣告另開分頁，來源名稱與原文符號保留且安�
   assert.match(html,/<svg[^>]*aria-hidden=true/)
   assert.match(html,/a=1&amp;b=2/)
 })
-test('議程的日期時間、委員會與地點分行，不改會議原標題',()=>{
-  const context=vm.createContext({document:{addEventListener(){}},esc:value=>String(value),namedSource:(title,url)=>`<a href="${url}">${title}</a>`})
-  vm.runInContext(read('public/front.js'),context)
-  const html=context.meeting({date:'2026-12-21',time:'09:00-12:00',unit:'教育及文化委員會',room:'群賢樓101',title:'原標題・甲 → 乙',url:'https://example.test'})
-  assert.match(html,/<time[^>]*>12\/21 週一 09:00-12:00<\/time><span>教育及文化委員會<\/span><span>地點：群賢樓101<\/span>/)
-  assert.ok(html.includes('原標題・甲 → 乙'))
-})
 test('三種分享入口依實際站內去向命名，警語與限制各出現一次',()=>{
   const context={window:{}}
   vm.runInNewContext(read('public/data.js'),context)

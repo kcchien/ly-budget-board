@@ -108,5 +108,3 @@ main.wrap {padding-top:0}
 }
 
 .pick > span {min-width:0}
-.meeting-meta {display:grid;gap:.15rem;font-size:.94rem;color:#514e47}
-.entry .meeting-meta span {font:inherit;color:inherit}

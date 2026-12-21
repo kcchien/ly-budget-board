@@ -145,7 +145,7 @@ test('圖卡是可解碼 1200 × 630 PNG，完整換行且不帶長案名片段'
   assert.deepEqual(wrapText('完整案名不截斷',3),['完整案','名不截','斷'])
 })
 const backup=makeShareBundle(agenda,{check:{differences:[]}})
-const backupInfo={format:1,at,hashes:Object.fromEntries(await Promise.all(Object.entries(backup).map(async([key,raw])=>[key,await checksum(raw)])))}
+const backupInfo={format:1,shards:24,at,hashes:Object.fromEntries(await Promise.all(Object.entries(backup).map(async([key,raw])=>[key,await checksum(raw)])))}
 function environment(extra={}) {
   const assets={
     '/share-catalog.json':JSON.stringify(catalog),'/agenda.json':JSON.stringify(agenda),

@@ -1,7 +1,7 @@
 import {indexKey,snapshotKey,nextRun,grace,checksum} from './publication.mjs'
 
-// 每日正常發布至多 10 次，新增 320 次 KV 寫入；不為每一案建立 KV 項目。
-export const shareShardCount=32
+// 每日正常發布至多 10 次，新增 240 次 KV 寫入；不為每一案建立 KV 項目。
+export const shareShardCount=24
 export const shareShardLimit=512*1024
 export const shareShardNames=Array.from({length:shareShardCount},(_,i)=>'share-'+i.toString(16).padStart(2,'0'))
 export function shareShardName(id) {
@@ -26,7 +26,7 @@ export function makeShareBundle(agenda,status) {
     return [key,raw]
   }))
 }
-const validManifest=info=>info?.format===1 && shareShardNames.every(key=>/^[a-f0-9]{64}$/.test(info.hashes?.[key]))
+export const validShareManifest=info=>info?.format===1 && info.shards===shareShardCount && shareShardNames.every(key=>/^[a-f0-9]{64}$/.test(info.hashes?.[key]))
 const failure=()=>new Response('分享資料暫時無法取得，請稍後重試。',{status:503,headers:{'Cache-Control':'no-store'}})
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}
 export async function serveShareShard(env,key,origin) {
@@ -44,7 +44,7 @@ export async function serveShareShard(env,key,origin) {
     }
     const state=await env.SUBS.get(indexKey,'json')
     for(const version of [state?.current,state?.previous]) {
-      if(!validManifest(version?.share)) continue
+      if(!validShareManifest(version?.share)) continue
       const body=await env.SUBS.get(snapshotKey(version.id,key),'stream')
       if(!body) continue
       const result={...headers,'X-Snapshot':version.id,'X-Share-SHA256':version.share.hashes[key]}
@@ -80,7 +80,7 @@ async function backupShareShard(env,key,origin) {
   const manifest=await env.ASSETS.fetch(new Request(new URL('/share-backup/index.json',origin)))
   if(!manifest.ok) return failure()
   const info=await manifest.json()
-  if(!validManifest(info) || !Number.isFinite(Date.parse(info.at)) || Date.parse(info.at)>Date.now()) return failure()
+  if(!validShareManifest(info) || !Number.isFinite(Date.parse(info.at)) || Date.parse(info.at)>Date.now()) return failure()
   const source=await env.ASSETS.fetch(new Request(new URL('/share-backup/'+key+'.json',origin)))
   if(!source.ok || !source.headers.get('Content-Type')?.includes('json')) return failure()
   return new Response(source.body,{headers:{...headers,'X-Snapshot':'backup:'+info.at,'X-Share-SHA256':info.hashes[key],'X-Share-Backup':'1','X-Agenda-Stale':'1'}})

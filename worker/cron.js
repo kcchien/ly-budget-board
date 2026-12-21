@@ -1,4 +1,4 @@
-import {makeShareBundle,shareShardNames} from '../scripts/share-snapshot.mjs'
+import {makeShareBundle,shareShardNames,shareShardCount,validShareManifest} from '../scripts/share-snapshot.mjs'
 import {makeRSSBundle,rssVariants} from '../scripts/rss.mjs'
 import {SourceError} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
@@ -88,7 +88,7 @@ export async function publish(db,state,data,now) {
     rss[key]=await checksum(xml)
     await db.put(snapshotKey(id,key),xml)
   }
-  const share={format:1,hashes:{}}
+  const share={format:1,shards:shareShardCount,hashes:{}}
   for(const [key,raw] of Object.entries(shareBundle)) {
     share.hashes[key]=await checksum(raw)
     await db.put(snapshotKey(id,key),raw)
@@ -103,6 +103,7 @@ export async function publish(db,state,data,now) {
 }
 
 export async function verify(site,version,request=fetch) {
+  // Free 每次最多 50 次外部子請求：三份資料 + 18 RSS + 24 分享 = 45，含通知 46。
   // 分類增加後仍須在下一輪兩分鐘觸發前結束，保留狀態寫入與通知時間。
   const deadline=AbortSignal.timeout(90000)
   const read=url=>{
@@ -159,7 +160,7 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
     const verifyOnly = cur && !cur.verified && now-Date.parse(cur.at)>=120000
     const daily=at.slice(11,16)==='21:48'
     // 舊版缺 RSS、分享分片、事件焦點或逐場核對資料時重算一次，合法空清單不重跑。
-    if (verifyOnly || !cur?.rss || !cur.share || !cur.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
+    if (verifyOnly || !cur?.rss || !validShareManifest(cur.share) || !cur.meetingKeys || cur.focusCount==null || cur.sources>newsSourceCount || now.getTime()>=nextRun(cur.at)) {
       state.attemptedAt=at
       state.trigger=event.cron
       try {
@@ -209,7 +210,7 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
     }
     // 議案、排審、焦點、RSS 與分享分片全部寫好才切換。前一版留給讀取與還原。
     await db.put(indexKey,JSON.stringify(state))
-    if (discard) for (const name of [...feeds,...(discard.rss?rssVariants.map(v=>v.key):[]),...(discard.share?shareShardNames:[])])
+    if (discard) for (const name of [...feeds,...(discard.rss?rssVariants.map(v=>v.key):[]),...Object.keys(discard.share?.hashes || {}).filter(key=>/^share-[0-9a-f]{2}$/.test(key))])
       await db.delete(snapshotKey(discard.id,name))
   }
   return state

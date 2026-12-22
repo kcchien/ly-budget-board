@@ -23,3 +23,5 @@
 
 .share-entry {margin-block:1rem}
 #share-tools {scroll-margin-top:1rem}
+.share-review{border-top:1px solid;padding:1rem 0;overflow-wrap:anywhere}
+.share-review h2{font-size:1.2rem}.share-review dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem 1rem}.share-review dd{margin:0}

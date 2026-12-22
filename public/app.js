@@ -143,7 +143,7 @@ document.addEventListener('click', (e) => {
     )
 })
 /* progress */
-const STAGES = ['立委問、官員答', '逐案討論', '初審完，等協商', '送院會決定']
+const STAGES = globalThis.CommitteeReview.stages
 function progress(idx) {
   const known = Number.isInteger(idx) && idx >= 0 && idx < STAGES.length
   return `<div class="progress" role="img" aria-label="審查階段：${known ? STAGES[idx] : '未確認審查階段'}">${STAGES.map((s, i) => `<div class="seg ${known && i < idx ? 'done' : known && i === idx ? 'now' : ''}">${known && i < idx ? check : known && i === idx ? dotSvg : ''}</div>`).join('')}</div><div class="seg-labels">${STAGES.map((s) => `<span>${s}</span>`).join('')}</div>`
@@ -152,7 +152,7 @@ function progress(idx) {
 $('#homeCommittees').innerHTML = B.committees
   .map(
     (c) =>
-      `<button class="home-comm" data-committee="${c.slug}"><span class="hc-top"><span class="hc-name">${c.short}</span><span class="hc-status">${c.status}</span></span>${progress(c.stageIdx)}</button>`,
+      `<button class="home-comm" data-committee="${c.slug}"><span class="hc-top"><span class="hc-name">${c.short}</span></span>${committeeSummary(c)}</button>`,
   )
   .join('')
 /* board */
@@ -297,19 +297,19 @@ $('#drawer').addEventListener('close', () => {
 })
 /* committees */
 const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
+function committeeSummary(c) {
+  const summary = globalThis.CommitteeReview.summary(c,globalThis.CommitteeReview.today())
+  return `<span class="hc-status">${esc(summary.state)}</span><span class="committee-summary">${summary.records.map(r=>`<span><b>${esc(r.agency)}</b><span>${esc(r.label)}</span><small>${esc(r.scope)}</small></span>`).join('')}</span>${summary.records.every(r=>r.stage===null)?progress(null):''}<small class="summary-scope">${esc(summary.warning)}</small>`
+}
 function agencyReviewList(c) {
   return `<section class="agency-reviews"><h4>各機關的預算審到哪了？</h4><p class="note review-context"><span>僅列部分機關，未列出的進度待查。</span><span>整理日期 <time datetime="${esc(B.committeeReviewedAt)}">${esc(B.committeeReviewedAt)}</time></span></p>${c.progress.map(([agency,,date,id,review])=>{
-    const scheduled = review?.kind === 'scheduled'
-    const day = '2026-' + date.replace('/','-')
-    const stage = !scheduled && Number.isInteger(review?.stage) && review.stage >= 0 && review.stage < STAGES.length ? review.stage : null
-    const label = scheduled ? (day < calendarDay() ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : STAGES[stage]
-    const url = review?.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent('115/'+date))
+    const {scheduled,day,stage,label,url} = globalThis.CommitteeReview.record([agency,null,date,id,review],calendarDay())
     return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div></dl>${progress(stage)}${stage === null ? '<p class="note">未確認審查階段</p>' : ''}<dl class="review-fields"><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
   }).join('')}</section>`
 }
 let SCHEDULE = null
 const meetingList = 'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135'
-const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})
+const calendarDay = () => globalThis.CommitteeReview.today()
 // 預覽站保留正式站 API 原文，另取部署時核對的議程，首頁與委員會共用。
 const previewCalendar = location.hostname.endsWith('.ly-budget-board.pages.dev')
   ? fetch('/calendar.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)

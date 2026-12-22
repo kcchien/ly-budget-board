@@ -138,11 +138,20 @@ export async function renderSharePNG(model,glyphs) {
   const title=shareHeading(model.kind,model.heading,model.category)
   const titleLength=Array.from(title).length
   wrapText(title,titleLength>20?Math.ceil(titleLength/2):20).forEach((line,i)=>text(line,48,122+i*60,54))
-  text(model.identity,48,260,28)
-  const stateLines=wrapText(model.state,26)
-  const state=stateLines.length<=3?stateLines:['來源列有程序紀錄，請開啟原文核對']
-  state.forEach((line,i)=>text(line,48,304+i*50,42))
-  if (state.length<=2 && model.cardNote) text(Array.from(model.cardNote).length<=38?model.cardNote:'請開啟卡片，核對程序與原始文件。',48,420,28)
+  if(model.review) {
+    text(model.review.state,48,248,28)
+    // 每筆保留機關與階段；精確預算範圍與原件留在分享頁，圖卡明示限制。
+    const lines=model.review.records.flatMap(r=>wrapText(r.agency+'：'+r.label,38))
+    if(lines.length<=4) lines.forEach((line,i)=>text(line,48,290+i*34,28))
+    else text('機關名稱較長，請開啟分享頁逐項核對',48,290,28)
+    text('僅限所列機關及預算範圍，完整範圍與來源見分享頁',48,432,28)
+  } else {
+    text(model.identity,48,260,28)
+    const stateLines=wrapText(model.state,26)
+    const state=stateLines.length<=3?stateLines:['來源列有程序紀錄，請開啟原文核對']
+    state.forEach((line,i)=>text(line,48,304+i*50,42))
+    if (state.length<=2 && model.cardNote) text(Array.from(model.cardNote).length<=38?model.cardNote:'請開啟卡片，核對程序與原始文件。',48,420,28)
+  }
   text('資料日期 '+model.date,48,486,32)
   wrapText(model.warning,34).forEach((line,i)=>text(line,48,534+i*38,32))
   // 三色索引只需 2 位元；壓縮資料量減為四分之一，解碼後像素不變。

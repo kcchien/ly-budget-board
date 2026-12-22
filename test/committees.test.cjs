@@ -4,6 +4,8 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const context = {window:{}}
 vm.runInNewContext(fs.readFileSync('public/data.js','utf8'),context)
+vm.runInNewContext(fs.readFileSync('public/committee-review.js','utf8'),context)
+const CommitteeReview = context.CommitteeReview
 const B = context.window.BOARD
 const app = fs.readFileSync('public/app.js','utf8')
 const stages = app.slice(app.indexOf('const STAGES'),app.indexOf('/* home committees */'))
@@ -16,7 +18,7 @@ test('席次圖例保留完整黨名與人數並以同一組換行',()=>{
 })
 function render(rows,day='2026-12-21') {
   return vm.runInNewContext(stages+'\n'+review+'\nagencyReviewList({progress:rows})',{
-    rows,B,calendarDay:()=>day,esc:s=>String(s).replaceAll('<','&lt;'),
+    rows,B,CommitteeReview,calendarDay:()=>day,esc:s=>String(s).replaceAll('<','&lt;'),
     check:'✓',dotSvg:'●',link:(label,url)=>`<a href="${url}">${label}</a>`
   })
 }
@@ -158,7 +160,7 @@ function renderViews(c) {
   const listCode=app.slice(app.indexOf('function renderCommittees()'),app.indexOf('function backToBill()'))
   const drawerCode=app.slice(app.indexOf('function committeeDrawer('),app.indexOf("$('#drawer').addEventListener('close'",app.indexOf('function committeeDrawer(')))
   vm.runInNewContext(stages+'\n'+review+'\n'+listCode+'\n'+drawerCode+'\nrenderCommittees();committeeDrawer(c)',{
-    c,B:{...B,committees:[c]},MEMBERS:JSON.parse(fs.readFileSync('public/members.json','utf8')),
+    c,CommitteeReview,B:{...B,committees:[c]},MEMBERS:JSON.parse(fs.readFileSync('public/members.json','utf8')),
     $:s=>els[s],openDrawer:html=>{drawer=html},backToBill:()=>'',stamp:()=>'',ICONS:{},bookmark:'',
     conveners:()=>'',partyBar:()=>'',memberName:n=>n,ccwBadge:()=>'',ccwLegend:()=>'',applyMemberFilter:()=>{},renderSubs:()=>{},
     calendarNote:()=>'',scheduleHtml:()=>'<h3>開會預報</h3>',calendarDay:()=> '2026-12-21',

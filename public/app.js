@@ -298,7 +298,7 @@ $('#drawer').addEventListener('close', () => {
 /* committees */
 const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-6-4-6 4z"/></svg>'
 function committeeSummary(c) {
-  const summary = globalThis.CommitteeReview.summary(c,B.committeeReviewedAt)
+  const summary = globalThis.CommitteeReview.summary(c,globalThis.CommitteeReview.today())
   return `<span class="hc-status">${esc(summary.state)}</span><span class="committee-summary">${summary.records.map(r=>`<span><b>${esc(r.agency)}</b><span>${esc(r.label)}</span><small>${esc(r.scope)}</small></span>`).join('')}</span>${summary.records.every(r=>r.stage===null)?progress(null):''}<small class="summary-scope">${esc(summary.warning)}</small>`
 }
 function agencyReviewList(c) {
@@ -309,7 +309,7 @@ function agencyReviewList(c) {
 }
 let SCHEDULE = null
 const meetingList = 'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135'
-const calendarDay = () => new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'})
+const calendarDay = () => globalThis.CommitteeReview.today()
 // 預覽站保留正式站 API 原文，另取部署時核對的議程，首頁與委員會共用。
 const previewCalendar = location.hostname.endsWith('.ly-budget-board.pages.dev')
   ? fetch('/calendar.json',{signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)

@@ -54,6 +54,7 @@ for(const width of [320,390,1280])for(const big of [false,true]) {
   await page.getByRole('button',{name:'重試分享'}).click();await page.locator('[data-copy]').waitFor()
   await page.goto(base+'/share/agenda/203110157390000')
   await page.locator('.share-full-title summary').waitFor()
+  await page.locator('[data-native]').waitFor()
   await page.evaluate(big=>document.documentElement.classList.toggle('big',big),big)
   assert.equal(await page.locator('.share-entry').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),true)
   assert.equal(await page.locator('.share-full-title').evaluate(el=>el.open),false)

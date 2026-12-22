@@ -27,7 +27,7 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
   const row=(kind==='board'?catalog.bills:catalog.committees).find(row=>row.slug===id)
   if (!row) return null
   const date=day(kind==='board'?catalog.asOf:(catalog.committeeReviewedAt || catalog.reviewedAt))
-  const review=kind==='committees'?globalThis.CommitteeReview.summary(row,date):null
+  const review=kind==='committees'?globalThis.CommitteeReview.summary(row,globalThis.CommitteeReview.today(now)):null
   let cardNote=kind==='board'?'同案號可能含多筆預算，須分開核對。':'排入議程不代表已議決，請查會後紀錄。'
   if(kind==='board' && id.endsWith('-general') && row.deadline && date) {
     const vote=row.dates?.find(([,label])=>label.startsWith('三讀'))?.[0]
@@ -46,8 +46,9 @@ export function shareModel(target,catalog,agenda,now=Date.now(),stale=false,comp
 export function shareLinks(model,origin) {
   const url=origin+model.path
   // 分享網址只使用本站 origin 與固定路徑，不帶入關注清單。
-  const details=model.review?'\n'+model.review.records.map(r=>[r.agency+'：'+r.label,'適用範圍：'+r.scope,r.dateLabel+'：'+r.day,r.note || r.agenda,'來源：'+r.source+' '+r.url].filter(Boolean).join('\n')).join('\n\n'):''
-  const text='國會進行式｜'+model.heading+'\n'+model.identity+'\n'+model.state+'（'+model.date+'）\n'+model.cardNote+'\n'+model.warning+details
+  const text=model.review
+    ? ['國會進行式｜'+model.heading,'資料日期 '+model.date,...model.review.records.map(globalThis.CommitteeReview.compact),'僅列部分預算，完整範圍與原件見分享頁。'].join('\n')
+    : '國會進行式｜'+model.heading+'\n'+model.identity+'\n'+model.state+'（'+model.date+'）\n'+model.cardNote+'\n'+model.warning
   return {url,text,
     threads:'https://www.threads.com/intent/post?'+new URLSearchParams({text,url}),
     line:'https://social-plugins.line.me/lineit/share?'+new URLSearchParams({url,text})}
@@ -57,7 +58,7 @@ export function sharePage(model,origin) {
   const longTitle=Array.from(model.title).length>80
   const title=longTitle?`<span>${e(model.category)}</span>${model.billNo?`<span class="share-case-number">案號 ${e(model.billNo)}</span>`:''}`:e(model.title)
   const fullTitle=longTitle?`<details class="share-full-title"><summary>${model.kind==='committees'?'完整委員會名稱':model.kind==='board'?'完整預算名稱':'完整案名'}</summary><p>${e(model.title)}</p></details>`:''
-  const scopeDescription=model.review?model.review.warning+' '+model.review.records.map(r=>r.agency+'：'+r.label+'（'+r.scope+'）').join('；'):model.warning
+  const scopeDescription=model.review?model.review.warning+' '+model.review.records.map(globalThis.CommitteeReview.compact).join('；'):model.warning
   const fields=[...(longTitle?[]:[['類別',model.category],['案號',model.billNo]]),['會期',model.session]].filter(field=>field[1])
   const identity=fields.length?`<dl class="share-identity">${fields.map(([label,value])=>`<div><dt>${label}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`:''
   // 畫面合併時效與個案限制；模型、複製文字及圖卡不變。
@@ -70,6 +71,6 @@ export function sharePage(model,origin) {
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-<meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="國會進行式"><meta property="og:title" content="${e(model.title)}"><meta property="og:description" content="${e(model.state+'（'+model.date+'）。'+scopeDescription)}"><meta property="og:url" content="${e(links.url)}"><meta property="og:image" content="${e(image)}"><meta property="og:image:secure_url" content="${e(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(model.heading+'。'+model.state+'。'+model.date+'。'+model.warning)}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/share.css"></head>
+<meta property="og:type" content="article"><meta property="og:locale" content="zh_TW"><meta property="og:site_name" content="國會進行式"><meta property="og:title" content="${e(model.title)}"><meta property="og:description" content="${e(model.state+'（'+model.date+'）。'+scopeDescription)}"><meta property="og:url" content="${e(links.url)}"><meta property="og:image" content="${e(image)}"><meta property="og:image:secure_url" content="${e(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${e(model.heading+'。'+model.state+'。'+model.date+'。'+(model.review?scopeDescription:model.warning))}"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/share.css"></head>
 <body><main class="wrap share-page"><header class="share-header"><p class="kicker">國會進行式</p><p>公開分享</p><h1>${title}</h1></header><div class="actions share-entry"><a class="share-primary" href="/${model.hash}">${({agenda:'議案詳情',board:'預算詳情',committees:'委員會詳情'})[model.kind]}</a><a class="share-primary" href="#share-tools">分享</a></div>${fullTitle}${identity}<p><strong>${e(model.state)}</strong></p><p>資料日期 ${e(model.date)}。${e(warning)}</p><p>${e(model.description)}</p>${model.review?`<section aria-label="所列機關進度">${model.review.records.map(r=>`<article class="share-review"><h2>${e(r.agency)}</h2><dl><dt>進度</dt><dd>${e(r.label)}</dd><dt>適用範圍</dt><dd>${e(r.scope)}</dd><dt>${e(r.dateLabel)}</dt><dd>${e(r.day)}</dd><dt>來源</dt><dd><a href="${e(r.url)}">${e(r.source)}</a></dd></dl><p>${e(r.note || r.agenda)}</p></article>`).join('')}</section>`:''}<section id="share-tools" tabindex="-1" data-share-summary data-share-panel data-share-kind="${model.kind}" data-share-id="${model.id}" aria-label="分享這張卡片"></section><noscript><p>請複製瀏覽器網址分享，或<a href="${e(image)}" download>開啟 PNG 圖卡</a>。</p></noscript></main><script type="module" src="/share.js"></script></body></html>`
 }

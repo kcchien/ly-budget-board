@@ -1,6 +1,7 @@
+import '../public/committee-review.js'
 import {shareHeading} from './share-heading.mjs'
 // 40 × 48、單色 Noto Sans CJK TC 字形。來源與授權見 public/share-font-license.txt。
-// 每個字形以四個像素的遮罩套色；固定五種字級的取樣表共用且有界。
+// 每個字形以四個像素的遮罩套色；固定六種字級的取樣表共用且有界。
 const paintTables=new Map()
 function paintTable(size) {
   if(paintTables.has(size)) return paintTables.get(size)
@@ -23,7 +24,7 @@ function paintTable(size) {
   return table
 }
 // 固定取樣表於執行個體初始化時建立，不在每張圖卡重算。
-for(const size of [36,54,28,42,32]) paintTable(size)
+for(const size of [36,54,28,42,32,24]) paintTable(size)
 
 // 固定 Huffman 碼只編連續同色位元組，不搜尋整張圖的重複字串。
 // 工作量與固定 1200 × 630 畫布成正比，避免通用壓縮器的請求端成本。
@@ -135,16 +136,15 @@ export async function renderSharePNG(model,glyphs) {
   }
   text('國會進行式｜一起查原文',48,22,36)
   // 和分享文字共用完整標題規則，議案不借用預算卡的後備名稱。
-  const title=shareHeading(model.kind,model.heading,model.category)
+  const heading=shareHeading(model.kind,model.heading,model.category)
+  const title=model.review && Array.from(heading).length>20?'委員會｜完整名稱請見分享頁':heading
   const titleLength=Array.from(title).length
   wrapText(title,titleLength>20?Math.ceil(titleLength/2):20).forEach((line,i)=>text(line,48,122+i*60,54))
   if(model.review) {
-    text(model.review.state,48,248,28)
-    // 每筆保留機關與階段；精確預算範圍與原件留在分享頁，圖卡明示限制。
-    const lines=model.review.records.flatMap(r=>wrapText(r.agency+'：'+r.label,38))
-    if(lines.length<=4) lines.forEach((line,i)=>text(line,48,290+i*34,28))
-    else text('機關名稱較長，請開啟分享頁逐項核對',48,290,28)
-    text('僅限所列機關及預算範圍，完整範圍與來源見分享頁',48,432,28)
+    text(model.review.state,48,208,28)
+    const lines=model.review.records.flatMap((r,index)=>wrapText(globalThis.CommitteeReview.compact(r,index),45))
+    if(lines.length<=7) lines.forEach((line,i)=>text(line,48,250+i*30,24))
+    else text('機關範圍較長，分項階段與原件請見分享頁',48,290,28)
   } else {
     text(model.identity,48,260,28)
     const stateLines=wrapText(model.state,26)

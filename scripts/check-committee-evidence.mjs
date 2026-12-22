@@ -15,7 +15,7 @@ for(const width of [320,390,1280]) for(const big of [false,true]) {
   await page.goto(base+'/#board')
   await page.locator('#homeCommittees .home-comm').first().waitFor({state:'attached'})
   await page.evaluate(big=>document.documentElement.classList.toggle('big',big),big)
-  const committees=await page.evaluate(()=>window.BOARD.committees.map(c=>({slug:c.slug,...CommitteeReview.summary(c,window.BOARD.committeeReviewedAt)})))
+  const committees=await page.evaluate(()=>window.BOARD.committees.map(c=>({slug:c.slug,...CommitteeReview.summary(c,CommitteeReview.today())})))
   await page.locator('#chartToggle').count().then(async n=>{if(n) await page.locator('#chartToggle').click()})
   // 圖表區由既有收支圖表按鈕展開。
   if(!await page.locator('#homeCommittees').isVisible()) await page.getByRole('button',{name:'看收支圖表'}).click()
@@ -39,9 +39,12 @@ for(const width of [320,390,1280]) for(const big of [false,true]) {
     const body=await page.locator('main').innerText()
     const data=await (await page.request.get(base+'/share/committees/'+c.slug+'/data.json')).json()
     for(const r of c.records) for(const value of [r.agency,r.label,r.scope,r.note || r.agenda,r.url]) {
-      assert.ok(data.text.includes(value),value)
+      if(![r.note || r.agenda,r.url].includes(value)) assert.ok(data.text.includes(value),value)
       if(value!==r.url) assert.ok(body.includes(value),value)
     }
+    assert.ok(data.text.length<=250)
+    assert.doesNotMatch(data.text,/https?:/)
+    for(const platform of ['threads','line']) {const link=new URL(data[platform]);assert.equal(link.searchParams.get('text'),data.text);assert.equal(link.searchParams.get('url'),data.url);assert.ok(data[platform].length<2100)}
     await page.locator('[data-copy-text]').focus();await page.keyboard.press('Enter')
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),data.text+'\n'+data.url)
     const decoded=await page.evaluate(async()=>{

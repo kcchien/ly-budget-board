@@ -29,6 +29,10 @@ function budgetTiming(bill, checked) {
     ? days === 0 ? '期限當天三讀' : (days > 0 ? '晚 ' : '提前 ') + Math.abs(days) + ' 天三讀'
     : days > 0 ? '已逾期 ' + days + ' 天' : days === 0 ? '今天到期' : '距期限 ' + -days + ' 天'}
 }
+// 僅統一自由文字搜尋的比對字串，輸入與官方原文仍保留原字。
+function issueSearchText(text) {
+  return text.toLowerCase().replace(/臺/g, '台')
+}
 function prepareIssues(data, board, review) {
   const asOf = new Date(data.at).toLocaleDateString('sv-SE', {timeZone:'Asia/Taipei'})
   const budgets = new Map(board.bills.filter(b => b.slug.endsWith('-general') && b.deadline).map(b => [b.billNo,b]))
@@ -53,8 +57,8 @@ function prepareIssues(data, board, review) {
       if (!ages.has(a.group)) ages.set(a.group, [])
       ages.get(a.group).push(a.age)
     }
-    a.search = [a.title,a.id,a.type,a.org,...a.proposers,...a.units,a.latest,a.room,a.status,verified?.label,...(verified?.tags || []),a.listing?.status,
-      a.type === '法律案' ? '法案' : '',a.type.includes('算') ? '預算' : '',...reviewContacts(a,board.committees).flatMap(c => c.conveners.map(([name])=>name))].join(' ').replace(/\s/g,'').toLowerCase()
+    a.search = issueSearchText([a.title,a.id,a.type,a.org,...a.proposers,...a.units,a.latest,a.room,a.status,verified?.label,...(verified?.tags || []),a.listing?.status,
+      a.type === '法律案' ? '法案' : '',a.type.includes('算') ? '預算' : '',...reviewContacts(a,board.committees).flatMap(c => c.conveners.map(([name])=>name))].join(' ').replace(/\s/g,''))
   }
   const medians = new Map()
   for (const [key, values] of ages) {
@@ -142,7 +146,7 @@ function issueCard(a) {
   </article>`
 }
 function renderIssues() {
-  const q = $('#findIssue').value.toLowerCase().trim().split(/\s+/)
+  const q = issueSearchText($('#findIssue').value).trim().split(/\s+/)
   const type = $('#issueType').value
   const session = $('#issueSession').value
   const stage = $('#issueStage').value

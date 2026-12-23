@@ -24,7 +24,9 @@ for(const width of [320,390,1280]) for(const big of [false,true]) {
     const button=page.locator('#homeCommittees [data-committee="'+c.slug+'"]')
     const text=await button.innerText()
     for(const r of c.records) for(const value of [r.agency,r.label,r.scope]) assert.ok(text.includes(value))
-    if(c.slug==='finance') {assert.equal(await button.locator('.seg.now,.seg.done').count(),0);assert.equal(await button.locator('.seg').count(),4)}
+    // 看板摘要只在全部階段待查時畫一條空進度條，其他情況不畫。
+    assert.equal(await button.locator('.seg.now,.seg.done').count(),0)
+    assert.equal(await button.locator('.seg').count(),c.records.every(r=>r.stage===null)?4:0)
   }
   await page.locator('#homeCommittees').screenshot({path:`${out}/board-summary-${width}${big?'-big':''}.png`})
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)

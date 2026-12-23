@@ -111,18 +111,11 @@ test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=
   assert.match(html,/<div class="committee-seats"><b>全體委員 1 人<\/b>/)
   assert.doesNotMatch(html,/查看所有委員|→/)
 })
-test('八筆預報只列已核對的排定事項，不引用舊摘要或未證實結果',()=>{
+test('仍無會後結果的預報只列已核對的排定事項，不引用舊摘要或未證實結果',()=>{
   const scheduled=B.committees.flatMap(c=>c.progress).filter(r=>r[4]?.kind==='scheduled')
-  assert.equal(scheduled.length,8)
+  assert.equal(scheduled.length,1)
   const scopes={
-    '國安局':'國家安全局收支公開及機密預算',
-    '金管會附屬單位':'中央存款保險公司、金融監督管理基金、保險業務發展基金預算',
-    '賦稅署、各區國稅局':'賦稅署及所列各區國稅局歲出預算',
-    '土地銀行':'臺灣土地銀行營業預算',
-    '文化部':'文化部及所屬、一般性補助款、所列基金與行政法人預算',
-    '氣象署、觀光署':'中央氣象署、觀光署及所屬、觀光署一般性補助款與觀光發展基金預算',
-    '法務部':'法務部及所屬、矯正機關作業基金、毒品防制基金與所列財團法人預算',
-    '環境部':'環境部公務及非營業基金、一般性補助款與所列財團法人預算'
+    '國安局':'國家安全局收支公開及機密預算'
   }
   for (const row of scheduled) {
     const [,oldSummary,,,review]=row
@@ -151,7 +144,7 @@ test('預報隔離舊結果文字，未知及過去預報的狀態各只說一�
 })
 test('資料範圍與整理日期分行，不以間隔點排版',()=>{
   const html=render([])
-  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-21">2026-12-21<\/time>/)
+  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-23">2026-12-23<\/time>/)
   assert.doesNotMatch(html,/[・·｜]/)
 })
 function renderViews(c) {

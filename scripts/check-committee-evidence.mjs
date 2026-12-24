@@ -41,9 +41,11 @@ for(const width of [320,390,1280]) for(const big of [false,true]) {
     const body=await page.locator('main').innerText()
     const data=await (await page.request.get(base+'/share/committees/'+c.slug+'/data.json')).json()
     for(const r of c.records) for(const value of [r.agency,r.label,r.scope,r.note || r.agenda,r.url]) {
-      if(![r.note || r.agenda,r.url].includes(value)) assert.ok(data.text.includes(value),value)
       if(value!==r.url) assert.ok(body.includes(value),value)
     }
+    // 分享文字放不下全部時，每筆不是整筆列出，就是計入「另有 N 筆」。
+    const shown=c.records.filter(r=>[r.agency,r.label,r.scope].every(value=>data.text.includes(value))).length
+    assert.ok(shown>0 && (shown===c.records.length || data.text.includes('另有 '+(c.records.length-shown)+' 筆')),data.text)
     assert.ok(data.text.length<=250)
     assert.doesNotMatch(data.text,/https?:/)
     for(const platform of ['threads','line']) {const link=new URL(data[platform]);assert.equal(link.searchParams.get('text'),data.text);assert.equal(link.searchParams.get('url'),data.url);assert.ok(data[platform].length<2100)}

@@ -142,9 +142,9 @@ export async function renderSharePNG(model,glyphs) {
   wrapText(title,titleLength>20?Math.ceil(titleLength/2):20).forEach((line,i)=>text(line,48,122+i*60,54))
   if(model.review) {
     text(model.review.state,48,208,28)
-    const lines=model.review.records.flatMap((r,index)=>wrapText(globalThis.CommitteeReview.compact(r,index),45))
-    if(lines.length<=7) lines.forEach((line,i)=>text(line,48,250+i*30,24))
-    else text('機關範圍較長，分項階段與原件請見分享頁',48,290,28)
+    const wrapped=rows=>rows.flatMap(row=>wrapText(row,45))
+    const lines=wrapped(globalThis.CommitteeReview.fit(model.review.records,rows=>wrapped(rows).length<=7))
+    lines.forEach((line,i)=>text(line,48,250+i*30,24))
   } else {
     text(model.identity,48,260,28)
     const stateLines=wrapText(model.state,26)

@@ -8,14 +8,17 @@
     // 沿用 2026 年這批核對紀錄；完整日期可明確表示跨年會議。
     const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : '2026-' + date.replace('/', '-')
     const stage = !scheduled && Number.isInteger(review.stage) && review.stage >= 0 && review.stage < stages.length ? review.stage : null
-    return {agency, date, day, scheduled, stage,
-      sourceKind: review.source ? '議事錄' : id.startsWith('https:') ? '新聞報導' : '議程',
+    // 官方完整會議影片不是新聞，日期也是會議日期。
+    const video = !review.source && id.startsWith('https://ivod.ly.gov.tw/')
+    const news = !review.source && !video && id.startsWith('https:')
+    return {agency, date, day, scheduled, stage, refs: Array.from(review.refs || [], ref => Array.from(ref)),
+      sourceKind: review.source ? '議事錄' : video ? '議事影片' : news ? '新聞報導' : '議程',
       label: scheduled ? (day < today ? '預定，結果待查' : '預定') : stage === null ? '階段待查' : stages[stage],
       scope: review.scope || '該次所列預算範圍',
       note: scheduled ? '' : review.note || '', agenda: scheduled ? review.agenda || '' : '',
       url: review.source || (id.startsWith('https:') ? id : 'https://ppg.ly.gov.tw/ppg/sittings/'+id+'/details?meetingDate='+encodeURIComponent((Number(day.slice(0,4))-1911)+'/'+day.slice(5).replace('-','/'))),
-      source: review.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:') ? '新聞報導' : '立法院議程',
-      dateLabel: id.startsWith('https:') ? '報導日期' : '會議日期'}
+      source: review.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : video ? '立法院議事影片' : news ? '新聞報導' : '立法院議程',
+      dateLabel: news ? '報導日期' : '會議日期'}
   }
   function summary(committee, today) {
     const records = Array.from(committee.progress || [], row => record(row, today))
@@ -28,5 +31,12 @@
     const value=r.agency+'（'+r.scope+'；'+r.sourceKind+' '+r.day+'）：'+r.label
     return Array.from(value).length<=100 ? value : '第 '+(index+1)+' 筆機關範圍較長，階段與原件請見分享頁（'+r.sourceKind+' '+r.day+'）'
   }
-  root.CommitteeReview = {stages, warning, today, record, summary, compact}
+  // 依序放入整筆紀錄，放不下的只報筆數；全委員會結論排在最前，因此會先保留。
+  function fit(records, fits) {
+    const lines=records.map(compact), rest=n=>n<lines.length?['另有 '+(lines.length-n)+' 筆，見分享頁']:[]
+    let n=lines.length
+    while(n>0 && !fits([...lines.slice(0,n),...rest(n)])) n--
+    return [...lines.slice(0,n),...rest(n)]
+  }
+  root.CommitteeReview = {stages, warning, today, record, summary, compact, fit}
 })(globalThis)

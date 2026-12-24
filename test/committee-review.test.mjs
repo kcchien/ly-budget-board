@@ -67,6 +67,24 @@ test('新聞範圍與歸屬保留於短摘要，平台只帶單一本站連結',
   }
 })
 
+test('官方會議影片不標成新聞，詳情與分享頁都附佐證連結',()=>{
+  const video='https://ivod.ly.gov.tw/Play/Full/1M/17937'
+  const progress=[['甲','初審完','12/24',video,{stage:2,scope:'甲公務預算',note:'依主席宣告',refs:[['新聞報導','https://news.example.test/a']]}]]
+  const r=record(progress[0],'2026-12-24')
+  assert.deepEqual([r.sourceKind,r.source,r.dateLabel,r.url],['議事影片','立法院議事影片','會議日期',video])
+  const m=shareModel(shareTarget('committees','interior'),{committeeReviewedAt:'2026-12-24',committees:[{slug:'interior',name:'內政委員會',progress}]},null)
+  assert.match(shareLinks(m,'https://example.test').text,/議事影片 2026-12-24/)
+  assert.match(sharePage(m,'https://example.test'),/立法院議事影片<\/a><br><a href="https:\/\/news\.example\.test\/a">新聞報導/)
+})
+test('分享文字超過 250 字時只放整筆，其餘報筆數',()=>{
+  const progress=Array.from({length:8},(_,i)=>row('機關'+i,{stage:2,scope:'公務預算範圍'}))
+  const m=shareModel(shareTarget('committees','finance'),{committeeReviewedAt:'2026-12-24',committees:[{slug:'finance',name:'財政委員會',progress}]},null)
+  const {text}=shareLinks(m,'https://example.test')
+  const shown=text.match(/^機關\d（公務預算範圍；議程 2026-12-16）：初審完，等協商$/gm)
+  assert.ok(text.length<=250 && shown.length>0)
+  assert.ok(text.includes('另有 '+(8-shown.length)+' 筆，見分享頁'))
+})
+
 test('一般跨日採台北午夜，跨年原件連結採會議年份',()=>{
   const r=row('甲',{kind:'scheduled',stage:3})
   for(const [now,label] of [['2026-12-16T15:59:59Z','預定'],['2026-12-16T16:00:00Z','預定，結果待查']]) {

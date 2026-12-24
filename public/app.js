@@ -112,7 +112,7 @@ chart(
   [
     ['114年度', 52, '2024-11-30期限，2025-01-21三讀，逾期52天。'],
     ['115年度', 257, '2025-11-30期限，2026-08-14三讀，逾期257天。'],
-    ['116年度', 23, '2026-11-30期限，截至12月23日尚未完成，已逾期23天。'],
+    ['116年度', 24, '2026-11-30期限，截至12月24日尚未完成，已逾期24天。'],
   ],
   '天',
 )
@@ -303,8 +303,8 @@ function committeeSummary(c) {
 }
 function agencyReviewList(c) {
   return `<section class="agency-reviews"><h4>各機關的預算審到哪了？</h4><p class="note review-context"><span>僅列部分機關，未列出的進度待查。</span><span>整理日期 <time datetime="${esc(B.committeeReviewedAt)}">${esc(B.committeeReviewedAt)}</time></span></p>${c.progress.map(([agency,,date,id,review])=>{
-    const {scheduled,day,stage,label,url} = globalThis.CommitteeReview.record([agency,null,date,id,review],calendarDay())
-    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div></dl>${progress(stage)}${stage === null ? '<p class="note">未確認審查階段</p>' : ''}<dl class="review-fields"><div><dt>${id.startsWith('https:')?'報導日期':'會議日期'}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(review?.source ? '立法院議事錄'+(review.page?'第 '+review.page+' 頁':'') : id.startsWith('https:')?'新聞報導':'立法院議程',url)}</dd></div></dl></div>`
+    const {scheduled,day,stage,label,url,source,dateLabel,refs} = globalThis.CommitteeReview.record([agency,null,date,id,review],calendarDay())
+    return `<div class="agency-review"><h5>${esc(agency)}</h5><dl class="review-fields"><div><dt>進度</dt><dd class="review-stage">${label}</dd></div></dl>${progress(stage)}${stage === null ? '<p class="note">未確認審查階段</p>' : ''}<dl class="review-fields"><div><dt>${dateLabel}</dt><dd><time datetime="${day}">${date}</time></dd></div><div><dt>適用範圍</dt><dd>${esc(review?.scope || '該次所列預算範圍')}</dd></div>${scheduled && review.agenda ? '<div><dt>排定事項</dt><dd>'+esc(review.agenda)+'</dd></div>' : ''}</dl>${!scheduled && review?.note ? '<p>'+esc(review.note)+'</p>' : ''}<dl class="review-fields"><div><dt>來源</dt><dd>${link(source,url)}</dd>${refs.map(([name,href])=>'<dd class="review-ref">'+link(name,href)+'</dd>').join('')}</div></dl></div>`
   }).join('')}</section>`
 }
 let SCHEDULE = null

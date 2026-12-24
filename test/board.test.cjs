@@ -142,9 +142,13 @@ test('八組分項進度附查證日期與來源，經濟及財政區分逐案�
     for (const [agency,stage,date,id] of c.progress) {
       assert.ok(agency && stage)
       assert.match(date,/^\d\d\/\d\d$/)
-      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+|https:\/\/news\.pchome\.com\.tw\/living\/cna\/\d{8}\/index-\d+\.html)$/)
+      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+|https:\/\/ivod\.ly\.gov\.tw\/Play\/Full\/1M\/\d+)$/)
     }
-    if (['economy','finance'].includes(c.slug)) {
+    if (c.slug==='economy') {
+      assert.equal(c.stageIdx,2)
+      assert.ok(c.progress.every(([,stage])=>stage.includes('初審完')))
+    }
+    if (c.slug==='finance') {
       assert.equal(c.stageIdx,1)
       assert.ok(c.progress.some(([,stage])=>stage.includes('問答')))
       assert.ok(c.progress.some(([,stage])=>/決議|逐案討論/.test(stage)))

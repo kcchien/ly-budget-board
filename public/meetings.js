@@ -42,6 +42,20 @@ function meetingReminderReason(m,b,now=Date.now()) {
 function meetingWeek(today=calendarDay()) {
   return {from:today,to:new Date(Date.parse(today+'T00:00:00Z')+6*86400000).toISOString().slice(0,10)}
 }
+// 預報涵蓋期取自資料基準日，不能由最後一場會議推算。
+function meetingCoverage(b, today=calendarDay()) {
+  const week=meetingWeek(today)
+  const valid=/^\d{4}-\d{2}-\d{2}$/.test(b.day) && Number.isFinite(Date.parse(b.day)) && new Date(b.day).toISOString().slice(0,10)===b.day
+  const data=valid?meetingWeek(b.day):null
+  const from=data && (data.from>week.from?data.from:week.from)
+  const to=data && (data.to<week.to?data.to:week.to)
+  return {week,data,from,to,overlap:!!data && from<=to}
+}
+function meetingDateState(b, date, coverage=meetingCoverage(b)) {
+  if (!coverage.overlap || date<coverage.from || date>coverage.to) return '未涵蓋'
+  if (b.calendarOK!==true) return '來源失敗'
+  return b.meetings.some(m=>m.date===date)?'有場次':'未列場次'
+}
 function meetingLink(title,url) {
   return `<a class="meeting-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}（另開分頁）">${esc(title)}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
 }
@@ -71,10 +85,11 @@ function meeting(m, b=brief) {
     </details></article>`
 }
 function topicMeetings(b, terms) {
-  const {from,to}=meetingWeek()
-  const matches=b.meetings.filter(m=>m.date>=from && m.date<=to && terms.some(term=>term?.length>=2 && (m.content||m.title).includes(term)))
-  return `<section><h2>這個議題何時開會？</h2><p>比對 ${from} 至 ${to} 的七天預報，排除範圍外場次。以議題用詞配對，可能是不同案子。會議開始時間不是個別議題或發言者的上台時間，請用原件核對案名。</p>
-    ${matches.map(m=>meeting(m,b)).join('') || `<p>${!b.calendarOK?'議程來源暫時無法讀取，無法判斷排審。':b.backup?'目前使用備份預報，這批七天範圍內沒有配對到場次，請重查原件。':!meetingRemindersAllowed(b)?'資料可能過期，這批七天範圍內沒有配對到場次，請重查原件。':'這批七天預報沒有配對到場次，不代表沒有排審。'}</p>`}
+  const {from,to,overlap,data,week}=meetingCoverage(b)
+  const matches=overlap?b.meetings.filter(m=>m.date>=from && m.date<=to && terms.some(term=>term?.length>=2 && (m.content||m.title).includes(term))):[]
+  const range=!overlap?'本批資料未涵蓋目前七天，無法確認相關場次。':b.calendarOK!==true?'議程來源暫時無法讀取，無法判斷排審；保留場次僅供查核。':`僅比對 ${from} 至 ${to} 的預報。以議題用詞配對，可能是不同案子。`
+  return `<section><h2>這個議題何時開會？</h2><p>目前七天：${week.from} 至 ${week.to}。${data?`本批資料範圍：${data.from} 至 ${data.to}。`:'本批資料範圍未確認。'}${range}會議開始時間不是個別議題或發言者的上台時間，請用原件核對案名。</p>
+    ${matches.map(m=>meeting(m,b)).join('') || (overlap && b.calendarOK===true?`<p>${b.backup?'目前使用備份預報，':!meetingRemindersAllowed(b)?'資料可能過期，':''}實際比對範圍內沒有配對到場次，不代表沒有排審。請重查原件。</p>`:'')}
     <p>${meetingLink('查全部官方預報',meetingForecast)}</p></section>`
 }
 document.addEventListener('click',e=>{

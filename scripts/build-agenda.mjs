@@ -4,6 +4,7 @@ import {officialReport} from './official.mjs'
 import {writeFile} from 'node:fs/promises'
 import {writeRSSBackup} from './build-rss.mjs'
 import {verifiedCalendar} from './calendar.mjs'
+import {fullAgendaRequest} from './agenda-full-text.mjs'
 import {collectAgenda} from './agenda.mjs'
 import {checksum, readPublicData} from './publication.mjs'
 
@@ -52,7 +53,7 @@ async function buildSnapshot() {
   // 靜態備份可在來源故障或本機預覽時使用。
   const {makeBrief} = await import('./brief.mjs')
   const {collectNews} = await import('./news.mjs')
-  const [news,calendar] = await Promise.all([collectNews(),verifiedCalendar()])
+  const [news,calendar] = await Promise.all([collectNews(),verifiedCalendar(fullAgendaRequest())])
   const comparison=await officialReport(data,new Date(),fetch,calendar)
   await writeShareBackup(data,comparison)
   const brief = makeBrief(data,news,calendar)

@@ -1574,6 +1574,9 @@ button.person:hover:not(:disabled), button.person:focus-visible { background: #f
 .review-fields > div { display: grid; grid-template-columns: 4.5em minmax(0,1fr); gap: .25rem .65rem; margin: .3rem 0 }
 .review-fields dt { color: #514e47 }
 .review-fields dd { margin: 0; overflow-wrap: anywhere }
+.review-fields dd.review-ref { grid-column: 2; margin-top: -.25rem }
+.review-fields dd a { display: inline-flex; align-items: center; min-height: 44px }
+.review-fields > div:has(a) { align-items: center }
 .review-stage { font-weight: 700 }
 .agency-review .seg-labels { font-size: .85rem }
 @media (max-width: 59em) {

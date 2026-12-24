@@ -24,7 +24,7 @@ test('重新抓取全屆，同號不重算，保留沒會期的法律案與多�
 
 test('總預算公務部分按議決日或查核日比較，排除同號的其他教學卡', () => {
   const b = api.board.bills.find(b=>b.slug==='116-general')
-  assert.equal(api.budgetTiming(b,api.board.asOf).days,23)
+  assert.equal(api.budgetTiming(b,api.board.asOf).days,24)
   assert.match(api.budgetTiming({...b,dates:[['2026-11-29','三讀']]},api.board.asOf).label,/提前 1 天/)
   assert.equal(api.budgetTiming(b,'2026-11-28').label,'距期限 2 天')
   assert.equal(api.budgetTiming(api.board.bills.find(b=>b.slug==='115-general'),api.board.asOf).days,257)

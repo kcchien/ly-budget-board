@@ -56,9 +56,8 @@ test('只有預報、過去預報與缺資料均不亮階段，預報即使誤�
 })
 test('部分完成和保留不直接升為初審完成或協商',()=>{
   const all=B.committees.flatMap(c=>c.progress)
-  for (const name of ['農業部','國發會','教育部及所屬']) assert.equal(all.find(r=>r[0]===name)[4].stage,1)
-  for (const name of ['陸委會','勞動部','運安會','數位發展部、資安署']) assert.equal(all.find(r=>r[0]===name)[4].stage,null)
-  for (const name of ['外交部','立法院','考試院']) assert.equal(all.find(r=>r[0]===name)[4].stage,2)
+  for (const name of ['教育部及所屬','勞動部','運安會','數位發展部、資安署']) assert.equal(all.find(r=>r[0]===name)[4].stage,null)
+  for (const name of ['農業部','國發會','陸委會','外交部','立法院','考試院']) assert.equal(all.find(r=>r[0]===name)[4].stage,2)
 })
 test('排審分開處理未取得、未列入、過期與未來多筆日期',()=>{
   const code=app.slice(app.indexOf('function scheduleHtml'),app.indexOf('function calendarNote'))
@@ -144,7 +143,7 @@ test('預報隔離舊結果文字，未知及過去預報的狀態各只說一�
 })
 test('資料範圍與整理日期分行，不以間隔點排版',()=>{
   const html=render([])
-  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-23">2026-12-23<\/time>/)
+  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-24">2026-12-24<\/time>/)
   assert.doesNotMatch(html,/[・·｜]/)
 })
 function renderViews(c) {

@@ -5,6 +5,7 @@ import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {collectNews,newsSourceCount,newsWindow} from '../scripts/news.mjs'
 import {verifiedCalendar,validateSchedule} from '../scripts/calendar.mjs'
+import {fullAgendaRequest} from '../scripts/agenda-full-text.mjs'
 import {makeBrief,taipeiDay} from '../scripts/brief.mjs'
 import {indexKey,feeds,snapshotKey,checksum,alerts,nextRun} from '../scripts/publication.mjs'
 
@@ -54,7 +55,7 @@ async function collect(store,now) {
     return fetch(url,{headers,signal:AbortSignal.any([deadline,signal])})
   }
   const agenda = await collectAgenda(request)
-  const calendar = await verifiedCalendar(request,now)
+  const calendar = await verifiedCalendar(fullAgendaRequest(request,now),now)
   const status = await officialReport(agenda,now,request,calendar)
   const news = await collectNews(fetch,now)
   const history=newsWindow(news,await store.get('news:week','json') || [])

@@ -1,8 +1,8 @@
 import {committees} from './calendar.mjs'
 import {readText} from './source.mjs'
 
-// LYAPI 的會議事由最多回 1000 字，和議事網全文比對一定不符，只在部署快照時先補全。
-// 排程也打包 calendar.mjs，所以補在呼叫端，原本的逐字核對不變。
+// LYAPI 的會議事由最多回 1000 字，和議事網全文比對一定不符，核對前先補全。
+// 部署快照與排程都在呼叫端包一層 request，calendar.mjs 的逐字核對不變。
 const taipei = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Taipei'})
 const compact = s => s.replace(/\s|&nbsp;/g,'').replaceAll('&amp;','&')
 

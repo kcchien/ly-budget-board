@@ -14,6 +14,29 @@ function context() {
 }
 const m={date:'2026-12-23',time:'09:00-12:00',unit:'內政委員會',title:'都更條例',room:'紅樓',url:'https://ppg.ly.gov.tw/ppg/sittings/123/details?meetingDate=115%2F12%2F23'}
 const at='2026-12-21T08:00:00Z',now=new Date(at)
+test('資料七天與台北今天七天取交集，不以最後會議日或整理時間推算',()=>{
+ const c=context(),b={day:'2026-12-23',at:'2026-12-24T00:00:00Z',calendarOK:true,meetings:[{...m,date:'2026-12-24'}]}
+ const range=c.meetingCoverage(b,'2026-12-24')
+ assert.equal(range.from,'2026-12-24');assert.equal(range.to,'2026-12-29')
+ assert.equal(c.meetingDateState(b,'2026-12-24',range),'有場次')
+ assert.equal(c.meetingDateState(b,'2026-12-29',range),'未列場次')
+ assert.equal(c.meetingDateState(b,'2026-12-30',range),'未涵蓋')
+ assert.equal(c.meetingDateState({...b,calendarOK:false},'2026-12-29',range),'來源失敗')
+ assert.equal(c.meetingDateState({...b,calendarOK:false},'2026-12-30',range),'未涵蓋')
+ assert.equal(c.meetingCoverage(b,'2026-12-30').overlap,false)
+ for(const day of [undefined,'invalid','2026-02-30']) assert.equal(c.meetingCoverage({...b,day}).overlap,false)
+ const year=c.meetingCoverage({...b,day:'2026-12-29'},'2027-01-01')
+ assert.equal(year.from,'2027-01-01');assert.equal(year.to,'2027-01-04')
+})
+test('議題只宣稱實際交集，無重疊與來源失敗不宣稱比對，恢復後才顯示配對結果',()=>{
+ const c=context(),b={day:'2026-12-19',at,calendarOK:true,meetings:[{...m,date:'2026-12-26',title:'都更 範圍外'}]}
+ assert.match(c.topicMeetings(b,['都更']),/僅比對 2026-12-21 至 2026-12-25/)
+ assert.doesNotMatch(c.topicMeetings(b,['都更']),/都更 範圍外/)
+ const none=c.topicMeetings({...b,day:'2026-12-14'},['都更'])
+ assert.match(none,/未涵蓋目前七天/);assert.doesNotMatch(none,/比對|沒有配對到/)
+ assert.doesNotMatch(c.topicMeetings({...b,calendarOK:false},['都更']),/比對|沒有配對到/)
+ assert.match(c.topicMeetings({...b,day:'2026-12-21'},['都更']),/都更 範圍外/)
+})
 test('行事曆用台北時間轉 UTC，含 15 分鐘提醒、預排及原件，不自動更新',()=>{
  const c=context(),data=c.meetingCalendar(m,at,now)
  assert.match(data,/DTSTART:20261223T010000Z/)
@@ -43,7 +66,7 @@ test('今日明日按台北日期；發言、影音、過期狀態不冒充已�
  assert.match(c.meeting({...m,video:'https://ivod.ly.gov.tw/Demand/Meetvod?Meet=123'},{at,stale:true,calendarOK:true}),/本場官方影音/)
 })
 test('議題使用完整議程配對，沒有結果與來源失敗分開，始終能查原件',()=>{
- const c=context(),b={at,stale:true,calendarOK:true,meetings:[{...m,title:'短摘要',content:'住宅法與都更條例'}]}
+ const c=context(),b={day:'2026-12-21',at,stale:true,calendarOK:true,meetings:[{...m,title:'短摘要',content:'住宅法與都更條例'}]}
  assert.match(c.topicMeetings(b,['住宅法']),/短摘要/)
  assert.match(c.topicMeetings(b,['別的法']),/沒有配對到場次/)
  assert.match(c.topicMeetings({...b,calendarOK:false},['別的法']),/來源暫時無法讀取/)
@@ -51,7 +74,7 @@ test('議題使用完整議程配對，沒有結果與來源失敗分開，始�
 })
 
 test('來源失敗但仍有未來場次時保留查核入口、警示且禁止下載',()=>{
- const c=context(),b={at,calendarOK:false,stale:false,meetings:[m]}
+ const c=context(),b={day:'2026-12-21',at,calendarOK:false,stale:false,meetings:[m]}
  assert.match(c.meeting(m,{...b,calendarOK:true}),/data-meeting-calendar=/)
  for(const state of [b,{...b,calendarOK:undefined},{...b,calendarOK:true,backup:true},{...b,calendarOK:true,stale:true}]) {
   const html=c.topicMeetings(state,['都更'])
@@ -69,7 +92,7 @@ test('下載當下重新核對來源狀態，不接受畫面先前產生的按�
  assert.match(button.textContent,/議程來源暫時無法讀取/)
 })
 test('過期資料依台北目前七天篩選，邊界外不冒充本週場次',()=>{
- const c=context(),b={at,stale:true,calendarOK:true,meetings:['2026-12-20','2026-12-21','2026-12-27','2026-12-28'].map(date=>({...m,date,title:'都更 '+date}))}
+ const c=context(),b={day:'2026-12-21',at,stale:true,calendarOK:true,meetings:['2026-12-20','2026-12-21','2026-12-27','2026-12-28'].map(date=>({...m,date,title:'都更 '+date}))}
  const html=c.topicMeetings(b,['都更'])
  assert.match(html,/2026-12-21 至 2026-12-27/)
  assert.match(html,/都更 2026-12-21/)
@@ -96,8 +119,8 @@ test('議題摘要不沿用備份內已過期或超出七天的預排日期',()=
  const c=context()
  vm.runInContext(fs.readFileSync('public/front.js','utf8'),c)
  const t={recent:0,outlets:0,dates:[{date:'2026-12-20'}],first:{date:'2026-12-28'}}
- assert.equal(c.topicReason(t),'查看過去的議案')
- assert.match(c.topicReason({...t,dates:[{date:'2026-12-27'}]}),/12\/27 有相關會議/)
+ assert.equal(c.topicReason(t,{day:'2026-12-21',calendarOK:true}),'查看過去的議案')
+ assert.match(c.topicReason({...t,dates:[{date:'2026-12-27'}]},{day:'2026-12-21',calendarOK:true}),/12\/27 有相關會議/)
 })
 
 test('場次以具標籤的日期時間與地點分組，不用間隔點或文字箭頭串排',()=>{
@@ -118,7 +141,7 @@ test('場次以具標籤的日期時間與地點分組，不用間隔點或文�
 })
 
 test('提醒限制只顯示當下相符的單一原因，不重複警示',()=>{
- const c=context(),b={at,calendarOK:true}
+ const c=context(),b={day:'2026-12-21',at,calendarOK:true}
  const started={...m,date:'2026-12-21'}
  const cases=[
   [started,b,'已到預定開會時間，不再提供提醒下載。'],
@@ -129,7 +152,7 @@ test('提醒限制只顯示當下相符的單一原因，不重複警示',()=>{
  ]
  for(const [record,state,reason] of cases) {
   assert.equal(c.meetingReminderReason(record,state),reason)
-  const html=c.topicMeetings({...state,meetings:[record]},['都更'])
+  const html=c.topicMeetings({day:'2026-12-21',...state,meetings:[record]},['都更'])
   assert.equal(html.split(reason).length-1,1)
   assert.doesNotMatch(html,/data-meeting-calendar=/)
   const note=html.match(/class="meeting-reminder-note">([^<]*)/)[1]

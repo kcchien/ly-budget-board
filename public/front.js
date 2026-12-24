@@ -38,9 +38,10 @@ function sourceTime(b) {
   const ok = b.sources.filter(s=>s.ok).length
   return `<small>${b.stale?'更新未確認，顯示上次整理。':''}焦點整理於 ${localStamp(b.at,true)}${b.day!==b.asOf?'，議案截至 '+esc(b.asOf):''}，新聞來源 ${ok}/${b.sources.length} 家${ok?"":"（無法讀取，這次不計媒體分數）"}${b.calendarOK?'':'，議程讀取失敗'}</small>`
 }
-function topicReason(t) {
+function topicReason(t,b=brief) {
   const {from,to}=meetingWeek()
-  const dates=t.dates.filter(m=>m.date>=from && m.date<=to)
+  const coverage=meetingCoverage(b)
+  const dates=b.calendarOK===true && coverage.overlap?t.dates.filter(m=>m.date>=coverage.from && m.date<=coverage.to):[]
   const first=t.first?.date>=from && t.first.date<=to ? t.first : null
   return [
     t.recent && `近 7 天：${t.recent} 個案號有紀錄`,
@@ -61,13 +62,25 @@ function briefEntry(a,note='') {
 }
 function dayPicker(box,b) {
   const today=calendarDay()
+  const coverage=meetingCoverage(b,today)
   const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(today+'T00:00:00Z')+i*86400000).toISOString().slice(0,10))
-  box.innerHTML = `<div class="choices">${dates.map(d=>`<button data-date="${d}">${meetingDayLabel(d)} ${shortDay(d)}<br>週${weekDay(d)}</button>`).join('')}</div>
+  box.innerHTML = `<p class="note">目前七天：${coverage.week.from} 至 ${coverage.week.to}。${coverage.data?`本批資料範圍：${coverage.data.from} 至 ${coverage.data.to}。`:'本批資料範圍未確認。'}</p>
+    <div class="choices">${dates.map(d=>`<button data-date="${d}">${meetingDayLabel(d)} ${shortDay(d)}<br>週${weekDay(d)}<br>${meetingDateState(b,d,coverage)}</button>`).join('')}</div>
     <div id="dayList" aria-live="polite"></div>
     <p class="note">${b.calendarOK?'預報可能更動，多日共用議程請查原文。':'暫時讀不到議程。'}${link('查立法院預報',meetingForecast)}</p>`
   function choose(d) {
+    if (today!==calendarDay()) {
+      dayPicker(box,b)
+      const next=box.querySelector(`[data-date="${d}"]`) || box.querySelector('[data-date]')
+      next.click()
+      next.focus()
+      return
+    }
     box.querySelectorAll('[data-date]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.date===d)))
-    $('#dayList').innerHTML = b.meetings.filter(m=>m.date===d).map(m=>meeting(m,b)).join('') || `<p>${b.calendarOK?'這批資料未列出當日預報，不代表沒有開會。':'議程讀取失敗，請查官方預報。'}</p>`
+    const state=meetingDateState(b,d,coverage)
+    $('#dayList').innerHTML = state==='未涵蓋'?'<p>本批資料未涵蓋這一天，無法確認有沒有場次。請查官方預報。</p>':
+      (state==='來源失敗'?'<p>議程讀取失敗，無法確認當日安排。保留場次僅供查核，請查官方預報。</p>':'')+
+      (b.meetings.filter(m=>m.date===d).map(m=>meeting(m,b)).join('') || (state==='未列場次'?'<p>本批資料涵蓋這一天，但未列出當日預報，不代表沒有開會。</p>':''))
   }
   box.querySelectorAll('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))
   choose(dates.includes(history.state?.day) ? history.state.day : today)
@@ -289,14 +302,14 @@ async function showTopic(part) {
   }
   if (!t) {
     box.innerHTML=head+(part==='defense'?'<a class="entry" href="#topic/drone"><b>無人機預算，誰在審？</b><small>116 年度：人工核對 1 筆採購與審查分工</small></a>':'')+b.topics.filter(x=>x.area===part).map(x=>
-      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)}，${x.total} 個案號</b>${esc(x.question)}<small>${topicReason(x)}</small></a>`).join('')
+      `<a class="entry" href="#topic/${x.id}"><b>${esc(x.label)}，${x.total} 個案號</b>${esc(x.question)}<small>${topicReason(x,b)}</small></a>`).join('')
     restoreFront(box)
     return
   }
   const parent = b.areas.find(a=>a[0]===t.area)
   const {from,to}=meetingWeek()
   const first=t.first?.date>=from && t.first.date<=to ? t.first : null
-  box.innerHTML=head+`<div class="ask"><h2>${esc(t.question)}</h2>${topicReason(t)}</div>${topicMeetings(b,t.terms)}
+  box.innerHTML=head+`<div class="ask"><h2>${esc(t.question)}</h2>${topicReason(t,b)}</div>${topicMeetings(b,t.terms)}
     <div class="actions">${parent?`<a href="#topic/${parent[0]}">同類議題，${parent[1]}</a>`:'<a href="#board/116-general">116 年度總預算進度</a>'}
     <a href="#agenda/topic?id=${t.id}">看全部 ${t.total} 個相關案號</a></div>
     <div class="digest">

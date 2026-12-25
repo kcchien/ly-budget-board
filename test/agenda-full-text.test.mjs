@@ -30,12 +30,11 @@ test('1000 字截斷且開頭相符時補成議事網全文，全文才有的預
   assert.equal(meetings[0].budget,true)
   assert.equal(pages,2)
 })
-test('開頭不符、頁面讀不到仍由原本的核對擋下',async()=>{
-  await assert.rejects(run({page:'二'+full(1000).slice(1)}),/會議資料不符 2026122324/)
-  await assert.rejects(run({pageStatus:404}),/無法讀取/)
-})
-test('999 字不補全',async()=>{
-  await assert.rejects(run({content:full(1000).slice(0,999)}),/會議資料不符/)
+test('開頭不符、頁面讀不到仍由原本的核對標成待核對',async()=>{
+  const reason=async source=>(await run(source)).schedule.meetings[0].pending
+  assert.match(await reason({page:'二'+full(1000).slice(1)}),/會議資料不符/)
+  assert.match(await reason({pageStatus:404}),/無法讀取（HTTP 404）/)
+  assert.match(await reason({content:full(1000).slice(0,999)}),/會議資料不符/,'999 字不補全')
 })
 
 // 排程的整條更新流程：所有來源都是假資料，KV 用記憶體。
@@ -98,23 +97,35 @@ test('排程更新：事由截在 1000 字時補成全文後發布',async t=>{
   assert.equal(snapshot(map,state,'status').schedule.meetings[0].content,full(1000))
   assert.equal(upstream.pages,2)
 })
-test('排程更新：補不到全文或內容不符時保留舊快照',async t=>{
+test('排程更新：補不到全文、讀不到頁面或內容不符時，議案照常更新，只有那一場待核對',async t=>{
   const {upstream,map,run}=sandbox(t)
   await run(0)
-  const good=await run(2)
-  assert.ok(good.current.verified)
-  const kept=new Map(map)
+  await run(2)
   const bad=[
-    {content:full(1000).slice(0,1000),page:'二'+full(1000).slice(1),error:/來源或完整性檢查/},
-    {content:full(1000).slice(0,1000),page:full(1000),pageStatus:404,error:/無法讀取/},
-    {content:'短議程。',page:'另一份議程。',error:/來源或完整性檢查/},
+    {content:full(1000).slice(0,1000),page:'二'+full(1000).slice(1),reason:/會議資料不符/},
+    {content:full(1000).slice(0,1000),page:full(1000),pageStatus:404,reason:/無法讀取（HTTP 404）/},
+    {content:'短議程。',page:'另一份議程。',reason:/會議資料不符/},
   ]
-  for (const [i,{error,...source}] of bad.entries()) {
+  for (const [i,{reason,...source}] of bad.entries()) {
     Object.assign(upstream,{pageStatus:200},source)
-    const state=await run(180+i*20)
-    assert.match(state.failure,error)
-    assert.deepEqual(state.current,good.current)
+    const state=await run(180*(i+1))
+    assert.equal(state.failure,undefined)
+    assert.equal(state.current.at,new Date(+now+180*(i+1)*60000).toISOString())
+    assert.match(state.current.review.join(),reason)
+    assert.match(snapshot(map,state,'brief').meetings.find(m=>m.unit===committees[0]).pending,reason)
+    await run(180*(i+1)+2)
   }
-  for (const [key,value] of kept) if (key.startsWith('snapshot:')) assert.equal(map.get(key),value)
-  assert.equal([...map.keys()].length,kept.size)
+})
+test('排程更新：查詢額度或時間在逐場核對時用完，議案、立法院資料與新聞已經取得，照常發布',async t=>{
+  const {upstream,run}=sandbox(t)
+  const read=globalThis.fetch
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    if (upstream.pages) throw Error('Too many subrequests.')
+    return read(url,options)
+  })
+  upstream.pageStatus=503
+  const state=await run(0)
+  assert.equal(state.failure,undefined)
+  assert.equal(state.current.news,1)
+  assert.match(state.current.review.join(),/待核對，立法院議事網 重試後仍無法讀取/)
 })

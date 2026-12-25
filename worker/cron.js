@@ -1,6 +1,6 @@
 import {makeShareBundle,shareShardNames,shareShardCount,validShareManifest} from '../scripts/share-snapshot.mjs'
 import {makeRSSBundle,rssVariants} from '../scripts/rss.mjs'
-import {SourceError} from '../scripts/source.mjs'
+import {SourceError,isolatedLimit} from '../scripts/source.mjs'
 import {collectAgenda} from '../scripts/agenda.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {collectNews,newsSourceCount,newsWindow} from '../scripts/news.mjs'
@@ -20,31 +20,61 @@ async function votes(store,now) {
   return counts
 }
 
+// 案號消失或三讀註記改掉，可能是來源更正先前的錯誤，逐筆列出供查原案，不在這裡判斷對錯。
 export function checkChanges(previous,rows) {
   const current=new Map(rows.map(x=>[x.id,x]))
+  const changes=[]
   let revised=0
   for (const old of previous) {
     const row=current.get(old.id)
-    if (!row) throw Error('上一批案號消失')
+    if (!row) {
+      changes.push([old.id,'從 LYAPI 消失'])
+      continue
+    }
     if (row.status!==old.status || row.date!==old.date) revised++
-    if (old.status.includes('三讀') && !row.status.includes('三讀')) throw Error('三讀紀錄消失，需比對原案')
+    if (old.status.includes('三讀') && !row.status.includes('三讀')) changes.push([old.id,'三讀註記改為「'+row.status+'」'])
   }
-  return revised
+  return {revised,changes}
 }
 
 export function validate(data,old) {
   const {agenda,status,brief} = data
   const count=agenda.rows.length
   const sizes=status.check.sizes
-  if (!count || count!==new Set(agenda.rows.map(a=>a.id)).size || count!==brief.total) throw Error('議案筆數或唯一性檢查失敗')
-  if (!Array.isArray(brief.focus?.events) || !brief.topics.length || !brief.calendarOK || !brief.sources.some(s=>s.ok)) throw Error('焦點、預報或全部新聞來源讀取失敗')
-  const meetingKeys=validateSchedule(status.schedule,brief.meetings,old?.meetingKeys)
+  if (!count || count!==new Set(agenda.rows.map(a=>a.id)).size || count!==brief.total) throw new SourceError('議案筆數或唯一性檢查失敗')
+  if (!brief.sources.some(s=>s.ok)) throw new SourceError('全部新聞來源都讀不到標題')
+  if (!Array.isArray(brief.focus?.events) || !brief.topics.length || !brief.calendarOK) throw new SourceError('焦點或會議預報整理失敗')
+  const meetingKeys=validateSchedule(status.schedule,brief.meetings)
   if (old) {
-    if (count<old.total || Object.keys(old.sizes).some(k=>!(sizes[k]>=old.sizes[k]*0.95)))
-      throw Error('議案減少或來源筆數下降超過 5%，請確認')
-    if (old.total && Math.abs(count-old.total)>old.total*0.2) throw Error('議案筆數異常增加')
+    if (old.total-count>isolatedLimit) throw new SourceError('議案比上次少 '+(old.total-count)+' 筆')
+    if (old.total && count-old.total>old.total*0.2) throw new SourceError('議案比上次多 '+(count-old.total)+' 筆，超過兩成')
+    const less=Object.keys(old.sizes).find(k=>!(sizes[k]>=old.sizes[k]*0.95))
+    if (less) throw new SourceError('立法院資料集 '+less+' 的筆數比上次少超過 5%')
   }
   return meetingKeys
+}
+
+const sittingLabel=(date,unit)=>date.slice(5).replace('-','/')+' '+unit
+
+// 逐筆列出這一版個別異動的地方。同一案可能同時被幾關發現，只記一次。
+function reviewList({agenda,status},changes) {
+  const {check,schedule}=status
+  const cases=new Map([...changes,
+    ...check.missing.map(id=>[id,'立法院已列，LYAPI 沒有']),
+    ...(agenda.skipped || []).map(id=>[id,'LYAPI 欄位不完整或案號重複，這筆沒有收錄'])])
+  if (cases.size>isolatedLimit)
+    throw new SourceError('一次有 '+cases.size+' 筆議案消失、欄位不完整或三讀註記更正，例如 '+[...cases.keys()][0])
+  return [...[...cases].map(([id,text])=>id+' '+text),...check.review,
+    ...(schedule.coverage.undated?['LYAPI 有 '+schedule.coverage.undated+' 筆委員會會議沒寫日期']:[]),
+    ...schedule.meetings.filter(m=>m.pending).map(m=>sittingLabel(m.date,m.unit)+' '+m.time.slice(0,5)+' 待核對，'+m.pending)]
+}
+
+// 上次列出、還沒開、這次兩份官方資料都沒有的場次。留到開會日過去，讀者才知道原本排了會。
+function removedSittings(old,meetingKeys,from) {
+  const gone=k=>k.slice(0,10)>=from && !meetingKeys.includes(k)
+  const fresh=(old?.meetingKeys || []).filter(gone)
+  if (fresh.length>isolatedLimit) throw new SourceError('還沒開的委員會會議一次少了 '+fresh.length+' 場')
+  return [...fresh,...(old?.removed || []).filter(gone)]
 }
 
 async function collect(store,now) {
@@ -55,9 +85,10 @@ async function collect(store,now) {
     return fetch(url,{headers,signal:AbortSignal.any([deadline,signal])})
   }
   const agenda = await collectAgenda(request)
-  const calendar = await verifiedCalendar(fullAgendaRequest(request,now),now)
-  const status = await officialReport(agenda,now,request,calendar)
   const news = await collectNews(fetch,now)
+  let calendar
+  const status = await officialReport(agenda,now,request,async()=>
+    calendar = await verifiedCalendar(fullAgendaRequest(request,now),now))
   const history=newsWindow(news,await store.get('news:week','json') || [])
   if (news.articles.length) await store.put('news:week',JSON.stringify(history),{expirationTtl:7*86400})
   const available=new Set(news.sources.filter(s=>s.ok).map(s=>s.name))
@@ -69,12 +100,16 @@ async function collect(store,now) {
 export async function publish(db,state,data,now) {
   const {agenda,status,brief}=data
   const meetingKeys=validate(data,state.current)
-  let revised
+  let revised, changes=[]
   if (state.current) {
     const previous=await db.get(snapshotKey(state.current.id,'agenda'),'json')
-    if (!previous?.rows?.length) throw Error('無法讀取上次的議案')
-    revised=checkChanges(previous.rows,agenda.rows)
+    if (!previous?.rows?.length) throw new SourceError('無法讀取上次的議案')
+    ;({revised,changes}=checkChanges(previous.rows,agenda.rows))
   }
+  const review=reviewList(data,changes)
+  const removed=removedSittings(state.current,meetingKeys,status.schedule.coverage.from)
+  // 首頁讀 brief，委員會頁讀 status，兩邊都要標示。
+  brief.removed=status.schedule.removed=removed
   const at=now.toISOString()
   const id=String(now.getTime())
   const shareBundle=makeShareBundle(agenda,status)
@@ -95,7 +130,7 @@ export async function publish(db,state,data,now) {
     await db.put(snapshotKey(id,key),raw)
   }
   const {total,annotated,differences,sizes}=status.check
-  const version={id,at,hashes,rss,share,revised,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
+  const version={id,at,hashes,rss,share,revised,review,removed,focusCount:brief.focus.events.length,total:agenda.rows.length,agendaAt:agenda.at,sizes,compared:total,
     annotated,different:differences.length-annotated,budgets:Object.keys(status.items).length,
     meetingKeys,committees:new Set(status.schedule.meetings.filter(m=>m.budget).map(m=>m.unit)).size,meetings:brief.meetings.length,
     news:brief.sources.filter(s=>s.ok).length,sources:brief.sources.length,
@@ -130,20 +165,31 @@ export async function verify(site,version,request=fetch) {
   }
 }
 
+// 上次通知時的狀況。舊版只存 true 或 false，當成停止更新是否已通知過。
+const notified=({alerted})=>alerted && typeof alerted==='object'?alerted:{stale:!!alerted,notices:[]}
+
+// 停止更新和個別紀錄分開記，先前有新聞來源提醒時，停止更新仍會另外通知。
 export async function notify(env,state,now,request=fetch) {
-  const problems=alerts(state,now.getTime())
-  const open=!!problems.length
-  if (!!state.alerted===open) return
-  const text=open?'更新異常｜'+problems.join('、'):'更新恢復｜線上資料已重新核對'
-  if (!open && !state.current?.verified) return
-  if (!env.DISCORD_WEBHOOK_URL) throw Error('缺少通知設定')
-  const url=new URL(env.DISCORD_WEBHOOK_URL)
-  url.searchParams.set('wait','true')
-  const res=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({content:(env.SITE==='https://ly-budget-board.pages.dev'?'國會進行式 正式站｜':'國會進行式 Beta｜')+text+'\n<'+env.SITE+'/#health>',allowed_mentions:{parse:[]}}),
-    redirect:'manual',signal:AbortSignal.timeout(10000)})
-  if (!res.ok) throw Error('通知傳送失敗')
-  state.alerted=open
+  const {issues,notices}=alerts(state,now.getTime())
+  const told=notified(state)
+  const stale=issues.length>0
+  if (told.stale && !stale && !state.current?.verified) return
+  const fresh=notices.filter(text=>!told.notices.includes(text))
+  const lines=[stale && !told.stale && '更新異常｜'+issues.join('、'),
+    told.stale && !stale && '更新恢復｜線上資料已重新核對',
+    fresh.length && '留意｜'+fresh.join('、')].filter(Boolean)
+  if (lines.length) {
+    if (!env.DISCORD_WEBHOOK_URL) throw Error('缺少通知設定')
+    const url=new URL(env.DISCORD_WEBHOOK_URL)
+    url.searchParams.set('wait','true')
+    // Discord 一則最多 2000 字，超過會整則被拒收。
+    const text=(env.SITE==='https://ly-budget-board.pages.dev'?'國會進行式 正式站｜':'國會進行式 Beta｜')+lines.join('\n')
+    const res=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({content:text.slice(0,1800)+'\n<'+env.SITE+'/#health>',allowed_mentions:{parse:[]}}),
+      redirect:'manual',signal:AbortSignal.timeout(10000)})
+    if (!res.ok) throw Error('通知傳送失敗')
+  }
+  state.alerted={stale,notices}
 }
 
 export function record(state,at,event,detail) {
@@ -176,7 +222,8 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
           state.previous=cur
           state.current=next
           if (daily) state.daily=at
-          record(state,at,'更新完成',next.total+' 個案號，等待線上核對')
+          record(state,at,'更新完成',[next.total+' 個案號，等待線上核對',...next.review,
+            ...next.removed.map(k=>sittingLabel(...k.split('|'))+' 的會議已從立法院議程移除')].join('。'))
         }
         delete state.failure
         delete state.retry
@@ -201,7 +248,9 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
       }
     }
   }
-  if (JSON.stringify(state)!==before || state.notificationFailed || !!state.alerted!==!!alerts(state,now.getTime()).length) {
+  const {issues,notices}=alerts(state,now.getTime())
+  if (JSON.stringify(state)!==before || state.notificationFailed ||
+      JSON.stringify(notified(state))!==JSON.stringify({stale:issues.length>0,notices})) {
     try {
       await send(env,state,now)
       delete state.notificationFailed

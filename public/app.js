@@ -329,21 +329,22 @@ function scheduleHtml(c,full=false) {
   const hint=outdated?'尚未取得最新資料，以下是先前預報。':''
   const empty=budgets.length?'':outdated?'無法確認排審。':`截至 ${shortDay(span.to)}，已公布的議程未列本年度總預算。`
   if (!full) {
-    const dates=[...new Set(budgets.map(m=>m.date))]
+    const dates=[...new Set(budgets.map(m=>m.date))].map(d=>[d,budgets.some(m=>m.date===d && m.pending)?'，待核對':''])
     return `<div class="budget-dates" role="group" aria-label="預算排審日期">${hint?'<small>'+hint+'</small>':''}<b>預算排審日期</b>
-      ${dates.length?dates.map(d=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程" data-day="${d}"><time datetime="${d}">${shortDay(d)}</time> <small>週${weekDay(d)}</small></button>`).join(''):esc(empty)}</div>`
+      ${dates.length?dates.map(([d,wait])=>`<button data-committee="${c.slug}" aria-label="查看${c.short} ${shortDay(d)} 議程${wait}" data-day="${d}"><time datetime="${d}">${shortDay(d)}</time> <small>週${weekDay(d)}${wait}</small></button>`).join(''):esc(empty)}</div>`
   }
-  return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>
+  return `<h3>開會預報</h3><p class="note">${hint}${empty}排進議程，還要看會後紀錄才知道結果。多日共用的議程，不代表每天都討論同一筆。</p>${removedNote(schedule.removed,schedule.meetings,c.name)}
     ${items.map(m=>`<div class="sitting" data-sitting="${m.date}">
       <div><b>${shortDay(m.date)} 週${weekDay(m.date)}</b> ${esc(m.time)} <strong>${m.budget?'含 116 年總預算':'其他議程'}</strong></div>
-      <p>${memberText(m.title)}</p>
+      <p>${memberText(m.title)}</p>${pendingNote(m)}
       <small>${esc(m.room)} ${m.chair?'召集人 '+memberText(m.chair,true):''}　${link('查議程',m.url)}</small></div>`).join('')}
     <p class="note">立法院議事網與 LYAPI 核對於 ${localStamp(schedule.updatedAt,true)}。 ${link('查最新預報',meetingList)}</p>`
 }
 function calendarNote() {
   const s=SCHEDULE
   if (!s?.coverage || calendarDay()>s.coverage.to) return '未取得預報時，不能判斷有沒有排審。'
-  return `${s.preview?'Beta 部署時核對':'議程核對'}於 ${localStamp(s.updatedAt,true)}，${shortDay(s.coverage.from)} 至 ${shortDay(s.coverage.to)} 共核對 ${s.coverage.verified} 場委員會會議，其中 ${s.meetings.filter(m=>m.budget).length} 場列有 116 年總預算。`
+  const pending=s.meetings.filter(m=>m.pending).length
+  return `${s.preview?'Beta 部署時核對':'議程核對'}於 ${localStamp(s.updatedAt,true)}，${shortDay(s.coverage.from)} 至 ${shortDay(s.coverage.to)} 共列出 ${s.meetings.length} 場委員會會議${pending?`（${pending} 場待核對）`:''}，其中 ${s.meetings.filter(m=>m.budget).length} 場列有 116 年總預算。`
 }
 function partyBar(ms) {
   const c = {}

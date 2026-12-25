@@ -62,8 +62,9 @@ test('部分完成和保留不直接升為初審完成或協商',()=>{
 test('排審分開處理未取得、未列入、過期與未來多筆日期',()=>{
   const code=app.slice(app.indexOf('function scheduleHtml'),app.indexOf('function calendarNote'))
   const c=B.committees[0]
-  const run=(SCHEDULE)=>vm.runInNewContext(code+'\nscheduleHtml(c)',{SCHEDULE,c,calendarDay:()=> '2026-12-21',
-    meetingList:'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135',link:s=>s,esc:String,shortDay:s=>s.slice(5),weekDay:()=> '一',Date})
+  const run=(SCHEDULE,full=false)=>vm.runInNewContext(fs.readFileSync('public/meetings.js','utf8')+'\n'+code+'\nscheduleHtml(c,'+full+')',{SCHEDULE,c,calendarDay:()=> '2026-12-21',
+    meetingList:'https://www.ly.gov.tw/Pages/MeetingList.aspx?nodeid=135',link:s=>s,esc:String,shortDay:s=>s.slice(5),weekDay:()=> '一',Date,
+    memberText:String,localStamp:String,document:{addEventListener(){}}})
   assert.match(run(null),/尚未取得這週/)
   const schedule={ok:true,updatedAt:new Date().toISOString(),coverage:{from:'2026-12-21',to:'2026-12-27'},committees:{[c.name]:{}},meetings:[]}
   assert.match(run(schedule),/已公布的議程未列/)
@@ -71,6 +72,10 @@ test('排審分開處理未取得、未列入、過期與未來多筆日期',()=
   const html=run({...schedule,meetings:['2026-12-21','2026-12-23'].map(date=>({unit:c.name,date,budget:true}))})
   assert.match(html,/data-day="2026-12-21"/)
   assert.match(html,/data-day="2026-12-23"/)
+  assert.doesNotMatch(html,/待核對/)
+  const flagged={...schedule,removed:['2026-12-22|'+c.name+'|9'],meetings:[{unit:c.name,date:'2026-12-23',budget:true,title:'審查預算',time:'09:00',room:'',url:'',pending:'立法院議事網 無法讀取（HTTP 400）'}]}
+  assert.match(run(flagged),/aria-label="查看[^"]*12-23 議程，待核對"/)
+  assert.match(run(flagged,true),/已移除<\/b> 12\/22 內政委員會.*待核對<\/b> 立法院議事網 無法讀取（HTTP 400）/s)
   assert.match(run({...schedule,coverage:{from:'2026-12-14',to:'2026-12-20'}}),/尚未取得這週/)
 })
 test('同步時列表書籤維持可聚焦、明示忙碌狀態，沿用關注清單',()=>{

@@ -12,7 +12,7 @@ import {indexKey,snapshotKey,checksum,serve} from '../scripts/publication.mjs'
 import {committees} from '../scripts/calendar.mjs'
 const now=new Date('2026-12-20T00:00:00Z')
 const row={id:'301110233820000',date:'2026-12-18',title:'測試預算',status:'交付審查',type:'預算案',org:'行政院',units:committees,latest:'院會'}
-const data=()=>({agenda:{at:now.toISOString(),rows:[row]},status:{items:{[row.id]:row.status},check:{sizes:{source:1},total:1,annotated:0,differences:[]},schedule:{coverage:{expected:0,verified:0,sourceRows:1},meetings:[],committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))}},brief:{total:1,topics:[{}],calendarOK:true,focus:{events:[]},sources:[{ok:true}],meetings:[]}})
+const data=()=>({agenda:{at:now.toISOString(),rows:[row]},status:{items:{[row.id]:row.status},check:{sizes:{source:1},total:1,annotated:0,differences:[],missing:[],review:[]},schedule:{coverage:{expected:0,verified:0,sourceRows:1},meetings:[],committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))}},brief:{total:1,topics:[{}],calendarOK:true,focus:{events:[]},sources:[{ok:true}],meetings:[]}})
 function store() {
   const map=new Map()
   return {map,get:async(k,mode)=>mode==='json'?JSON.parse(map.get(k)||'null'):map.get(k),put:async(k,v)=>map.set(k,v),delete:async k=>map.delete(k)}

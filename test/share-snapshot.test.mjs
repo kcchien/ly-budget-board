@@ -80,7 +80,7 @@ test('公開分片拒絕任意路徑、重複欄位與非數字核對值，預�
   const r=await onRequestGet({env:{PUBLIC_DATA_ORIGIN:'https://production.test'},request:new Request('https://preview.test/api/share?shard='+key,{headers:{cookie:'PRIVATE'}})})
   assert.equal(r.headers.get('X-Snapshot'),'prod');assert.deepEqual(calls,['https://production.test/api/share?shard='+key]);await readShareShard(r)
 })
-function publicationData(){return {agenda:{at,rows:[row]},status:{...status,items:{[id]:row.status},check:{...status.check,sizes:{source:1},total:1,annotated:0},schedule:{coverage:{expected:0,verified:0,sourceRows:1},meetings:[],committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))}},brief:{total:1,topics:[{}],calendarOK:true,focus:{events:[]},sources:[{ok:true}],meetings:[]}}}
+function publicationData(){return {agenda:{at,rows:[row]},status:{...status,items:{[id]:row.status},check:{...status.check,sizes:{source:1},total:1,annotated:0,missing:[],review:[]},schedule:{coverage:{expected:0,verified:0,sourceRows:1},meetings:[],committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))}},brief:{total:1,topics:[{}],calendarOK:true,focus:{events:[]},sources:[{ok:true}],meetings:[]}}}
 function store(){const map=new Map(),puts=[];return {map,puts,get:async(k,mode)=>mode==='json'?JSON.parse(map.get(k)||'null'):map.get(k),put:async(k,v)=>{puts.push(k);map.set(k,v)},delete:async k=>map.delete(k)}}
 const reader=env=>(site,v)=>verify(site,v,url=>new URL(url).pathname==='/api/share'?onRequestGet({env,request:new Request(url)}):new URL(url).pathname==='/rss.xml'?rss({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
 test('24 片與來源差異原子發布，任一寫入或讀回失敗保留或還原整個已驗版本',async()=>{

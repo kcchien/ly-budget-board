@@ -54,9 +54,11 @@ async function buildSnapshot() {
   const {makeBrief} = await import('./brief.mjs')
   const {collectNews} = await import('./news.mjs')
   const [news,calendar] = await Promise.all([collectNews(),verifiedCalendar(fullAgendaRequest())])
-  const comparison=await officialReport(data,new Date(),fetch,calendar)
+  const comparison=await officialReport(data,new Date(),fetch,()=>calendar)
   await writeShareBackup(data,comparison)
   const brief = makeBrief(data,news,calendar)
   console.log('議題', brief.topics.length, '新聞來源', brief.sources.filter(s=>s.ok).length, '預報', brief.meetings.length)
+  console.log('個別異動', data.skipped || [], comparison.check.missing, comparison.check.review,
+    calendar.meetings.filter(m=>m.pending).map(m=>m.date+' '+m.unit+' '+m.pending))
   await writeFile('public/brief.json',JSON.stringify(brief))
 }

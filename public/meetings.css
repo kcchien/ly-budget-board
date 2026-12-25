@@ -5,6 +5,8 @@
 .meeting-meta dd b { display: block; font-size: .94rem; font-weight: 650 }
 .meeting .meeting-title { margin: .25rem 0; font-size: 1.18rem; line-height: 1.55 }
 .meeting p { margin: 0 }
+.pending { padding: .5rem .75rem; background: #ffe6d4 }
+.pending b { margin-right: .35em }
 .meeting-actions { gap: .65rem 1.1rem }
 .meeting-source { display: inline-flex; gap: .35em; align-items: center; min-height: 46px }
 .meeting-source svg { width: 1em; height: 1em; flex: none }

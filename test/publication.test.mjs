@@ -11,7 +11,7 @@ const start=Date.parse('2026-12-19T21:48:00Z')
 const data=()=>({
   agenda:{rows:[{id:'1',status:'交付審查'}],at:new Date(start).toISOString()},
   status:{items:{'1':'交付審查'},schedule:{coverage:{expected:0,verified:0,sourceRows:100},meetings:[],
-    committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0}},
+    committees:Object.fromEntries(committees.map(k=>[k,{count:0,next:null}]))},check:{sizes:{'20-06':100},total:1,differences:[],annotated:0,missing:[],review:[]}},
   brief:{topics:[{}],focus:{events:[]},sources:[{ok:true}],total:1,meetings:[],calendarOK:true},
 })
 function sandbox() {
@@ -48,7 +48,7 @@ test('到期才跑，從外部讀回三份原文並核對，逾期即告警',asy
   assert.ok(checked.current.verified)
   const idle=await run(4,()=>assert.fail())
   assert.deepEqual(checked,idle)
-  assert.equal(alerts(idle,start+196*60000).length,1)
+  assert.equal(alerts(idle,start+196*60000).issues.length,1)
   assert.equal(nextRun('2026-12-19T21:00:00.000Z'),start)
   assert.equal(nextRun('2026-12-19T14:00:00.000Z'),Date.parse('2026-12-19T16:00:00Z'))
 })
@@ -93,7 +93,7 @@ test('Discord 只通知故障與已驗證的恢復，傳送失敗可重試，不
   await send(state)
   state.failure='測試'
   await assert.rejects(notify(env,state,new Date(start),()=>new Response(null,{status:429})))
-  assert.equal(state.alerted,undefined)
+  assert.equal(state.alerted.stale,false)
   await send(state)
   await send(state)
   delete state.failure
@@ -106,11 +106,149 @@ test('Discord 只通知故障與已驗證的恢復，傳送失敗可重試，不
   assert.match(calls[1],/恢復/)
 })
 
-test('新案不能抵消消失的舊案號，三讀消失須保留原版',()=>{
+test('新案不能抵消消失的舊案號，三讀註記改掉也列出案號',()=>{
   const old=[{id:'a',status:'審查完畢(三讀)'}]
-  assert.throws(()=>checkChanges(old,[{id:'b'}]),/案號消失/)
-  assert.throws(()=>checkChanges(old,[{id:'a',status:'交付審查'}]),/三讀/)
-  assert.equal(checkChanges(old,[{id:'a',status:'三讀'}]),1)
+  assert.deepEqual(checkChanges(old,[{id:'b'}]),{revised:0,changes:[['a','從 LYAPI 消失']]})
+  assert.deepEqual(checkChanges(old,[{id:'a',status:'審查完畢'}]),{revised:1,changes:[['a','三讀註記改為「審查完畢」']]})
+  assert.deepEqual(checkChanges(old,[{id:'a',status:'三讀'}]),{revised:1,changes:[]})
+})
+
+// 案號與場次可以任意增減，其他欄位維持能通過檢查。
+const id=n=>String(202110172930000+n)
+function batch(rows,sittings=[]) {
+  const d=data()
+  d.agenda.rows=rows
+  d.brief.total=rows.length
+  d.brief.meetings=d.status.schedule.meetings=sittings
+  Object.assign(d.status.schedule.coverage,{from:'2026-12-20',to:'2026-12-26',expected:sittings.length,
+    verified:sittings.filter(m=>!m.pending).length})
+  return d
+}
+const bills=n=>Array.from({length:n},(_,i)=>({id:id(i),status:'審查完畢(三讀)',date:'2026-12-01'}))
+const sitting=(n,date='2026-12-23',more={})=>({date,unit:'內政委員會',time:'09:00-12:00',title:'審查條例',budget:false,
+  url:'https://ppg.ly.gov.tw/ppg/sittings/'+n+'/details?meetingDate=115%2F12%2F'+date.slice(-2),...more})
+
+test('10 筆以內的消失、欄位不完整和三讀更正照常發布，紀錄寫明案號，下一版不再重複',async()=>{
+  const {run}=sandbox()
+  await run(0,()=>batch(bills(40)))
+  await run(2)
+  const rows=bills(40).slice(3)
+  rows[0].status='審查完畢'
+  const next=batch(rows)
+  next.agenda.skipped=[id(1)]
+  next.status.check.missing=[id(2)]
+  const state=await run(180,()=>next)
+  assert.equal(state.failure,undefined)
+  assert.equal(state.current.total,37)
+  assert.deepEqual(state.current.review,[id(0)+' 從 LYAPI 消失',id(1)+' LYAPI 欄位不完整或案號重複，這筆沒有收錄',
+    id(2)+' 立法院已列，LYAPI 沒有',id(3)+' 三讀註記改為「審查完畢」'])
+  assert.match(state.history[0].detail,new RegExp(id(3)+' 三讀註記'))
+  assert.deepEqual(alerts(state,start+182*60000).issues,[])
+  await run(182)
+  const later=await run(360,()=>batch(rows))
+  assert.deepEqual(later.current.review,[])
+})
+
+test('一次超過 10 筆異動時保留上次資料，公開紀錄寫出筆數和其中一筆',async()=>{
+  const correct=(rows,n)=>rows.map((row,i)=>i<n?{...row,status:'審查完畢'}:row)
+  for (const [rows,reason] of [[bills(29),/少 11 筆/],[correct(bills(40),11),/11 筆議案.*202110172930000/],
+    [correct(bills(40).slice(6),5),/11 筆議案/]]) {
+    const {run}=sandbox()
+    await run(0,()=>batch(bills(40)))
+    const old=await run(2)
+    const state=await run(180,()=>batch(rows))
+    assert.match(state.failure,reason)
+    assert.equal(state.history[0].detail,state.failure)
+    assert.equal(state.current.id,old.current.id)
+  }
+})
+
+test('還沒開的會議從兩份資料消失時照常發布，標示到開會日過去；換編號或恢復就不再列',async()=>{
+  const {run,map}=sandbox()
+  const read=(state,name)=>JSON.parse(map.get(snapshotKey(state.current.id,name)))
+  await run(0,()=>batch(bills(2),[sitting(1),sitting(2,'2026-12-24')]))
+  await run(2)
+  const state=await run(180,()=>batch(bills(2),[sitting(2,'2026-12-24')]))
+  assert.equal(state.failure,undefined)
+  assert.deepEqual(state.current.removed,['2026-12-23|內政委員會|1'])
+  assert.match(state.history[0].detail,/12\/23 內政委員會 的會議已從立法院議程移除/)
+  assert.deepEqual(read(state,'brief').removed,state.current.removed)
+  assert.deepEqual(read(state,'status').schedule.removed,state.current.removed)
+  await run(182)
+  assert.deepEqual((await run(360,()=>batch(bills(2),[sitting(2,'2026-12-24')]))).current.removed,state.current.removed)
+  await run(362)
+  const past=()=>{
+    const d=batch(bills(2),[sitting(2,'2026-12-24')])
+    d.status.schedule.coverage.from='2026-12-24'
+    return d
+  }
+  assert.deepEqual((await run(540,past)).current.removed,[])
+})
+
+test('還沒開的會議一次少掉超過 10 場，視為來源異常',async()=>{
+  const {run}=sandbox()
+  await run(0,()=>batch(bills(2),Array.from({length:11},(_,i)=>sitting(i+1))))
+  await run(2)
+  assert.match((await run(180,()=>batch(bills(2)))).failure,/少了 11 場/)
+})
+
+test('單場待核對照常發布，寫出是哪一場和原因',async()=>{
+  const {run}=sandbox()
+  const state=await run(0,()=>batch(bills(2),[sitting(1),sitting(2,'2026-12-24',{pending:'立法院議事網 無法讀取（HTTP 400）'})]))
+  assert.equal(state.failure,undefined)
+  assert.deepEqual(state.current.review,['12/24 內政委員會 09:00 待核對，立法院議事網 無法讀取（HTTP 400）'])
+})
+
+test('已有個別提醒時，停止更新仍另外通知；舊版只記 true 時不重報，也等得到恢復通知',async()=>{
+  const {env}=sandbox()
+  env.DISCORD_WEBHOOK_URL='https://example.test/mock'
+  const calls=[]
+  const send=state=>notify(env,state,new Date(start+120000),async(url,init)=>{
+    calls.push(JSON.parse(init.body).content)
+    return new Response('ok')
+  })
+  const current={at:new Date(start).toISOString(),verified:'ok',news:1,sources:2,missingNews:['測試報'],review:[]}
+  const state={current}
+  await send(state)
+  assert.match(calls[0],/留意｜測試報無可用標題/)
+  state.failure='會議預報 無法讀取，保留上次資料'
+  await send(state)
+  assert.match(calls[1],/更新異常｜會議預報 無法讀取/)
+  assert.doesNotMatch(calls[1],/測試報/)
+  await send(state)
+  assert.equal(calls.length,2)
+  delete state.failure
+  current.review=['異動'.repeat(2000)]
+  await send(state)
+  assert.match(calls[2],/更新恢復/)
+  assert.match(calls[2],/留意｜異動/)
+  assert.ok(calls[2].length<2000)
+  assert.match(calls[2],/#health>$/)
+  current.missingNews=[],current.news=2,current.review=[]
+  await send(state)
+  assert.equal(calls.length,3)
+
+  const legacy={current:{...current,verified:undefined},alerted:true}
+  await send(legacy)
+  assert.equal(calls.length,3)
+  legacy.current.verified='ok'
+  await send(legacy)
+  assert.match(calls[3],/更新恢復/)
+  assert.deepEqual(legacy.alerted,{stale:false,notices:[]})
+})
+
+test('健康介面分開停止更新與個別提醒，個別提醒不佔用每頁的提醒列',async()=>{
+  const {onRequestGet}=await import('../functions/api/health.js')
+  const {run,env,map}=sandbox()
+  const partial=data()
+  partial.brief.sources.push({name:'測試報',ok:false})
+  const state=await run(0,()=>partial)
+  state.current.at=new Date().toISOString()
+  state.notificationFailed=true
+  map.set(indexKey,JSON.stringify(state))
+  const info=await (await onRequestGet({env})).json()
+  assert.deepEqual(info.issues,[])
+  assert.deepEqual(info.notices,['測試報無可用標題','維護通知重試中'])
 })
 
 test('以台北時間模擬整天排程，跨日與每天 05:48 都會發布且兩分鐘後讀回',async()=>{
@@ -216,7 +354,7 @@ test('單一新聞失效時正常發布，標明缺少哪一家，不誤報所�
   await run(0,()=>partial)
   const state=await run(2)
   assert.ok(state.current.verified)
-  assert.deepEqual(alerts(state,start+120000),['測試報無可用標題'])
+  assert.deepEqual(alerts(state,start+120000),{issues:[],notices:['測試報無可用標題']})
 })
 
 test('預覽站只讀四個公開介面，不帶使用者資訊或將關注與推薦轉送正式站',async t=>{
@@ -301,13 +439,14 @@ test('健康頁只摘要最近一次異常，跨日和多次重試都要等到�
     ['20T00:04','異常'],['19T23:48','異常'],
     ['19T21:00','讀回相符'],['19T20:45','異常'],
   ].map(([time,event])=>({at:'2026-12-'+time+':00+08:00',event,detail:'逐筆紀錄'}))
-  const render=async (issues,verified)=>{
-    const box={}
-    const ctx={location:{hash:'#health'},$:id=>id==='#health'?box:{},AbortSignal,
-      history:{},stamp:()=>'',link:()=>'',docs:'',esc:String,
-      fetch:async()=>Response.json({issues,history:log,current:{at:log[1].at,verified,total:7,compared:6,annotated:0,different:1}})}
+  const render=async (issues,verified,notices)=>{
+    const box={},banner={}
+    const ctx={location:{hash:'#health'},$:id=>id==='#health'?box:id==='#outage'?banner:{},AbortSignal,
+      history:{},stamp:()=>'',link:s=>'<a>'+s+'</a>',docs:'',esc:String,
+      fetch:async()=>Response.json({issues,notices,history:log,current:{at:log[1].at,verified,total:7,compared:6,annotated:0,different:1}})}
     runInNewContext(src,ctx)
     await ctx.loadHealth()
+    assert.equal(banner.innerHTML!=='',issues.length>0)
     assert.doesNotMatch(box.innerHTML,/<details[^>]* open/)
     assert.match(box.innerHTML,/<details id="comparison">.*?比對/s)
     assert.match(box.innerHTML,/<details><summary>查看最近的更新紀錄（8 筆）.*?逐筆紀錄/s)
@@ -317,9 +456,13 @@ test('健康頁只摘要最近一次異常，跨日和多次重試都要等到�
   assert.match(normal,/資料已更新並完成核對/)
   assert.match(normal,/12\/19 23:48 至 12\/20 00:22/)
   assert.doesNotMatch(normal,/逐筆紀錄|12\/19 20:45/)
-  const partial=await render(['部分新聞來源無可用標題'],log[0].at)
-  assert.match(partial,/部分新聞來源無可用標題/)
-  assert.doesNotMatch(partial,/已恢復|已更新並完成核對/)
+  assert.doesNotMatch(normal,/要留意/)
+  const noted=await render([],log[0].at,['測試報無可用標題','202110172930000 三讀註記改為「審查完畢」'])
+  assert.match(noted,/資料已更新並完成核對/)
+  assert.match(noted,/這次有 2 筆要留意.*測試報無可用標題.*<a>202110172930000<\/a> 三讀註記/s)
+  const failed=await render(['會議預報 無法讀取，保留上次資料'],log[0].at)
+  assert.match(failed,/會議預報 無法讀取/)
+  assert.doesNotMatch(failed,/已恢復|已更新並完成核對/)
   const pending=await render([])
   assert.match(pending,/正在核對/)
   assert.doesNotMatch(pending,/已恢復/)

@@ -30,7 +30,10 @@ function meetingRemindersAllowed(b, now=Date.now()) {
   const age=now-Date.parse(b?.previewAt||b?.at)
   return b?.calendarOK===true && !b.stale && !b.backup && age>=0 && age<=4*3600000
 }
+// pending 是這一場沒核對成功的原因，由更新程式寫入。
+const pendingNote = m => m.pending ? `<p class="pending"><b>待核對</b> ${esc(m.pending)}。時間與議程請以官方預報為準。</p>` : ''
 function meetingReminderReason(m,b,now=Date.now()) {
+  if (m.pending) return '這一場還沒核對，不提供提醒下載。'
   if (b?.calendarOK!==true) return '議程來源暫時無法讀取，保留資料僅供查核，不提供提醒下載。'
   if (b.backup) return '目前使用備份預報，請重查原件，不提供提醒下載。'
   if (!meetingRemindersAllowed(b,now)) return '資料可能過期，請重查原件，不提供提醒下載。'
@@ -56,6 +59,12 @@ function meetingDateState(b, date, coverage=meetingCoverage(b)) {
   if (b.calendarOK!==true) return '來源失敗'
   return b.meetings.some(m=>m.date===date)?'有場次':'未列場次'
 }
+// removed 每筆是「日期|委員會|編號」。同一天同一委員會還有別場時，多半是換了編號，不當成移除。
+function removedNote(removed, meetings, unit, date) {
+  const days=[...new Set((removed||[]).map(k=>k.split('|')).filter(k=>(!unit || k[1]===unit) && (!date || k[0]===date) &&
+    k[0]>=calendarDay() && !meetings.some(m=>m.date===k[0] && m.unit===k[1])).map(k=>k[0].slice(5).replace('-','/')+' '+k[1]))]
+  return days.map(d=>`<p class="pending"><b>已移除</b> ${esc(d)}原列的會議已從立法院議程移除，可能改期或取消。</p>`).join('')
+}
 function meetingLink(title,url) {
   return `<a class="meeting-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(title)}（另開分頁）">${esc(title)}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4 10 14M10 4H4v16h16v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
 }
@@ -72,11 +81,11 @@ function meeting(m, b=brief) {
       <div><dt>會議單位</dt><dd>${esc(m.unit)}</dd></div>
       <div><dt>會議室</dt><dd>${esc(m.room||'地點未公布')}</dd></div>
     </dl>
-    <h3 class="meeting-title">${esc(m.title)}</h3>
+    <h3 class="meeting-title">${esc(m.title)}</h3>${pendingNote(m)}
     <small>整理於 ${Number.isFinite(Date.parse(at))?localStamp(at,true):'時間未取得'}。預報可能臨時異動，非即時開會狀態。</small>
     <p class="note">本站未取得官方明列的發言順序、個別上台時間與質詢內容。</p>
     ${video?'':'<small>尚未取得本場影片連結，不代表沒有影片。</small>'}
-    <div class="actions meeting-actions">${meetingLink('官方預報與附件',m.url)}${video?meetingLink('本場官方影音',video):''}
+    <div class="actions meeting-actions">${meetingLink('官方預報與附件',m.url)}${m.pending?meetingLink('立法院會議預報清單',meetingForecast):''}${video?meetingLink('本場官方影音',video):''}
     ${reminder?`<button type="button" data-meeting-calendar="${encodeURIComponent(JSON.stringify({m,at}))}">下載行事曆</button>`:''}</div>
     ${reminder?'<small>提前 15 分鐘提醒。匯入後請確認行事曆軟體已允許通知。下載的預排不會自動更新；異動時請刪除舊事件後重新匯入。</small>':'<small class="meeting-reminder-note">'+esc(reason)+'</small>'}
     <details class="meeting-extra"><summary>發言資料與其他影音入口</summary>

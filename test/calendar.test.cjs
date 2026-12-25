@@ -56,7 +56,8 @@ async function verified(change=()=>{}) {
     if (u.hostname==='data.ly.gov.tw') return Response.json({dataList})
     if (u.hostname==='v2.ly.govapi.tw') return Response.json({total:8,meets})
     assert.equal(u.hostname,'ppg.ly.gov.tw')
-    return new Response(html[u.pathname.split('/')[3]])
+    const page=html[u.pathname.split('/')[3]]
+    return page?new Response(page):new Response(null,{status:400})
   },now)
 }
 
@@ -73,20 +74,34 @@ test('議事網逐場核對，保留同日兩場和非預算議程，預算摘�
   assert.equal(meetings[0].budget,false)
   assert.equal(schedule.committees.財政委員會.next,null)
 })
-test('拒絕漏列、重複、日期錯置、召集人或原文不符，不要求每週八組都有排審',async()=>{
-  for (const change of [
-    ({meets})=>meets.pop(), ({days})=>days.push(days[1]),
-    ({days})=>days[0].日期='2026-12-22',
-    ({days})=>days[0].委員會召集委員='李柏毅委員',
-    ({html})=>html[2]=html[2].replace('行政院','司法院'),
-    ({dataList})=>dataList.push({...row(24),meetingUnit:'內政委員會'}),
-  ]) await assert.rejects(verified(change))
+test('一場對不上、讀不到或只有一份資料列出時，只標示那一場，其他場次照常核對',async()=>{
+  for (const [change,title,reason] of [
+    [({days})=>days[0].日期='2026-12-22',/都市更新/,/缺少會議編號、日期/],
+    [({days})=>days[0].委員會召集委員='李柏毅委員',/都市更新/,/資料不符/],
+    [({html})=>html[2]=html[2].replace('行政院','司法院'),/行政院/,/資料不符/],
+    [({html})=>delete html[2],/行政院/,/無法讀取（HTTP 400）/],
+    [({dataList})=>dataList.push({...row(24,'4'),meetingUnit:'內政委員會',meetingContent:'116年度中央政府總預算案'}),/總預算/,/只有立法院資料集 42 列出/],
+  ]) {
+    const {schedule}=await verified(change)
+    const [pending,...rest]=schedule.meetings.filter(m=>m.pending)
+    assert.equal(rest.length,0)
+    assert.match(pending.title,title)
+    assert.match(pending.pending,reason)
+    assert.equal(pending.video,null)
+    assert.equal(schedule.coverage.expected,schedule.meetings.length)
+    assert.equal(schedule.coverage.verified,schedule.meetings.length-1)
+  }
+})
+test('同一場重複列出只留核對相符的一筆，整份會期缺一組委員會仍拒收',async()=>{
+  const {schedule}=await verified(({days})=>days.unshift({...days[1],會議事由:'舊議程'}))
+  assert.equal(schedule.meetings.length,3)
+  assert.equal(schedule.coverage.verified,3)
+  await assert.rejects(verified(({meets})=>meets.pop()),/會期資料不完整|筆數不符/)
   const {validateSchedule}=await import('../scripts/calendar.mjs')
   const before=await verified()
-  const keys=validateSchedule(before.schedule,before.meetings)
+  assert.deepEqual(validateSchedule(before.schedule,before.meetings),['2026-12-21|內政委員會|1','2026-12-23|內政委員會|2','2026-12-23|內政委員會|3'])
   const empty=await verified(({days})=>days.length=0)
-  assert.deepEqual(validateSchedule(empty.schedule,[],['2026-12-18|內政委員會|2']),[])
-  assert.throws(()=>validateSchedule(empty.schedule,[],keys),/涵蓋/)
+  assert.deepEqual(validateSchedule(empty.schedule,[]),[])
   before.schedule.meetings.pop()
   assert.throws(()=>validateSchedule(before.schedule,before.meetings),/涵蓋/)
 })

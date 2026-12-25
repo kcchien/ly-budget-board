@@ -17,9 +17,21 @@ test('重新抓取全屆，同號不重算，保留沒會期的法律案與多�
   const {rows} = await collect([row],1)
   assert.equal(rows[0].session,null)
   assert.deepEqual(rows[0].units,['司法及法制、教育及文化兩委員會'])
-  await assert.rejects(collect([row,row],2), /重複/)
   await assert.rejects(collect([row],2), /筆數/)
-  await assert.rejects(collect([{...row,最新進度日期:'錯誤'}],1), /欄位/)
+})
+
+test('個別議案重複或欄位不完整時略過並列出案號，超過 10 筆才拒收', async () => {
+  const {collectAgenda} = await import('../scripts/agenda.mjs')
+  const row = n => ({議案編號:String(202110232650000+n), 屆:11, 議案名稱:'測試', 議案類別:'法律案','提案單位/提案委員':'測試',議案狀態:'交付審查'})
+  const collect = items => collectAgenda(async url => Response.json(url.includes('meets?') ? {total:1,meets:[{}]} : url.includes('agg=')
+    ? {total:items.length,aggs:[{buckets:[{議案類別:'法律案',count:items.length}]}]} : {bills:items,total:items.length}))
+  assert.equal('skipped' in await collect([row(0)]), false)
+  const d = await collect([row(0),row(0),{...row(1),最新進度日期:'錯誤'},{...row(2),議案名稱:null},{...row(3),議案編號:'PRIVATE'}])
+  assert.deepEqual(d.rows.map(a=>a.id),['202110232650000'])
+  assert.deepEqual(d.skipped,['202110232650000','202110232650001','202110232650002','案號格式不符'])
+  const bad = Array.from({length:11},(_,i)=>({...row(i+1),議案狀態:''}))
+  assert.equal((await collect([row(0),...bad.slice(1)])).skipped.length,10)
+  await assert.rejects(collect([row(0),...bad]), /11 筆議案欄位不完整.*202110232650001/)
 })
 
 test('總預算公務部分按議決日或查核日比較，排除同號的其他教學卡', () => {

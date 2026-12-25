@@ -1,4 +1,7 @@
-// 只有程式內的來源名稱與固定錯誤類別可以進入公開紀錄。
+// 一次異動在這個數目以內，逐筆記下、其他資料照常發布。超過就當成來源異常，保留上次資料。
+export const isolatedLimit = 10
+
+// 只有程式內的來源名稱、固定錯誤類別與公開案號可以進入公開紀錄。
 export class SourceError extends Error {
   constructor(message, transient = false) {
     super(message)

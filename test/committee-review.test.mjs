@@ -14,9 +14,31 @@ test('全待查不採舊摘要與預報誤填階段，也不推論全會未審',
 })
 test('局部核實、多階段逐筆保留機關範圍，不取最高或最低階段',()=>{
   const s=summary({progress:[row('甲',{stage:0,scope:'甲部分'}),row('乙',{stage:2,scope:'乙公開部分'}),row('丙',{kind:'scheduled',scope:'丙基金'})]},'2026-12-22')
-  assert.equal(s.state,'所列機關有多種階段，分項列示')
+  assert.equal(s.state,'部分已初審完，部分還在審，部分結果待查')
   assert.deepEqual(s.records.map(r=>r.stage),[0,2,null])
-  assert.equal(summary({progress:[row('甲',{stage:1})]},'2026-12-22').state,'僅部分所列預算可確認階段')
+  assert.equal(summary({progress:[row('甲',{stage:1})]},'2026-12-22').state,'所列機關還在審')
+  assert.equal(summary({progress:[row('甲',{stage:2})]},'2026-12-22').state,'所列機關已初審完')
+})
+test('還沒列出的機關逐一點名，都列出時才說都已列出',()=>{
+  const c={slug:'economy',name:'經濟委員會',progress:[row('甲',{stage:2,scope:'甲預算'})],unlisted:['乙公司','丙基金']}
+  assert.equal(summary(c,'2026-12-25').coverage,'還沒列出：乙公司、丙基金。本會期查不到它們的審查紀錄。')
+  assert.equal(summary({...c,unlisted:undefined},'2026-12-25').coverage,'分給這個委員會審的機關都已列出，各筆只說明所列範圍。')
+  const m=shareModel(shareTarget('committees','economy'),{committeeReviewedAt:'2026-12-25',committees:[c]},null)
+  assert.match(shareLinks(m,'https://example.test').text,/整理進度：所列機關已初審完（2026-12-25）\n[\s\S]*\n另有 2 個單位還沒列出，名單與原件見分享頁。$/)
+  assert.match(sharePage(m,'https://example.test'),/還沒列出：乙公司、丙基金。/)
+})
+test('初審完另標是否須交黨團協商，同一說法用在分享文字與分享頁',()=>{
+  const words={true:'須交',false:'不須交',undefined:'官方紀錄沒寫'}
+  for(const talks of [true,false,undefined]) {
+    const progress=[row('甲',{stage:2,talks,scope:'甲預算',note:'審查完竣'})]
+    const r=record(progress[0],'2026-12-25')
+    assert.deepEqual([r.label,r.talks],['初審完',words[talks]])
+    const m=shareModel(shareTarget('committees','finance'),{committeeReviewedAt:'2026-12-25',committees:[{slug:'finance',name:'財政委員會',progress}]},null)
+    assert.ok(shareLinks(m,'https://example.test').text.includes('：'+r.status+'\n'))
+    assert.ok(sharePage(m,'https://example.test').includes('<dt>進度</dt><dd>初審完</dd><dt>黨團協商</dt><dd>'+words[talks]+'</dd>'))
+  }
+  // 還沒審完的不談協商，也不能因為誤填就顯示。
+  assert.deepEqual([record(row('甲',{stage:0,talks:true}),'2026-12-25').talks,record(row('甲',{kind:'scheduled',stage:2,talks:true}),'2026-12-25').talks],['',''])
 })
 test('獨立原件即使階段待查也保留結果、範圍及來源',()=>{
   const r=record(row('甲',{stage:null,note:'本次審查完竣，2 案保留',scope:'甲公務預算',source:'https://example.test/record.pdf#page=3',page:3}),'2026-12-22')
@@ -57,7 +79,7 @@ test('新聞範圍與歸屬保留於短摘要，平台只帶單一本站連結',
   const m=shareModel(shareTarget('committees',c.slug),{committeeReviewedAt:'2026-12-21',committees:[c]},null)
   const links=shareLinks(m,'https://example.test')
   assert.match(links.text,/報導所指國防部公開部分；新聞報導 2026-12-14/)
-  assert.match(links.text,/初審完，等協商/)
+  assert.match(links.text,/初審完，官方紀錄沒寫是否須交黨團協商/)
   assert.doesNotMatch(links.text,/https:|逐筆提案|整部會完成/)
   for(const key of ['threads','line']) {
     const params=new URL(links[key]).searchParams
@@ -77,10 +99,10 @@ test('官方會議影片不標成新聞，詳情與分享頁都附佐證連結',
   assert.match(sharePage(m,'https://example.test'),/立法院議事影片<\/a><br><a href="https:\/\/news\.example\.test\/a">新聞報導/)
 })
 test('分享文字超過 250 字時只放整筆，其餘報筆數',()=>{
-  const progress=Array.from({length:8},(_,i)=>row('機關'+i,{stage:2,scope:'公務預算範圍'}))
+  const progress=Array.from({length:8},(_,i)=>row('機關'+i,{stage:2,talks:true,scope:'公務預算範圍'}))
   const m=shareModel(shareTarget('committees','finance'),{committeeReviewedAt:'2026-12-24',committees:[{slug:'finance',name:'財政委員會',progress}]},null)
   const {text}=shareLinks(m,'https://example.test')
-  const shown=text.match(/^機關\d（公務預算範圍；議程 2026-12-16）：初審完，等協商$/gm)
+  const shown=text.match(/^機關\d（公務預算範圍；議程 2026-12-16）：初審完，須交黨團協商$/gm)
   assert.ok(text.length<=250 && shown.length>0)
   assert.ok(text.includes('另有 '+(8-shown.length)+' 筆，見分享頁'))
 })

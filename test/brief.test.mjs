@@ -75,6 +75,33 @@ test('生活分類之外的案子也能入選，同法不同案號合併且不�
   assert.equal(result.events[1].points[1],5)
   assert.equal(focus([row('1','2026-12-12'),row('2','2026-12-26')]).count,0)
 })
+test('同一部法律的增訂、刪除和部分修正只列一題，施行法是另一部',()=>{
+  const law=(id,title)=>row(id,'2026-12-19','「'+title+'」，請審議案。')
+  const {events}=focus([law('100','癌症防治法第十六條條文修正草案'),law('101','癌症防治法增訂第九條之一及第九條之二條文草案'),
+    law('102','癌症防治法刪除第二條條文草案'),law('103','中華民國刑法刪除第九十條條文草案'),law('104','中華民國刑法施行法部分條文修正草案')])
+  assert.deepEqual(events.map(e=>[e.label,e.ids.length]),[['癌症防治法',3],['中華民國刑法',1],['中華民國刑法施行法',1]])
+})
+test('預算決議的書面報告同一年度合成一題，審查完畢也不和法案拿一樣的進度分',()=>{
+  const report=(id,title)=>({...row(id,'2026-12-19',title),type:'預(決) 算決議案、定期報告',status:'審查完畢'})
+  const {events,rows}=focus([row('200','2026-12-17','「河川保育法第二條修正草案」'),
+    report('100','函，為115年度中央政府總預算決議，檢送歲出第20款第3項書面報告，請查照案。'),
+    report('101','函，為115年度中央政府總預算附屬單位預算決議，檢送交通作業基金書面報告，請查照案。'),
+    report('102','函，為114年度中央政府總預算決議，檢送書面報告，請查照案。'),
+    report('103','函送115年第3季媒體政策及業務宣導執行情形表，請查照案。')])
+  assert.equal(rows,5)
+  assert.deepEqual(events.map(e=>[e.label,e.ids.length,e.points[1]]),[['河川保育法',1,12],['115 年度總預算決議的書面報告',2,5],
+    ['114 年度總預算決議的書面報告',1,5],['特別預算決議與定期報告',1,5]])
+  assert.match(events[1].answer,/不是法案/)
+  assert.equal(events[1].decision,undefined)
+})
+test('送審案和委員會審查報告是同一件事，只列一題',()=>{
+  const fund=(id,title,status)=>({...row(id,'2026-12-19',title),type:'法人預(決)算案',status})
+  const {events}=focus([fund('100','函送財團法人臺灣更生保護會116年度預算書案。','審查完畢'),
+    fund('101','報告審查法務部函送財團法人臺灣更生保護會116年度預算書案。','交付協商')])
+  assert.equal(events.length,1)
+  assert.deepEqual(events[0].ids,['100','101'])
+  assert.match(events[0].label,/^財團法人臺灣更生保護會/)
+})
 test('公報決議有日期與案號限制，提案文字不能當成已通過的決議',()=>{
   const a={...row('212110273310000','2026-12-22','116年度中央政府總預算案普發現金'),type:'一般提案',session:6,status:'排入院會(討論事項)'}
   const [e]=focus([a]).events

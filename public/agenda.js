@@ -33,6 +33,56 @@ function budgetTiming(bill, checked) {
 function issueSearchText(text) {
   return text.toLowerCase().replace(/臺/g, '台')
 }
+// 一般人查簡稱，議案原文多半寫全名。左邊是簡稱，右邊照議案原文的用字，對到多個全名時用空格分開。
+const fullNames = {
+  // 機關
+  衛福部:'衛生福利部', 健保署:'中央健康保險署', 疾管署:'疾病管制署', 食藥署:'食品藥物管理署', 國健署:'國民健康署', 社家署:'社會及家庭署',
+  勞保局:'勞工保險局', 勞發署:'勞動力發展署', 職安署:'職業安全衛生署', 國產署:'國有財產署', 數發部:'數位發展部', 數位部:'數位發展部',
+  陸委會:'大陸委員會', 原民會:'原住民族委員會', 客委會:'客家委員會', 僑委會:'僑務委員會', 海委會:'海洋委員會', 核安會:'核能安全委員會',
+  金管會:'金融監督管理委員會', 中選會:'中央選舉委員會', 國科會:'國家科學及技術委員會', 國發會:'國家發展委員會', 公平會:'公平交易委員會',
+  工程會:'公共工程委員會', 運安會:'國家運輸安全調查委員會', 退輔會:'國軍退除役官兵輔導委員會', 黨產會:'不當黨產處理委員會',
+  NCC:'國家通訊傳播委員會', 通傳會:'國家通訊傳播委員會', 人事總處:'人事行政總處', 央行:'中央銀行', 國安局:'國家安全局', 國安會:'國家安全會議',
+  中研院:'中央研究院', 中科院:'國家中山科學研究院', 國衛院:'國家衛生研究院', 工研院:'工業技術研究院', 國訓中心:'國家運動訓練中心',
+  台鐵:'臺灣鐵路', 高鐵:'高速鐵路',
+  // 改制的機關，現在的名稱和舊名一起查
+  農委會:'農業部 農業委員會', 環保署:'環境部 環境保護署',
+  // 選舉、財政與政府
+  選罷法:'公職人員選舉罷免法 總統副總統選舉罷免法', 公投:'公民投票', 財劃法:'財政收支劃分法', 國安法:'國家安全法', 兩岸條例:'臺灣地區與大陸地區人民關係條例',
+  兩岸人民關係條例:'臺灣地區與大陸地區人民關係條例', 全動法:'全民防衛動員準備法', 退撫法:'公務人員退休資遣撫卹法', 國賠:'國家賠償', 促參法:'促進民間參與公共建設法',
+  個資:'個人資料', 個資法:'個人資料保護法', 資安:'資通安全', 資安法:'資通安全管理法', 衛廣法:'衛星廣播電視法', 災防法:'災害防救法', 國土法:'國土計畫法',
+  // 治安與司法
+  詐騙:'詐欺', 打詐:'詐欺犯罪危害防制', 洗防法:'洗錢防制法', 社維法:'社會秩序維護法', 道交條例:'道路交通管理處罰條例', 跟騷法:'跟蹤騷擾防制法',
+  家暴:'家庭暴力', 家暴法:'家庭暴力防治法', 犯保法:'犯罪被害人權益保障法', 少事法:'少年事件處理法',
+  刑訴:'刑事訴訟', 民訴:'民事訴訟', 行訴:'行政訴訟', 憲訴:'憲法訴訟',
+  // 保險、照顧與平權
+  健保:'全民健康保險', 全民健保:'全民健康保險', 勞保:'勞工保險', 勞退:'勞工退休金', 就保:'就業保險', 國保:'國民年金', 農保:'農民健康保險', 農退:'農民退休儲金',
+  公保:'公教人員保險', 軍保:'軍人保險', 長照:'長期照顧', 長照法:'長期照顧服務法', 老福法:'老人福利法', 社救法:'社會救助法', 癌防法:'癌症防治法',
+  身障:'身心障礙', 身權法:'身心障礙者權益保障法', 兒少:'兒童及少年', 兒少法:'兒童及少年福利與權益保障法', 兒少權法:'兒童及少年福利與權益保障法',
+  性平:'性別平等', 性平法:'性別平等工作法 性別平等教育法 性騷擾防治法', 性工法:'性別平等工作法', 性騷法:'性騷擾防治法', 原基法:'原住民族基本法',
+  // 勞動、教育與文化
+  勞基法:'勞動基準法', 職安法:'職業安全衛生法', 就服法:'就業服務法', 災保法:'勞工職業災害保險及保護法', 職災保險:'勞工職業災害保險',
+  幼教法:'幼兒教育及照顧法', 幼照法:'幼兒教育及照顧法', 特教:'特殊教育', 高教:'高等教育', 技職:'技術及職業教育', 私校法:'私立學校法',
+  國體法:'國民體育法', 文資法:'文化資產保存法', 文創法:'文化創意產業發展法',
+  // 居住、產業與環境
+  都更:'都市更新', 危老:'都市危險及老舊建築物', 危老條例:'都市危險及老舊建築物加速重建條例', 社宅:'社會住宅', 租補:'租金補貼', 租賃專法:'租賃住宅市場發展及管理條例',
+  產創:'產業創新', 證交:'證券交易', 農發條例:'農業發展條例', 食安:'食品安全', 食安法:'食品安全衛生管理法', 動保:'動物保護', 野保法:'野生動物保育法',
+  環評:'環境影響評估', 空污:'空氣污染', 空污法:'空氣污染防制法', 水污法:'水污染防治法', 廢清法:'廢棄物清理法', 氣候法:'氣候變遷因應法',
+  再生能源條例:'再生能源發展條例', 核管法:'核子反應器設施管制法',
+}
+const shortNames = Object.keys(fullNames).sort((a,b) => b.length - a.length)
+// 每個詞可以換成全名再查，查原詞的結果照樣保留。只認詞首的簡稱並先比長的：
+// 「健保署」不當成「健保」，「中央行政機關」也不會當成「央行」。
+function searchTerms(text) {
+  const notes = new Set()
+  const terms = issueSearchText(text).trim().split(/\s+/).map(term => {
+    const short = shortNames.find(name => term.startsWith(issueSearchText(name)))
+    if (!short) return [term]
+    const names = fullNames[short].split(' ')
+    notes.add('「' + short + '」也查「' + names.join('」「') + '」')
+    return [term, ...names.map(name => issueSearchText(name) + term.slice(short.length))]
+  })
+  return {terms, note:[...notes].join('，')}
+}
 function prepareIssues(data, board, review) {
   const asOf = new Date(data.at).toLocaleDateString('sv-SE', {timeZone:'Asia/Taipei'})
   const budgets = new Map(board.bills.filter(b => b.slug.endsWith('-general') && b.deadline).map(b => [b.billNo,b]))
@@ -146,7 +196,7 @@ function issueCard(a) {
   </article>`
 }
 function renderIssues() {
-  const q = issueSearchText($('#findIssue').value).trim().split(/\s+/)
+  const {terms, note} = searchTerms($('#findIssue').value)
   const type = $('#issueType').value
   const session = $('#issueSession').value
   const stage = $('#issueStage').value
@@ -155,7 +205,7 @@ function renderIssues() {
   const matches = agenda.rows.filter(a => (!issueTopic || (issueTopic.ids ? issueTopic.ids.includes(a.id) : ['法律案','中央政府總預算案','條約案'].includes(a.type) && issueTopic.terms.some(term=>a.title.includes(term)))) &&
     (!type || a.type === type) &&
     (!session || String(a.session) === session) && (!stage || String(a.lane) === stage) &&
-    q.every(term => a.search.includes(term)))
+    terms.every(words => words.some(word => a.search.includes(word))))
   signals.forEach(([, , test], i) => {
     const btn = $('#signals').children[i]
     btn.setAttribute('aria-pressed', i === signal)
@@ -170,6 +220,7 @@ function renderIssues() {
     return d || (a[key] === b[key] ? 0 : (a[key] > b[key] ? -1 : 1) * (rank(a) === 1 ? -1 : 1))
   })
   $('#issueCount').textContent = '符合 ' + shown.length.toLocaleString() + ' 個案號'
+  $('#searchNote').textContent = note
   $('#timeHelp').textContent = signals[signal][3] + ' 天數長不一定是延誤。'
   const columns = lanes.map(([title,icon,hint],i) => {
     const items = shown.filter(a => a.lane === i)

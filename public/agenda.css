@@ -13,6 +13,7 @@
 #signals .seal { color:var(--ink) }
 .agenda-line { justify-content:start; gap:.6em; margin-bottom:.6rem }
 #issueCount { margin-left:auto }
+#searchNote { margin:0; color:var(--ink) }
 #timeHelp { margin:0 0 .8rem }
 #lanes { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)) }
 .lane { background:#f3f0ea; border-top:4px solid var(--ink); padding:.6rem; display:grid; gap:.65rem }

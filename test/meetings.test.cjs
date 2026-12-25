@@ -84,6 +84,27 @@ test('來源失敗但仍有未來場次時保留查核入口、警示且禁止�
  }
  assert.match(c.topicMeetings(b,['都更']),/保留資料僅供查核，不提供提醒下載/)
 })
+test('待核對的場次寫明原因、附官方清單、不提供提醒，其他場次不受影響',()=>{
+ const c=context(),b={at,calendarOK:true}
+ const html=c.meeting({...m,pending:'立法院議事網 無法讀取（HTTP 400）'},b)
+ assert.match(html,/<b>待核對<\/b> 立法院議事網 無法讀取（HTTP 400）/)
+ assert.match(html,/MeetingList\.aspx/)
+ assert.match(html,/都更條例/)
+ assert.doesNotMatch(html,/data-meeting-calendar=/)
+ assert.doesNotMatch(c.meeting(m,b),/待核對/)
+ assert.match(c.meeting(m,b),/data-meeting-calendar=/)
+})
+test('已移除的場次標示到開會日，同一天同一委員會還有別場就不列',()=>{
+ const c=context(),removed=['2026-12-20|內政委員會|1','2026-12-23|內政委員會|2','2026-12-24|財政委員會|3']
+ const all=c.removedNote(removed,[])
+ assert.match(all,/12\/23 內政委員會原列的會議已從立法院議程移除，可能改期或取消/)
+ assert.match(all,/12\/24 財政委員會/)
+ assert.doesNotMatch(all,/12\/20/)
+ assert.doesNotMatch(c.removedNote(removed,[m]),/內政/)
+ assert.doesNotMatch(c.removedNote(removed,[],'財政委員會'),/內政/)
+ assert.equal(c.removedNote(removed,[],null,'2026-12-25'),'')
+ assert.equal(c.removedNote(undefined,[]),'')
+})
 test('下載當下重新核對來源狀態，不接受畫面先前產生的按鈕',()=>{
  const c=context(),button={dataset:{meetingCalendar:encodeURIComponent(JSON.stringify({m,at}))}}
  c.brief={at,calendarOK:false}

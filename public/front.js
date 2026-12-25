@@ -80,6 +80,7 @@ function dayPicker(box,b) {
     const state=meetingDateState(b,d,coverage)
     $('#dayList').innerHTML = state==='未涵蓋'?'<p>本批資料未涵蓋這一天，無法確認有沒有場次。請查官方預報。</p>':
       (state==='來源失敗'?'<p>議程讀取失敗，無法確認當日安排。保留場次僅供查核，請查官方預報。</p>':'')+
+      removedNote(b.removed,b.meetings,null,d)+
       (b.meetings.filter(m=>m.date===d).map(m=>meeting(m,b)).join('') || (state==='未列場次'?'<p>本批資料涵蓋這一天，但未列出當日預報，不代表沒有開會。</p>':''))
   }
   box.querySelectorAll('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))

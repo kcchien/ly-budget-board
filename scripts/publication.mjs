@@ -17,18 +17,22 @@ export async function checksum(raw) {
   return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
 }
 
+// issues 代表線上資料沒有照時間更新，每一頁都要提醒。
+// notices 只影響一家新聞或個別紀錄，其他資料照常更新，留在健康頁。
 export function alerts(state,now=Date.now()) {
-  const errors=[]
-  if (!state?.current) errors.push('還沒有通過檢查的資料')
-  if (state?.failure) errors.push(state.failure)
+  const issues=[]
+  const notices=[]
+  if (!state?.current) issues.push('還沒有通過檢查的資料')
+  if (state?.failure) issues.push(state.failure)
   const current=state?.current
   if (current) {
-    if (now > nextRun(current.at)+grace) errors.push('已超過預定更新時間 15 分鐘')
-    if (!current.verified && now>Date.parse(current.at)+grace) errors.push('尚未完成發布後核對')
+    if (now > nextRun(current.at)+grace) issues.push('已超過預定更新時間 15 分鐘')
+    if (!current.verified && now>Date.parse(current.at)+grace) issues.push('尚未完成發布後核對')
     if (current.news < current.sources)
-      errors.push((current.missingNews?.join('、') || '部分新聞來源')+'無可用標題')
+      for (const name of current.missingNews || ['部分新聞來源']) notices.push(name+'無可用標題')
+    notices.push(...current.review || [])
   }
-  return errors
+  return {issues,notices}
 }
 
 // 預覽站只讀正式站公開資料，不帶入訪客的查詢參數、Cookie 或關注識別碼。

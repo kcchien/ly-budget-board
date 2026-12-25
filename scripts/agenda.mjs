@@ -1,4 +1,4 @@
-import {readJSON} from './source.mjs'
+import {readJSON,SourceError,isolatedLimit} from './source.mjs'
 
 // 依議案類別分批。直接按會期抓取會漏掉未填會期的議案。
 export async function collectAgenda(request = fetch) {
@@ -18,7 +18,7 @@ export async function collectAgenda(request = fetch) {
     let current
     for (const group of groups) {
       if (group.count > 10000) {
-        if (field !== '議案類別') throw Error('議案超過查詢上限')
+        if (field !== '議案類別') throw new SourceError('LYAPI 議案超過單次查詢上限')
         partition(summary.aggs[1].buckets.filter(x => x[field] === group[field]), '議案狀態', {[field]: [group[field]]})
         continue
       }
@@ -35,7 +35,7 @@ export async function collectAgenda(request = fetch) {
   const query = new URLSearchParams({屆:11,limit:10000})
   for (const field of ['會議代碼','會議資料.日期','會議資料.會議地點']) query.append('output_fields',field)
   const {total,meets} = await readJSON(request, 'https://v2.ly.govapi.tw/meets?' + query, 'LYAPI 會議')
-  if (!total || total !== meets.length) throw Error('會議筆數不符')
+  if (!total || total !== meets.length) throw new SourceError('LYAPI 會議筆數不符')
   for (const meet of meets) {
     for (const day of meet.會議資料 || []) {
       const key = meet.會議代碼 + '/' + day.日期
@@ -45,16 +45,19 @@ export async function collectAgenda(request = fetch) {
   }
   const ids = new Set()
   const rows = []
+  const skipped = []
   for (const {filters, count} of batches) {
     const data = await read(filters, count)
-    if (count !== data.total || data.bills.length !== count) throw Error('分批筆數不符')
+    if (count !== data.total || data.bills.length !== count) throw new SourceError('LYAPI 議案分批筆數不符')
     for (const b of data.bills) {
       const id = b.議案編號
       if (![b.提案日期, b.最新進度日期].every(d => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)))) ||
           (b.會期 != null && !Number.isInteger(b.會期)) || !Array.isArray(b.提案人 || []) ||
           b.屆 !== 11 || !/^\d{15}$/.test(id) || ids.has(id) ||
-          ![b.議案名稱,b.議案類別,b.議案狀態,b['提案單位/提案委員']].every(s => typeof s === 'string' && s.trim()))
-        throw Error('案號重複或欄位錯誤 ' + id)
+          ![b.議案名稱,b.議案類別,b.議案狀態,b['提案單位/提案委員']].every(s => typeof s === 'string' && s.trim())) {
+        skipped.push(/^\d{15}$/.test(id) ? id : '案號格式不符')
+        continue
+      }
       ids.add(id)
       const units = new Set()
       for (const step of b.議案流程 || []) {
@@ -68,6 +71,7 @@ export async function collectAgenda(request = fetch) {
         session:b.會期 || null, start:b.提案日期 || null, date:b.最新進度日期 || null})
     }
   }
-  if (!rows.length || rows.length !== summary.total) throw Error('全屆總數不符')
-  return {at: new Date().toISOString(), rows}
+  if (!rows.length || rows.length + skipped.length !== summary.total) throw new SourceError('LYAPI 議案全屆總數不符')
+  if (skipped.length > isolatedLimit) throw new SourceError('LYAPI 有 ' + skipped.length + ' 筆議案欄位不完整或案號重複，例如 ' + skipped[0])
+  return {at: new Date().toISOString(), rows, ...(skipped.length && {skipped})}
 }

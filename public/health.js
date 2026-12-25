@@ -64,7 +64,7 @@ async function loadHealth() {
   const visible=location.hash==='#health'
   if (visible) box.innerHTML='<p role="status">正在核對更新紀錄…</p>'
   try {
-    const {current:c,issues,next,history:log=[],retry}=await readHealth()
+    const {current:c,issues,notices=[],next,history:log=[],retry}=await readHealth()
     published=c?.at
     healthUnavailable=!published
     showUpdateTime()
@@ -81,6 +81,8 @@ async function loadHealth() {
           <span>${retry?'預計重試':'下次預定更新'} <b>${localStamp(retry||next)}</b></span><small>台灣時間</small></div>`:''}
       </div></div>
       ${recovery?`<p class="recovery"><b>最近一次異常已恢復</b><span>${recovery}</span></p>`:''}
+      ${notices.length?`<section><h2>這次有 ${notices.length} 筆要留意</h2><p>其他資料照常更新。點案號可以查立法院原案。</p>
+        ${notices.map(x=>'<p class="entry">'+esc(x).replace(/\b\d{15}\b/g,id=>link(id,'https://ppg.ly.gov.tw/ppg/bills/'+id+'/details'))+'</p>').join('')}</section>`:''}
       ${c?`<h2>本站收錄了什麼？</h2>
       <div class="areas">
         <a href="#agenda">${stamp('book')}<span>${c.total.toLocaleString()} 個案號<small>第 11 屆立法院</small></span></a>

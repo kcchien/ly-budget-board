@@ -134,7 +134,7 @@ test('同案的多位委員、姓名異體字及前立委連往正確資料卡',
   assert.ok(!html.includes('<script>'))
 })
 
-test('八組分項進度附查證日期與來源，經濟及財政區分逐案處理和詢答',()=>{
+test('八組分項進度附查證日期與來源，經濟已初審完，財政分開列初審完與詢答',()=>{
   const {committees}=window.BOARD
   assert.equal(committees.length,8)
   for (const c of committees) {
@@ -144,14 +144,8 @@ test('八組分項進度附查證日期與來源，經濟及財政區分逐案�
       assert.match(date,/^\d\d\/\d\d$/)
       assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+|https:\/\/ivod\.ly\.gov\.tw\/Play\/Full\/1M\/\d+)$/)
     }
-    if (c.slug==='economy') {
-      assert.equal(c.stageIdx,2)
-      assert.ok(c.progress.every(([,stage])=>stage.includes('初審完')))
-    }
-    if (c.slug==='finance') {
-      assert.equal(c.stageIdx,1)
-      assert.ok(c.progress.some(([,stage])=>stage.includes('問答')))
-      assert.ok(c.progress.some(([,stage])=>/決議|逐案討論/.test(stage)))
-    }
+    const stages=[...new Set(c.progress.map(row=>row[4].stage))].sort()
+    if (c.slug==='economy') assert.deepEqual(stages,[2])
+    if (c.slug==='finance') assert.deepEqual(stages,[0,2])
   }
 })

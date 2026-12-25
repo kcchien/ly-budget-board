@@ -30,8 +30,16 @@ test('八卡的每筆紀錄保留原日期與來源，階段另附適用範圍�
     if (Number.isInteger(r.stage)) {
       assert.ok(r.stage>=0 && r.stage<=3)
       assert.ok(r.source || id.startsWith('https:'))
-      if (r.source) assert.match(r.source,/#page=\d+$/)
+      // PDF 要帶頁碼；有些場次立法院只公布 Word 檔，沒有頁碼可帶。
+      if (r.source) assert.match(r.source,/#page=\d+$|\.docx?$/)
     }
+  }
+})
+test('有會後紀錄的都標出階段，主管機關不是有紀錄就是被點名還沒列出',()=>{
+  for (const c of B.committees) {
+    const listed=c.progress.map(([agency,,,,r])=>agency+r.scope).join('\n')
+    for (const agency of c.agencies) assert.ok(listed.includes(agency) || c.unlisted?.includes(agency),c.name+'沒交代'+agency)
+    for (const [agency,,,,r] of c.progress) if (r.kind!=='scheduled') assert.ok(Number.isInteger(r.stage),agency+'有會後紀錄卻沒有階段')
   }
 })
 test('同階段不同補充、同會多階段的文字和亮格共用定義',()=>{
@@ -54,10 +62,24 @@ test('只有預報、過去預報與缺資料均不亮階段，預報即使誤�
   assert.ok(html.includes('class="progress"'))
   assert.doesNotMatch(html,/class="seg (?:now|done)"|0%|未開始/)
 })
-test('部分完成和保留不直接升為初審完成或協商',()=>{
+test('審完和是否須交黨團協商分開標示，紀錄沒寫的照實說',()=>{
   const all=B.committees.flatMap(c=>c.progress)
-  for (const name of ['教育部及所屬','勞動部','運安會','數位發展部、資安署']) assert.equal(all.find(r=>r[0]===name)[4].stage,null)
-  for (const name of ['農業部','國發會','陸委會','外交部','立法院','考試院']) assert.equal(all.find(r=>r[0]===name)[4].stage,2)
+  const find=name=>CommitteeReview.record(all.find(r=>r[0]===name),'2026-12-25')
+  for (const name of ['教育部及所屬','勞動部','運安會','數位發展部、資安署','環境部','中央銀行']) {
+    assert.equal(find(name).label,'初審完')
+    assert.equal(find(name).talks,'官方紀錄沒寫')
+  }
+  for (const name of ['農業部','國發會','陸委會','外交部','立法院','考試院']) {
+    assert.equal(find(name).label,'初審完')
+    assert.equal(find(name).talks,'須交')
+  }
+  // 還在審的不談協商。
+  for (const name of ['國安局','文化部','故宮','NCC']) {
+    assert.ok(find(name).stage<2)
+    assert.equal(find(name).talks,'')
+  }
+  const html=render([['甲','原文','12/02','2026112662',{stage:2,talks:false,scope:'甲',note:'審查完竣'}]])
+  assert.match(html,/class="review-stage">初審完<\/dd><\/div><div><dt>黨團協商<\/dt><dd>不須交<\/dd>/)
 })
 test('排審分開處理未取得、未列入、過期與未來多筆日期',()=>{
   const code=app.slice(app.indexOf('function scheduleHtml'),app.indexOf('function calendarNote'))
@@ -94,12 +116,13 @@ test('同步時列表書籤維持可聚焦、明示忙碌狀態，沿用關注�
   assert.equal(other.disabled,true)
 })
 test('新增列表以語意欄位分開機關、進度、日期、範圍與來源，不靠符號分隔',()=>{
-  const html=render(B.committees[1].progress)
+  const news=['甲部','整部會完成','12/14','https://news.example.test/article',{stage:2,scope:'報導所指公開部分',note:'未核對逐筆提案'}]
+  const html=render([...B.committees[1].progress,news])
   assert.match(html,/<h5>國防部<\/h5>/)
-  for (const field of ['進度','會議日期','報導日期','適用範圍','來源']) assert.ok(html.includes('<dt>'+field+'</dt>'))
+  for (const field of ['進度','黨團協商','會議日期','報導日期','適用範圍','來源']) assert.ok(html.includes('<dt>'+field+'</dt>'))
   assert.match(html,/<time datetime="2026-12-14">12\/14<\/time>/)
-  assert.ok(html.includes('新聞報導') && html.includes('立法院議事錄第 84 頁'))
-  assert.ok(html.includes('未核對逐筆提案') && html.includes('議程註明僅詢答。'))
+  assert.ok(html.includes('立法院議事影片') && html.includes('新聞報導') && html.includes('立法院議事錄第 84 頁'))
+  assert.ok(html.includes('未核對逐筆提案') && !html.includes('整部會完成'))
   assert.doesNotMatch(html,/[｜・→]/)
 })
 test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=>{
@@ -115,24 +138,13 @@ test('列表主按鈕只寫委員與議程，全體人數保留在席次區',()=
   assert.match(html,/<div class="committee-seats"><b>全體委員 1 人<\/b>/)
   assert.doesNotMatch(html,/查看所有委員|→/)
 })
+const scheduledRow=['丁局','已逐案討論','12/16','2026121160',{kind:'scheduled',scope:'丁局公開及機密預算',agenda:'審查 116 年度預算，議程註明僅詢答。'}]
 test('仍無會後結果的預報只列已核對的排定事項，不引用舊摘要或未證實結果',()=>{
-  const scheduled=B.committees.flatMap(c=>c.progress).filter(r=>r[4]?.kind==='scheduled')
-  assert.equal(scheduled.length,1)
-  const scopes={
-    '國安局':'國家安全局收支公開及機密預算'
-  }
-  for (const row of scheduled) {
-    const [,oldSummary,,,review]=row
-    assert.ok(review.agenda && review.scope)
-    assert.equal(review.scope,scopes[row[0]])
-    assert.equal(review.note,undefined)
-    const html=render([row])
-    assert.ok(html.includes('<dt>排定事項</dt><dd>'+review.agenda))
-    assert.ok(html.includes('class="progress"'))
-    assert.doesNotMatch(html,/class="seg (?:now|done)"|0%|未開始/)
-    assert.doesNotMatch(html,/先前整理|原整理|只有預報|無足夠依據|這次只問答|已逐案討論/)
-    if (/這次只問答|已逐案討論/.test(oldSummary)) assert.ok(!html.includes(oldSummary))
-  }
+  const html=render([scheduledRow])
+  assert.ok(html.includes('<dt>排定事項</dt><dd>'+scheduledRow[4].agenda))
+  assert.ok(html.includes('class="progress"'))
+  assert.doesNotMatch(html,/class="seg (?:now|done)"|0%|未開始|黨團協商/)
+  assert.doesNotMatch(html,/先前整理|原整理|只有預報|無足夠依據|這次只問答|已逐案討論/)
 })
 test('預報隔離舊結果文字，未知及過去預報的狀態各只說一次',()=>{
   const rows=[['預報','已完成審查','12/16','2026121160',{kind:'scheduled',stage:2,agenda:'審查預算，議程註明僅詢答。',note:'先前整理記載已完成'}],
@@ -146,10 +158,13 @@ test('預報隔離舊結果文字，未知及過去預報的狀態各只說一�
     assert.match(html,/<dt>來源<\/dt>/)
   }
 })
-test('資料範圍與整理日期分行，不以間隔點排版',()=>{
+test('點名還沒列出的機關並附分配表，整理日期另起一行',()=>{
   const html=render([])
-  assert.match(html,/未列出的進度待查。<\/span><span>整理日期 <time datetime="2026-12-24">2026-12-24<\/time>/)
+  assert.match(html,/<span>分給這個委員會審的機關都已列出，各筆只說明所列範圍。<\/span><span><a href="https:\/\/ppg\.ly\.gov\.tw\/[^"]+\.pdf#page=3">立法院審查分配表<\/a><\/span><span>整理日期 <time datetime="(\d{4}-\d\d-\d\d)">\1<\/time>/)
   assert.doesNotMatch(html,/[・·｜]/)
+  const economy=B.committees.find(c=>c.slug==='economy')
+  const {list,drawer}=renderViews(economy)
+  for (const view of [list,drawer]) assert.match(view,/還沒列出：台灣中油公司、台灣自來水公司、[^<]*本會期查不到它們的審查紀錄。/)
 })
 function renderViews(c) {
   const els={'#calendarNote':{},'#committeeList':{}}
@@ -165,29 +180,30 @@ function renderViews(c) {
   })
   return {list:els['#committeeList'].innerHTML,drawer}
 }
-for (const c of B.committees) for (const row of c.progress.filter(r=>r[4]?.kind==='scheduled')) {
-  test(row[0]+'的列表與詳情共用紀錄，保留排定事項、日期及來源而不回讀舊結果',()=>{
-    const {list,drawer}=renderViews(c)
+test('列表與詳情共用紀錄，保留排定事項、日期及來源而不回讀舊結果',()=>{
+  const c={...B.committees[1],progress:[...B.committees[1].progress,scheduledRow]}
+  const {list,drawer}=renderViews(c)
+  for (const row of c.progress) {
     const agency=render([row]).match(/<div class="agency-review">[\s\S]*<\/div><\/section>/)[0].replace(/<\/section>$/,'')
     assert.ok(list.includes(agency))
     assert.ok(drawer.includes(agency))
-    assert.ok(drawer.includes('預定，結果待查'))
-    assert.doesNotMatch(drawer,/這次只問答|已逐案討論|先前整理|原整理|class="status"/)
-    const records=drawer.indexOf('class="agency-reviews"')
-    assert.ok(drawer.indexOf('全體委員（')<drawer.indexOf('id="drawerSchedule"'))
-    assert.ok(drawer.indexOf('id="drawerSchedule"')<records)
-    assert.doesNotMatch(drawer.slice(0,records),/class="progress"/)
-    assert.ok(drawer.includes('data-member="'))
-    assert.ok(drawer.includes('data-share-kind="committees"'))
-    assert.ok(drawer.includes('data-watch="'+c.name+'"'))
-  })
-}
+  }
+  assert.ok(drawer.includes('預定，結果待查'))
+  assert.doesNotMatch(drawer,/這次只問答|已逐案討論|先前整理|原整理|class="status"/)
+  const records=drawer.indexOf('class="agency-reviews"')
+  assert.ok(drawer.indexOf('全體委員（')<drawer.indexOf('id="drawerSchedule"'))
+  assert.ok(drawer.indexOf('id="drawerSchedule"')<records)
+  assert.doesNotMatch(drawer.slice(0,records),/class="progress"/)
+  assert.ok(drawer.includes('data-member="'))
+  assert.ok(drawer.includes('data-share-kind="committees"'))
+  assert.ok(drawer.includes('data-watch="'+c.name+'"'))
+})
 
 test('未知階段保留四格與標籤，進度條在日期之前',()=>{
   const html=render([['甲','待查','12/17','2026121042',{kind:'scheduled',scope:'甲',agenda:'續審'}]])
   assert.equal((html.match(/class="seg "/g)||[]).length,4)
   assert.match(html,/aria-label="審查階段：未確認審查階段"/)
-  for(const label of ['立委問、官員答','逐案討論','初審完，等協商','送院會決定']) assert.ok(html.includes('<span>'+label+'</span>'))
+  for(const label of ['立委問、官員答','逐案討論','初審完','送院會決定']) assert.ok(html.includes('<span>'+label+'</span>'))
   assert.ok(html.indexOf('class="review-stage"')<html.indexOf('class="progress"'))
   assert.ok(html.indexOf('class="progress"')<html.indexOf('<dt>會議日期</dt>'))
 })

@@ -141,7 +141,7 @@ export async function renderSharePNG(model,glyphs) {
   const titleLength=Array.from(title).length
   wrapText(title,titleLength>20?Math.ceil(titleLength/2):20).forEach((line,i)=>text(line,48,122+i*60,54))
   if(model.review) {
-    text(model.review.state,48,208,28)
+    text([model.review.state,model.review.missing].filter(Boolean).join('。'),48,208,28)
     const wrapped=rows=>rows.flatMap(row=>wrapText(row,45))
     const lines=wrapped(globalThis.CommitteeReview.fit(model.review.records,rows=>wrapped(rows).length<=7))
     lines.forEach((line,i)=>text(line,48,250+i*30,24))

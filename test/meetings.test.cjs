@@ -58,7 +58,8 @@ test('今日明日按台北日期；發言、影音、過期狀態不冒充已�
  const c=context()
  assert.equal(c.meetingDayLabel('2026-12-21'),'今天')
  assert.equal(c.meetingDayLabel('2026-12-22'),'明天')
- const html=c.meeting({...m,chair:'測試召委',video:'https://outside.test/1'},{at,stale:true,calendarOK:true})
+ const old={at,stale:true,calendarOK:true}
+ const html=c.meeting({...m,chair:'測試召委',video:'https://outside.test/1'},old)+c.meetingNotes(old)
  assert.match(html,/資料可能過期/)
  assert.match(html,/未取得官方明列的發言順序/)
  assert.match(html,/不代表沒有影片/)
@@ -87,6 +88,7 @@ test('來源失敗但仍有未來場次時保留查核入口、警示且禁止�
 test('待核對的場次寫明原因、附官方清單、不提供提醒，其他場次不受影響',()=>{
  const c=context(),b={at,calendarOK:true}
  const html=c.meeting({...m,pending:'立法院議事網 無法讀取（HTTP 400）'},b)
+ assert.match(html.split('</summary>')[0],/<strong>待核對<\/strong>/)
  assert.match(html,/<b>待核對<\/b> 立法院議事網 無法讀取（HTTP 400）/)
  assert.match(html,/MeetingList\.aspx/)
  assert.match(html,/都更條例/)
@@ -144,11 +146,14 @@ test('議題摘要不沿用備份內已過期或超出七天的預排日期',()=
  assert.match(c.topicReason({...t,dates:[{date:'2026-12-27'}]},{day:'2026-12-21',calendarOK:true}),/12\/27 有相關會議/)
 })
 
-test('場次以具標籤的日期時間與地點分組，不用間隔點或文字箭頭串排',()=>{
+test('場次先列時間、委員會與標題，點開才有日期、地點與入口，不用間隔點或文字箭頭串排',()=>{
  const c=context(),html=c.meeting(m,{at,calendarOK:true})
- const meta=html.match(/<dl class="meeting-meta">([\s\S]*?)<\/dl>/)[1]
- for(const label of ['日期','時間（台灣時間）','會議單位','會議室']) assert.ok(meta.includes('<dt>'+label+'</dt>'))
- assert.equal((meta.match(/<dt>/g)||[]).length,4)
+ const [row,body]=html.split('</summary>')
+ assert.match(row,/^<details class="entry meeting">\s*<summary><span>09:00-12:00<\/span> <b>內政委員會<\/b>\s*<h3 class="meeting-title">都更條例<\/h3>$/)
+ assert.match(c.meeting(m,{at,calendarOK:true},true),/<summary><time datetime="2026-12-23">12\/23 週一<\/time> <span>09:00/)
+ const meta=body.match(/<dl class="meeting-meta">([\s\S]*?)<\/dl>/)[1]
+ for(const label of ['日期','會議室']) assert.ok(meta.includes('<dt>'+label+'</dt>'))
+ assert.equal((meta.match(/<dt>/g)||[]).length,2)
  assert.match(meta,/<time datetime="2026-12-23">/)
  assert.doesNotMatch(meta,/[・·•]/)
  assert.doesNotMatch(html,/[↗→←]/)
@@ -156,9 +161,33 @@ test('場次以具標籤的日期時間與地點分組，不用間隔點或文�
  assert.match(html,/aria-label="官方預報與附件（另開分頁）"/)
  assert.equal((html.match(/href="https:\/\/ppg.ly.gov.tw/g)||[]).length,1)
  assert.match(html,/>下載行事曆<\/button>/)
- assert.match(html,/提前 15 分鐘提醒/)
- assert.match(html,/<summary>發言資料與其他影音入口/)
- assert.match(html,/召委與提案人不代表下一位發言者/)
+ const notes=c.meetingNotes({at,calendarOK:true})
+ assert.match(notes,/時間都是台灣時間/)
+ assert.match(notes,/提前 15 分鐘提醒/)
+ assert.match(notes,/<summary>發言資料、行事曆提醒與影音入口/)
+ assert.match(notes,/召委與提案人不代表下一位發言者/)
+})
+test('議程全文點開才看得到，標題已是全文就不重複',()=>{
+ const c=context(),b={at,calendarOK:true}
+ const html=c.meeting({...m,title:'都更條例等議程',content:'一、都更條例。\r\n二、住宅法。'},b)
+ assert.match(html.split('</summary>')[1],/<h4>議程全文<\/h4><p class="meeting-agenda">一、都更條例。\r\n二、住宅法。<\/p>/)
+ assert.doesNotMatch(c.meeting({...m,content:'都更 條例'},b),/議程全文/)
+ assert.doesNotMatch(c.meeting({...m,content:''},b),/議程全文/)
+})
+test('同一份清單共用的提醒只寫一次；過了預定結束時間才收成一組，進行中與時間不明的留在外面',()=>{
+ const c=context(),today='2026-12-21'   // 固定時鐘是台灣時間 16:00
+ const meetings=[{...m,date:today,title:'都更 已結束'},{...m,date:today,time:'14:00-17:30',title:'都更 進行中'},
+  {...m,date:today,time:'',title:'都更 時間不明'},{...m,title:'都更 後天'}]
+ for(const b of [{day:today,at,calendarOK:true,meetings},{day:today,at,calendarOK:true,stale:true,meetings}]) {
+  const html=c.topicMeetings(b,['都更'])
+  for(const note of ['預報可能臨時異動','時間都是台灣時間','個別上台時間與質詢內容','召委與提案人不代表下一位發言者'])
+   assert.equal(html.split(note).length-1,1,note)
+  assert.equal(html.split('資料可能過期').length-1,b.stale?1:0)
+  const [open,past]=html.split('<details class="meeting-past"><summary>已過預定時間的 1 場</summary>')
+  for(const title of ['進行中','時間不明','後天']) assert.ok(open.includes('都更 '+title) && !past.includes('都更 '+title),title)
+  assert.ok(past.includes('都更 已結束') && !open.includes('都更 已結束'))
+ }
+ assert.doesNotMatch(c.topicMeetings({day:today,at,calendarOK:true,meetings:[m]},['都更']),/已過預定時間/)
 })
 
 test('提醒限制只顯示當下相符的單一原因，不重複警示',()=>{
@@ -176,7 +205,7 @@ test('提醒限制只顯示當下相符的單一原因，不重複警示',()=>{
   const html=c.topicMeetings({day:'2026-12-21',...state,meetings:[record]},['都更'])
   assert.equal(html.split(reason).length-1,1)
   assert.doesNotMatch(html,/data-meeting-calendar=/)
-  const note=html.match(/class="meeting-reminder-note">([^<]*)/)[1]
+  const note=html.match(/class="[^"]*meeting-reminder-note">([^<]*)/)[1]
   assert.equal(note,reason)
  }
  const html=c.meeting(started,b)

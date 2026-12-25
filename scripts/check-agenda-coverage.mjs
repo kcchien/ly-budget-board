@@ -41,6 +41,13 @@ try {
   assert.match(await page.locator('#dayList').innerText(),/涵蓋這一天，但未列出/)
   await select('2026-12-25')
   assert.match(await page.locator('#dayList').innerText(),/住宅法/)
+  // 場次預設收合，鍵盤可展開並走到裡面的操作。
+  const summary=page.locator('#dayList .meeting > summary')
+  assert.equal(await page.locator('#dayList [data-meeting-calendar]').isVisible(),false)
+  await summary.focus();await page.keyboard.press('Enter')
+  assert.notEqual(await summary.evaluate(el=>getComputedStyle(el).outlineStyle),'none')
+  assert.match(await page.locator('#dayList').innerText(),/紅樓 202 會議室/)
+  assert.equal((await page.locator('#week').innerText()).split('預報可能臨時異動').length-1,1)
   const download=page.waitForEvent('download')
   await page.locator('#dayList [data-meeting-calendar]').click()
   const file=await download
@@ -72,8 +79,23 @@ try {
   await page.goto(base+'/#topic/housing');await page.reload();await section.waitFor()
   assert.match(await section.innerText(),/僅比對 2026-12-24 至 2026-12-30/)
   assert.equal(await section.locator('[data-meeting-calendar]').count(),1)
+  // 一天九場仍不讓手機首頁拉長；過了預定結束時間的場次收成一組。
+  const day={...data,meetings:Array.from({length:9},(_,i)=>({...record,date:'2026-12-24',time:i?'09:00-17:30':'08:00-08:30',
+    title:'116年度中央政府總預算案關於財政部、國庫署、賦稅署、臺北國稅局、高雄國稅局、北區國稅局及所屬單位預算（處理）等議程'}))}
+  data=day
+  await page.goto(base+'/#home');await page.reload();await page.locator('#dayList .meeting').first().waitFor()
+  assert.equal(await page.locator('#dayList > .meeting').count(),9)
+  assert.match(await page.locator('#dayStatus').innerText(),/列出 9 場/)
+  if (width===390 && !big) assert.ok(await page.evaluate(()=>document.documentElement.scrollHeight)<7000,'手機首頁超過 7,000px')
+  await page.clock.setSystemTime(new Date('2026-12-24T01:00:00Z'))
+  await select('2026-12-24')
+  assert.equal(await page.locator('#dayList > .meeting').count(),8)
+  assert.match(await page.locator('#dayList .meeting-past > summary').innerText(),/已過預定時間的 1 場/)
+  await fit()
+  await page.clock.setSystemTime(new Date('2026-12-24T00:00:00Z'))
+  data={...day,meetings:[record]}
   // 跨台北午夜後，點日期重算當前七天並保留鍵盤焦點。
-  await page.goto(base+'/#home');await page.locator('#week [data-date]').first().waitFor()
+  await page.goto(base+'/#home');await page.reload();await page.locator('#week [data-date]').first().waitFor()
   await page.clock.setSystemTime(new Date('2026-12-24T16:00:00Z'))
   await select('2026-12-25')
   assert.equal(await page.locator('#week [data-date="2026-12-24"]').count(),0)
@@ -87,7 +109,7 @@ try {
   assert.match(await section.innerText(),/僅比對 2027-01-01 至 2027-01-04/)
   await fit()
   assert.deepEqual(errors,[])
-  results.push({width,height:900,big,checks:['未涵蓋','空日','場次','來源失敗與恢復','正常新資料','跨日焦點','跨年','無重疊','提醒下載','無橫向溢出'],errors})
+  results.push({width,height:900,big,checks:['未涵蓋','空日','場次','來源失敗與恢復','正常新資料','跨日焦點','跨年','無重疊','收合與鍵盤展開','九場與已過時間','提醒下載','無橫向溢出'],errors})
   await context.close()
  }
  console.log(JSON.stringify(results,null,2))

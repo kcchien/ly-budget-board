@@ -247,15 +247,15 @@ function home() {
  <div class="tags">${['租屋', '夜班津貼', '校舍', '總預算'].map((x) => '<button>' + x + '</button>').join('')}</div></div>
  <img src="parliament.svg" alt="" class="street"></div>
  <div id="lookup"></div>
- <a class="case-start" href="#freezes"><span>115 年度</span><b>哪些預算曾被凍結？</b><span>查 5 案金額與理由</span></a>
- <div id="front"><p role="status">正在整理國會焦點與議程…</p><a href="#agenda">直接看全部議案</a></div>
- <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，你會先問什麼？</b><span>試審 5 個凍結案</span></a>
  <section class="journey">
  <div class="line"><h2>116 年度總預算</h2><small>整理於 ${B.asOf}</small></div>
  <ol aria-label="總預算審議流程">${journey.map(([name,,icon], i) =>
    `<li ${i === 1 ? 'aria-current="step"' : ''}><button data-journey="${i}" aria-pressed="${i === 1}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${name}<small>${i === 0 ? '已完成' : i === 1 ? '進行中' : '未到'}</small></button></li>`).join('')}</ol>
  <div class="journey-note"><p aria-live="polite"><b>委員會審查中</b>${journey[1][1]}</p><a href="#board/116-general">看這筆預算</a></div>
  </section>
+ <a class="case-start" href="#freezes"><span>115 年度</span><b>哪些預算曾被凍結？</b><span>查 5 案金額與理由</span></a>
+ <div id="front"><p role="status">正在整理國會焦點與議程…</p><a href="#agenda">直接看全部議案</a></div>
+ <a class="case-start" href="#case/walk"><span>換你審預算</span><b>這筆錢，你會先問什麼？</b><span>試審 5 個凍結案</span></a>
  <div class="grid"><div id="lessons"><div id="results" aria-live="polite"></div>
  <details><summary>這些主題怎麼選？</summary>四個教學主題依序帶你查期限、辨識同名給付、核對併案和閱讀決議。生活議題依教學目的選取，沒有按政黨或點閱數排名。搜尋是關鍵字比對，不能判斷新聞真偽。</details></div>
  <div><aside id="quiz"></aside><a class="play" href="#game"><span><b>換你當市長</b><br>10 枚籌碼，3 回合。你會怎麼分？</span></a></div></div>`

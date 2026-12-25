@@ -66,8 +66,9 @@ function dayPicker(box,b) {
   const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(today+'T00:00:00Z')+i*86400000).toISOString().slice(0,10))
   box.innerHTML = `<p class="note">目前七天：${coverage.week.from} 至 ${coverage.week.to}。${coverage.data?`本批資料範圍：${coverage.data.from} 至 ${coverage.data.to}。`:'本批資料範圍未確認。'}</p>
     <div class="choices">${dates.map(d=>`<button data-date="${d}">${meetingDayLabel(d)} ${shortDay(d)}<br>週${weekDay(d)}<br>${meetingDateState(b,d,coverage)}</button>`).join('')}</div>
-    <div id="dayList" aria-live="polite"></div>
-    <p class="note">${b.calendarOK?'預報可能更動，多日共用議程請查原文。':'暫時讀不到議程。'}${link('查立法院預報',meetingForecast)}</p>`
+    <p id="dayStatus" class="note" role="status"></p>
+    <div id="dayList"></div>
+    ${meetingNotes(b)}<p class="note">${link('查立法院預報',meetingForecast)}</p>`
   function choose(d) {
     if (today!==calendarDay()) {
       dayPicker(box,b)
@@ -78,10 +79,13 @@ function dayPicker(box,b) {
     }
     box.querySelectorAll('[data-date]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.date===d)))
     const state=meetingDateState(b,d,coverage)
+    const listed=state==='未涵蓋'?[]:b.meetings.filter(m=>m.date===d)
+    // 只播報筆數。整份清單若設成即時播報，每點開一場都會重念全文。
+    $('#dayStatus').textContent = listed.length?`列出 ${listed.length} 場，點開看完整議程。`:''
     $('#dayList').innerHTML = state==='未涵蓋'?'<p>本批資料未涵蓋這一天，無法確認有沒有場次。請查官方預報。</p>':
-      (state==='來源失敗'?'<p>議程讀取失敗，無法確認當日安排。保留場次僅供查核，請查官方預報。</p>':'')+
+      (state==='來源失敗'?'<p>議程讀取失敗，無法確認當日安排。請查官方預報。</p>':'')+
       removedNote(b.removed,b.meetings,null,d)+
-      (b.meetings.filter(m=>m.date===d).map(m=>meeting(m,b)).join('') || (state==='未列場次'?'<p>本批資料涵蓋這一天，但未列出當日預報，不代表沒有開會。</p>':''))
+      (meetingRows(listed,b) || (state==='未列場次'?'<p>本批資料涵蓋這一天，但未列出當日預報，不代表沒有開會。</p>':''))
   }
   box.querySelectorAll('[data-date]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.date))
   choose(dates.includes(history.state?.day) ? history.state.day : today)

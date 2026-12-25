@@ -181,12 +181,12 @@ function stamp(icon) {
   return `<span class="seal"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg></span>`
 }
 let stage = ''
-function matchesBill(b, q) {
-  return [b.title, b.type, b.summary, b.billNo, billNames[b.slug]?.[0] || ''].some((v) => v.includes(q))
+function matchesBill(b, has) {
+  return [b.title, b.type, b.summary, b.billNo, billNames[b.slug]?.[0] || ''].some(has)
 }
 function renderBoard() {
   const q = $('#billSearch').value.trim()
-  const matches = B.bills.filter(b => matchesBill(b, q))
+  const matches = B.bills.filter(b => matchesBill(b, text => text.includes(q)))
   $$('#stageFilter button').forEach(button => {
     const id = button.dataset.stage
     button.setAttribute('aria-pressed', stage === id)

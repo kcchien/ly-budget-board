@@ -29,7 +29,7 @@ function searchApp(data) {
       await showAgenda(part)
       return $('#findIssue').value
     }, topic(terms) { issueTopic={id:'test',label:'test',terms}; renderIssues(); return $('#issueCount').textContent },
-    input:()=>$('#findIssue').value})
+    input:()=>$('#findIssue').value, note:()=>$('#searchNote').textContent, fullNames})
   `, {window:{},document:{addEventListener(){}}, $, data:structuredClone(data),
     esc:String, stamp:()=>'', URLSearchParams, location:{hash:'#agenda'}})
 }
@@ -74,6 +74,68 @@ test('來文機關、提案人、委員會與會議欄位同樣比對異寫，�
   }
 })
 
+const titled=titles=>({...fixture,rows:titles.map((title,i)=>({...fixture.rows[0],id:String(202110000000000+i),title}))})
+const found=(app,q)=>Array.from(app.query(q),id=>Number(id.slice(-2))).sort((a,b)=>a-b)
+
+test('簡稱連全名一起查，列出查了哪些全名，多個詞仍要同時符合',()=>{
+  const app=searchApp(titled(['衛生福利部函送長期照顧十年計畫','衛福部主管基金','衛生福利部中央健康保險署業務費',
+    '全民健康保險法第八條','公職人員選舉罷免法第九十條','總統副總統選舉罷免法','國家通訊傳播委員會主管','中央行政機關組織基準法','中央銀行主管','長照服務']))
+  assert.deepEqual(found(app,'衛福部'),[0,1,2])
+  assert.equal(app.note(),'「衛福部」也查「衛生福利部」')
+  assert.deepEqual(found(app,'衛福部 長照'),[0])
+  assert.equal(app.note(),'「衛福部」也查「衛生福利部」，「長照」也查「長期照顧」')
+  assert.deepEqual(found(app,'長照'),[0,9])
+  assert.deepEqual(found(app,'衛福部函送'),[0])
+  assert.deepEqual(found(app,'選罷法'),[4,5])
+  assert.equal(app.note(),'「選罷法」也查「公職人員選舉罷免法」「總統副總統選舉罷免法」')
+  for (const q of ['NCC','ncc']) assert.deepEqual(found(app,q),[6])
+  assert.equal(app.note(),'「NCC」也查「國家通訊傳播委員會」')
+  // 先比長的簡稱：健保署是機關，不能換成「全民健康保險署」。
+  assert.deepEqual(found(app,'健保署'),[2])
+  assert.equal(app.note(),'「健保署」也查「中央健康保險署」')
+  assert.deepEqual(found(app,'健保法'),[3])
+  // 只認詞首，「中央行政」裡的「央行」不是中央銀行。
+  assert.deepEqual(found(app,'中央行政'),[7])
+  assert.equal(app.note(),'')
+  assert.ok(found(app,'央行').includes(8))
+  // 查全名不受影響，也不留下前一次的說明。
+  assert.deepEqual(found(app,'衛生福利部'),[0,2])
+  assert.equal(app.note(),'')
+})
+
+test('簡稱表不列查簡稱本來就會找到的全名',()=>{
+  const app=searchApp(titled(['測試']))
+  const plain=text=>text.toLowerCase().replace(/臺/g,'台')
+  for (const [short,names] of Object.entries(app.fullNames)) for (const name of names.split(' '))
+    assert.ok(name && !plain(name).includes(plain(short)),short+' 已經是「'+name+'」的一部分')
+})
+
+test('首頁搜尋同樣認得簡稱，寫明查了哪個全名，連到看板時保留詞與詞的空格',()=>{
+  const learn=readFileSync('public/learn.js','utf8')
+  const nodes={'#q':{value:''},'#results':{},'#lookup':{prepend(){}},'#lessons':{prepend(){}}}
+  const search=runInNewContext(readFileSync('public/data.js','utf8')+'\n'+readFileSync('public/agenda.js','utf8')+String.raw`
+    const B=window.BOARD, MEMBERS={}, caseList=[], lessons=[], topics={school:['校舍耐震補強','','','學校 教育']}, rows=keys=>keys.join()
+    const matchesBill=(b,has)=>[b.title,b.summary].some(has)
+    let query, brief={topics:[{id:'fraud',label:'防詐與個資',question:'個人資料外洩，誰要負責？',tags:['打詐','個資法'],terms:['詐欺犯罪','個人資料保護'],total:9},
+      {id:'juvenile',label:'少年司法',question:'未成年人遇到司法案件，會怎麼處理？',tags:['少年事件處理'],terms:['少年事件處理'],total:9}]}
+  `+learn.slice(learn.indexOf('function results() {'),learn.indexOf('const questions = ['))+String.raw`
+    q=>{ $('#q').value=q; results(); return $('#results').innerHTML }`,
+    {window:{},URLSearchParams,esc:String,$:id=>nodes[id] ||= {addEventListener(){}},
+      document:{addEventListener(){},getElementById:()=>({textContent:'',querySelector:()=>({textContent:''})})}})
+  assert.match(search('詐騙'),/議題：防詐與個資/)
+  assert.match(search('詐騙'),/「詐騙」也查「詐欺」/)
+  assert.match(search('衛福部'),/data-committee="welfare-environment"/)
+  assert.match(search('衛福部'),/「衛福部」也查「衛生福利部」/)
+  assert.match(search('金管會'),/data-committee="finance"/)
+  assert.doesNotMatch(search('衛生福利部'),/也查/)
+  assert.match(search('少事法'),/議題：少年司法/)
+  // 「性平法」的全名含「教育」，不能因此列出校舍題；讀者自己打「教育」時照常列出。
+  assert.doesNotMatch(search('性平法'),/school/)
+  assert.match(search('教育'),/school/)
+  assert.ok(search(' 衛福部 長照 ').includes('#agenda/search?'+new URLSearchParams({q:'衛福部 長照'})))
+  assert.doesNotMatch(search(''),/也查|到議案看板搜尋/)
+})
+
 // 同快照回歸可由外部指定檔案，避免測試依賴網路或提交整份官方資料。
 if (process.env.AGENDA_SNAPSHOT) test('同快照完整案號集合等於原台臺聯集，無關查詢保持一致',()=>{
   const data=JSON.parse(readFileSync(process.env.AGENDA_SNAPSHOT,'utf8'))
@@ -82,8 +144,8 @@ if (process.env.AGENDA_SNAPSHOT) test('同快照完整案號集合等於原台�
   const original=runInNewContext(readFileSync('public/data.js','utf8')+'\n'+source+'\nprepareIssues(data,window.BOARD).rows',
     {window:{},document:{addEventListener(){}},$:()=>({addEventListener(){}}),data:structuredClone(data)})
   const raw=q=>Array.from(original.filter(a=>q.toLowerCase().trim().split(/\s+/).every(t=>a.search.includes(t))),a=>a.id)
-  for (const [a,b] of [['台鐵','臺鐵'],['台灣銀行','臺灣銀行'],['台北市','臺北市']]) {
-    const union=[...new Set([...raw(a),...raw(b)])].sort()
+  for (const [a,b,...full] of [['台鐵','臺鐵','台灣鐵路','臺灣鐵路'],['台灣銀行','臺灣銀行'],['台北市','臺北市']]) {
+    const union=[...new Set([a,b,...full].flatMap(raw))].sort()
     assert.ok(union.length)
     for (const q of [a,b]) {
       const ids=app.query(q)

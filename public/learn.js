@@ -45,51 +45,56 @@ function rows(keys, watch = false) {
 }
 function results() {
   query = $('#q').value
-  const q = query.trim().replace(/\s/g, '')
+  const typed = query.trim()
+  const q = typed.replace(/\s/g, '')
+  // 首頁把輸入的詞連成一句比對。有簡稱時，另外用全名連一句，兩句都查。
+  const {terms, note} = searchTerms(typed)
+  const phrases = Array.from({length:Math.max(...terms.map(words => words.length))}, (_, i) =>
+    terms.map(words => words[Math.min(i, words.length - 1)]).join(''))
+  const plain = text => issueSearchText(text).replace(/\s/g, '')
+  const has = text => phrases.some(phrase => plain(text).includes(phrase))
+  // 「這句話提到哪些詞」只看讀者打的字。全名裡的「教育」「醫療」不是讀者要找的主題。
+  const mentions = text => phrases[0].includes(plain(text))
+  const near = text => has(text) || mentions(text)
   const keys =
     q.includes('急診') && !q.includes('夜班')
       ? []
-      : Object.keys(topics).filter(
-          (k) =>
-            !q ||
-            topics[k][0].includes(q) ||
-            topics[k][3].split(' ').some((t) => q.includes(t) || t.includes(q)),
-        )
+      : Object.keys(topics).filter((k) => !q || has(topics[k][0]) || topics[k][3].split(' ').some(near))
   const matches = []
   const parent = $(q ? '#lookup' : '#lessons')
   if ($('#results').parentElement !== parent) parent.prepend($('#results'))
   if (q) {
-    if (['無人機','資通電軍','訓練型無人機採購'].some(word=>word.includes(q) || q.includes(word)))
+    if (['無人機','資通電軍','訓練型無人機採購'].some(near))
       matches.push('<a class="row" href="#topic/drone">議題預算試辦：無人機預算，誰在審？</a>')
     for (const e of brief?.focus?.events || []) {
-      if ([e.label,...e.tags].some(s=>s.replace(/\s/g,'').includes(q) || q.includes(s)))
+      if ([e.label,...e.tags].some(near))
         matches.push(`<a class="row" href="#topic/${e.id}">近期焦點：${esc(e.label)}</a>`)
     }
     for (const t of brief?.topics || []) {
-      if ([t.label,t.question,...t.tags,...t.terms].some(word => word.includes(q) || q.includes(word)))
+      if ([t.label,t.question,...t.tags,...t.terms].some(near) || t.terms.some(term => phrases.some(phrase => phrase.includes(plain(term)))))
         matches.push(`<a class="row" href="#topic/${t.id}">議題：${esc(t.label)}（${t.total} 個案號）</a>`)
     }
-    for (const [id, terms] of [
+    for (const [id, words] of [
       ['defense', ['國防預算', '國防部', '631', '馬文君', '458', '林楚茵', '215.8']],
       ['ratings', ['公督盟', '優秀立委', '評鑑', '待觀察']],
     ]) {
       const card = document.getElementById(id)
-      if (card.textContent.replace(/\s/g, '').includes(q) || terms.some(t => q.includes(t)))
+      if (has(card.textContent) || words.some(mentions))
         matches.push(`<a class="row" href="#party/${id}">政黨脈絡：${card.querySelector('h3').textContent}</a>`)
     }
     for (const c of caseList) {
-      if ([c.name, c.title, c.tag, c.use, c.issue, c.bill].some(t => t.includes(q)) || q.includes(c.name))
+      if ([c.name, c.title, c.tag, c.use, c.issue, c.bill].some(has) || mentions(c.name))
         matches.push(`<a class="row" href="#case/${c.slug}">真實案例：${c.title}</a>`)
     }
     for (const lesson of lessons) {
-      if ([lesson.name, lesson.title, ...lesson.terms.split(' ')].some(t => t.includes(q) || q.includes(t)))
+      if ([lesson.name, lesson.title, ...lesson.terms.split(' ')].some(near))
         matches.push(`<a class="row" href="#class/${lesson.id}">公民教室：${lesson.title}</a>`)
     }
     B.bills
-      .filter((b) => matchesBill(b, q))
+      .filter((b) => matchesBill(b, has))
       .forEach((b) => matches.push(`<button data-bill="${b.slug}">預算案：${b.title}</button>`))
     for (const c of B.committees) {
-      if (c.name.includes(q) || c.agencies.some((a) => a.includes(q)))
+      if ([c.name, ...c.agencies].some(has))
         matches.push(`<button data-committee="${c.slug}">${c.name}</button>`)
       for (const m of MEMBERS[c.slug] || [])
         if (normalizeMember(m.name).includes(normalizeMember(q)) || normalizeMember(q).includes(normalizeMember(m.name)))
@@ -101,7 +106,8 @@ function results() {
   const count = keys.length + matches.length
   $('#results').innerHTML =
     `<div class="line"><h2>${q ? '找到 ' + count + ' 筆相關內容' : '從生活看預算'}</h2>${q ? '<button id="clear">清除搜尋</button>' : '<a href="#class">立法院入門</a>'}</div>
- ${q ? `<a class="row" href="#agenda/search?${new URLSearchParams({q})}">到議案看板搜尋「${esc(q)}」</a>` : ''}
+ ${note ? `<p class="note">${note}。</p>` : ''}
+ ${q ? `<a class="row" href="#agenda/search?${new URLSearchParams({q:typed})}">到議案看板搜尋「${esc(typed)}」</a>` : ''}
  <div class="matches">${matches.join('')}</div>
  ${count ? rows(keys) : '<p>站內教學和人物沒有符合的結果，可改查上方議案看板。</p>'}`
   if ($('#clear'))

@@ -9,6 +9,7 @@ import {shareTarget,shareModel,shareLinks,sharePage} from '../scripts/share.mjs'
 import {renderSharePNG,wrapText} from '../scripts/share-image.mjs'
 import {fitsShareHeading,shareHeading,supportedShareText} from '../scripts/share-heading.mjs'
 import {onRequestGet} from '../functions/share/[[path]].js'
+import {site} from '../scripts/rss.mjs'
 const context={window:{}}
 vm.runInNewContext(await readFile(new URL('../public/data.js',import.meta.url),'utf8'),context)
 const board=context.window.BOARD
@@ -127,6 +128,24 @@ test('不執行 JavaScript 的社群爬蟲能取得對應 OG 與 PNG 宣告',()=
   assert.ok(!page.includes('<script>alert(1)</script>'))
   assert.ok(page.includes('href="/#agenda/'+id+'"'))
   assert.ok(page.includes(row.title.replace('<script>','&lt;script&gt;').replace('</script>','&lt;/script&gt;')))
+})
+test('首頁預覽標籤與網頁標題一致，圖檔是完整的 1200 × 630 PNG，圖上沒有日期或數字',async()=>{
+  const file=path=>readFile(new URL('../'+path,import.meta.url))
+  const html=(await file('public/index.html')).toString()
+  const meta=name=>html.match(new RegExp('<meta\\s+(?:property|name)="'+name+'"\\s+content="([^"]+)"'))?.[1]
+  assert.equal(meta('og:title'),html.match(/<title>([^<]+)</)[1])
+  assert.equal(meta('og:description'),meta('description'))
+  assert.equal(meta('og:url'),site+'/')
+  assert.equal(meta('twitter:card'),'summary_large_image')
+  assert.ok(meta('og:image').startsWith(site+'/'))
+  const png=await file('public'+meta('og:image').slice(site.length))
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+  assert.deepEqual([meta('og:image:type'),meta('og:image:width'),meta('og:image:height')],['image/png','1200','630'])
+  assert.equal(png.toString('ascii',png.length-8,png.length-4),'IEND')
+  const words=(await file('docs/og.html')).toString().match(/<div class="hero">[\s\S]*/)[0].replace(/<[^>]+>/g,'')
+  assert.match(words,/國會進行式/)
+  assert.doesNotMatch(words,/\d/)
 })
 test('圖卡是可解碼 1200 × 630 PNG，完整換行且不帶長案名片段',async()=>{
   const glyphs=gunzipSync(await readFile(new URL('../public/share-glyphs.bin.gz',import.meta.url)))

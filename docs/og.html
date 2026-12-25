@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<!-- 首頁社群預覽圖 public/og.png 的原稿，沿用首頁海報的樣式與插畫。改完在專案根目錄重新輸出：
+     google-chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=public/og.png docs/og.html -->
+<meta charset="utf-8">
+<title>國會進行式首頁預覽圖</title>
+<link rel="stylesheet" href="../public/styles.css">
+<style>
+  body { margin: 0 }
+  .hero { box-sizing: border-box; width: 1200px; height: 630px; padding: 44px 56px }
+  /* 平台會縮小顯示，看不出紙張顆粒，只會讓檔案變大。 */
+  .hero:after { content: none }
+  .mast { gap: 18px; font-size: 46px; letter-spacing: .04em }
+  .mast span { font-size: 30px; letter-spacing: .1em }
+  .intro { width: 760px }
+  .intro h1 { margin: 38px 0 0; font-size: 132px }
+  .intro p { margin: 36px 0 0; font-size: 36px; line-height: 1.4; font-weight: 800 }
+  .street { width: 610px }
+</style>
+<div class="hero">
+  <div class="mast">
+    <svg width="60" height="60" viewBox="0 0 36 36"><path d="M0 0h36v36H0z"/><path fill="#ff6716" d="M5 26h26v4H5zm1-4v-7h5v7zm9 0V10h5v12zm9 0V5h5v17z"/></svg>
+    國會進行式<i></i><span>立法院議案看板</span>
+  </div>
+  <div class="intro">
+    <h1><span>今天國會</span><br><em>忙</em>什麼？</h1>
+    <p>從你在意的事，<br>查到誰提案、審到哪一步。</p>
+  </div>
+  <img src="../public/parliament.svg" alt="" class="street">
+</div>
+</html>

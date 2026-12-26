@@ -59,9 +59,12 @@ const sittingLabel=(date,unit)=>date.slice(5).replace('-','/')+' '+unit
 // 逐筆列出這一版個別異動的地方。同一案可能同時被幾關發現，只記一次。
 function reviewList({agenda,status},changes) {
   const {check,schedule}=status
+  const missingCategory=new Set(agenda.reconciliation?.statuses.flatMap(s=>s.missing) || [])
   const cases=new Map([...changes,
     ...check.missing.map(id=>[id,'立法院已列，LYAPI 沒有']),
-    ...(agenda.skipped || []).map(id=>[id,'LYAPI 欄位不完整或案號重複，這筆沒有收錄'])])
+    ...(agenda.skipped || []).map(id=>[id,missingCategory.has(id)
+      ?'LYAPI 缺少議案類別，已按狀態核對案號與總數，這筆沒有收錄'
+      :'LYAPI 欄位不完整或案號重複，這筆沒有收錄'])])
   if (cases.size>isolatedLimit)
     throw new SourceError('一次有 '+cases.size+' 筆議案消失、欄位不完整或三讀註記更正，例如 '+[...cases.keys()][0])
   return [...[...cases].map(([id,text])=>id+' '+text),...check.review,

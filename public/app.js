@@ -185,8 +185,9 @@ function matchesBill(b, has) {
   return [b.title, b.type, b.summary, b.billNo, billNames[b.slug]?.[0] || ''].some(has)
 }
 function renderBoard() {
-  const q = $('#billSearch').value.trim()
-  const matches = B.bills.filter(b => matchesBill(b, text => text.includes(q)))
+  const normalize = text => text.replaceAll('臺', '台').toLowerCase()
+  const q = normalize($('#billSearch').value.trim())
+  const matches = B.bills.filter(b => matchesBill(b, text => normalize(text).includes(q)))
   $$('#stageFilter button').forEach(button => {
     const id = button.dataset.stage
     button.setAttribute('aria-pressed', stage === id)

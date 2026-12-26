@@ -149,6 +149,27 @@ test('10 筆以內的消失、欄位不完整和三讀更正照常發布，紀�
   assert.deepEqual(later.current.review,[])
 })
 
+test('缺類別對帳隔離在發布紀錄揭示，與其他異動合計仍受 10 筆上限限制',async()=>{
+  for (const count of [1,10,11]) {
+    const {run}=sandbox()
+    await run(0,()=>batch(bills(40)))
+    const old=await run(2)
+    const next=batch(bills(40).slice(count))
+    next.agenda.skipped=[id(0)]
+    next.agenda.reconciliation={statuses:[{missing:[id(0)]}]}
+    const state=await run(180,()=>next)
+    if(count<=10) {
+      assert.equal(state.failure,undefined)
+      assert.equal(state.current.review.length,count)
+      assert.match(state.current.review[0],/缺少議案類別，已按狀態核對案號與總數，這筆沒有收錄/)
+      assert.match(state.history[0].detail,/缺少議案類別/)
+    } else {
+      assert.deepEqual(state.current,old.current)
+      assert.ok(state.failure)
+    }
+  }
+})
+
 test('一次超過 10 筆異動時保留上次資料，公開紀錄寫出筆數和其中一筆',async()=>{
   const correct=(rows,n)=>rows.map((row,i)=>i<n?{...row,status:'審查完畢'}:row)
   for (const [rows,reason] of [[bills(29),/少 11 筆/],[correct(bills(40),11),/11 筆議案.*202110172930000/],

@@ -4,7 +4,7 @@ import {readJSON,SourceError,isolatedLimit} from './source.mjs'
 export async function collectAgenda(request = fetch) {
   async function read(filters, limit, group = false) {
     const q = new URLSearchParams({屆: 11, limit})
-    if (group) q.set('agg', '議案類別,議案狀態')
+    if (group) q.set('agg', group === true ? '議案類別,議案狀態' : group)
     for (const [key, values] of Object.entries(filters))
       for (const value of values) q.append(key, value)
     for (const key of '議案編號 屆 會期 議案類別 議案名稱 提案單位/提案委員 議案狀態 最新進度日期 提案日期 議案流程 提案人'.split(' '))
@@ -46,9 +46,12 @@ export async function collectAgenda(request = fetch) {
   const ids = new Set()
   const rows = []
   const skipped = []
+  const received = []
   for (const {filters, count} of batches) {
     const data = await read(filters, count)
     if (count !== data.total || data.bills.length !== count) throw new SourceError('LYAPI 議案分批筆數不符')
+    // 對帳只保留識別欄位，避免整屆流程原文在 Worker 記憶體重複留存。
+    received.push(...data.bills.map(b => ({議案編號:b.議案編號,屆:b.屆,議案類別:b.議案類別,議案狀態:b.議案狀態})))
     for (const b of data.bills) {
       const id = b.議案編號
       if (![b.提案日期, b.最新進度日期].every(d => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)))) ||
@@ -71,7 +74,74 @@ export async function collectAgenda(request = fetch) {
         session:b.會期 || null, start:b.提案日期 || null, date:b.最新進度日期 || null})
     }
   }
+  let reconciliation
+  if (received.length !== summary.total) {
+    reconciliation = await reconcileCategories(summary.total, received, skipped.length, read)
+    skipped.push(...reconciliation.statuses.flatMap(s => s.missing))
+  }
   if (!rows.length || rows.length + skipped.length !== summary.total) throw new SourceError('LYAPI 議案全屆總數不符')
   if (skipped.length > isolatedLimit) throw new SourceError('LYAPI 有 ' + skipped.length + ' 筆議案欄位不完整或案號重複，例如 ' + skipped[0])
-  return {at: new Date().toISOString(), rows, ...(skipped.length && {skipped})}
+  return {at: new Date().toISOString(), rows, ...(skipped.length && {skipped}), ...(reconciliation && {reconciliation})}
+}
+
+// 類別聚合會漏掉 null。只有總數有差額才用獨立的狀態聚合對帳，不能把差額直接當成隔離筆數。
+async function reconcileCategories(total, received, skipped, read) {
+  const fail = () => {throw new SourceError('LYAPI 議案類別對帳不符或超過安全上限')}
+  const gap = total - received.length
+  if (!Number.isSafeInteger(total) || gap <= 0 || gap + skipped > isolatedLimit) fail()
+  const known = new Map()
+  const counts = new Map()
+  for (const b of received) {
+    const id = b.議案編號, status = b.議案狀態
+    if (!/^\d{15}$/.test(id) || known.has(id) || b.屆 !== 11 ||
+        typeof b.議案類別 !== 'string' || !b.議案類別.trim() ||
+        typeof status !== 'string' || !status.trim()) fail()
+    known.set(id, b)
+    counts.set(status, (counts.get(status) || 0) + 1)
+  }
+  const summary = await read({}, 1, '議案狀態')
+  const buckets = summary.aggs?.[0]?.buckets
+  if (summary.total !== total || !Array.isArray(buckets) || !buckets.length) fail()
+  const statuses = [], seen = new Set()
+  let sum = 0, budget = 0, missingCount = 0
+  for (const b of buckets) {
+    const status = b.議案狀態, count = b.count
+    if (typeof status !== 'string' || !status.trim() || seen.has(status) ||
+        !Number.isSafeInteger(count) || count <= 0) fail()
+    seen.add(status)
+    const categorized = counts.get(status) || 0
+    if (count < categorized) fail()
+    sum += count
+    if (count > categorized) {
+      missingCount += count - categorized
+      budget += count
+    }
+    statuses.push({status, total:count, categorized, missing:[]})
+  }
+  // 最多 10 個差額狀態、額外 10,000 列，不分頁或遞迴探查。來源變動則留待下一輪。
+  if (sum !== total || [...counts.keys()].some(s => !seen.has(s)) || missingCount !== gap || budget > 10000) fail()
+  const found = new Set()
+  for (const group of statuses.filter(s => s.total > s.categorized)) {
+    const data = await read({議案狀態:[group.status]}, group.total)
+    if (data.total !== group.total || !Array.isArray(data.bills) || data.bills.length !== group.total) fail()
+    const ids = new Set()
+    let matched = 0
+    for (const b of data.bills) {
+      const id = b.議案編號
+      if (!/^\d{15}$/.test(id) || ids.has(id) || b.屆 !== 11 || b.議案狀態 !== group.status) fail()
+      ids.add(id)
+      const prior = known.get(id)
+      if (prior) {
+        if (prior.議案狀態 !== b.議案狀態 || prior.議案類別 !== b.議案類別) fail()
+        matched++
+      } else {
+        if (b.議案類別 !== null || found.has(id)) fail()
+        found.add(id)
+        group.missing.push(id)
+      }
+    }
+    if (matched !== group.categorized || group.missing.length !== group.total - group.categorized) fail()
+  }
+  if (found.size !== gap) fail()
+  return {total, categorized:received.length, statuses}
 }

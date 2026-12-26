@@ -1,5 +1,7 @@
 import {readJSON,SourceError,isolatedLimit} from './source.mjs'
 
+const validId = id => typeof id === 'string' && /^\d{15}$/.test(id)
+
 // 依議案類別分批。直接按會期抓取會漏掉未填會期的議案。
 export async function collectAgenda(request = fetch) {
   async function read(filters, limit, group = false) {
@@ -56,9 +58,9 @@ export async function collectAgenda(request = fetch) {
       const id = b.議案編號
       if (![b.提案日期, b.最新進度日期].every(d => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)))) ||
           (b.會期 != null && !Number.isInteger(b.會期)) || !Array.isArray(b.提案人 || []) ||
-          b.屆 !== 11 || !/^\d{15}$/.test(id) || ids.has(id) ||
+          b.屆 !== 11 || !validId(id) || ids.has(id) ||
           ![b.議案名稱,b.議案類別,b.議案狀態,b['提案單位/提案委員']].every(s => typeof s === 'string' && s.trim())) {
-        skipped.push(/^\d{15}$/.test(id) ? id : '案號格式不符')
+        skipped.push(validId(id) ? id : '案號格式不符')
         continue
       }
       ids.add(id)
@@ -93,7 +95,7 @@ async function reconcileCategories(total, received, skipped, read) {
   const counts = new Map()
   for (const b of received) {
     const id = b.議案編號, status = b.議案狀態
-    if (!/^\d{15}$/.test(id) || known.has(id) || b.屆 !== 11 ||
+    if (!validId(id) || known.has(id) || b.屆 !== 11 ||
         typeof b.議案類別 !== 'string' || !b.議案類別.trim() ||
         typeof status !== 'string' || !status.trim()) fail()
     known.set(id, b)
@@ -120,28 +122,29 @@ async function reconcileCategories(total, received, skipped, read) {
   }
   // 最多 10 個差額狀態、額外 10,000 列，不分頁或遞迴探查。來源變動則留待下一輪。
   if (sum !== total || [...counts.keys()].some(s => !seen.has(s)) || missingCount !== gap || budget > 10000) fail()
-  const found = new Set()
-  for (const group of statuses.filter(s => s.total > s.categorized)) {
-    const data = await read({議案狀態:[group.status]}, group.total)
-    if (data.total !== group.total || !Array.isArray(data.bills) || data.bills.length !== group.total) fail()
-    const ids = new Set()
-    let matched = 0
-    for (const b of data.bills) {
-      const id = b.議案編號
-      if (!/^\d{15}$/.test(id) || ids.has(id) || b.屆 !== 11 || b.議案狀態 !== group.status) fail()
-      ids.add(id)
-      const prior = known.get(id)
-      if (prior) {
-        if (prior.議案狀態 !== b.議案狀態 || prior.議案類別 !== b.議案類別) fail()
-        matched++
-      } else {
-        if (b.議案類別 !== null || found.has(id)) fail()
-        found.add(id)
-        group.missing.push(id)
-      }
+  const pending = new Map(statuses.filter(s => s.total > s.categorized).map(s => [s.status, s]))
+  // 同欄位多值合併成一次查詢：聚合加明細最多兩次，含既有重試最多四次。
+  const data = await read({議案狀態:[...pending.keys()]}, budget)
+  if (data.total !== budget || !Array.isArray(data.bills) || data.bills.length !== budget) fail()
+  const ids = new Set(), matched = new Map()
+  let found = 0
+  for (const b of data.bills) {
+    const id = b.議案編號, group = pending.get(b.議案狀態)
+    if (!validId(id) || ids.has(id) || b.屆 !== 11 || !group) fail()
+    ids.add(id)
+    const prior = known.get(id)
+    if (prior) {
+      if (prior.議案狀態 !== b.議案狀態 || prior.議案類別 !== b.議案類別) fail()
+      matched.set(group.status, (matched.get(group.status) || 0) + 1)
+    } else {
+      if (b.議案類別 !== null) fail()
+      found++
+      group.missing.push(id)
     }
-    if (matched !== group.categorized || group.missing.length !== group.total - group.categorized) fail()
   }
-  if (found.size !== gap) fail()
+  // 唯一案號與原狀態相符，且逐組命中原有全數案號，不能讓不同狀態互抵差額。
+  for (const group of pending.values())
+    if ((matched.get(group.status) || 0) !== group.categorized || group.missing.length !== group.total - group.categorized) fail()
+  if (found !== gap) fail()
   return {total, categorized:received.length, statuses}
 }

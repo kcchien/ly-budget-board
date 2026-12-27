@@ -185,7 +185,7 @@ function focusScoring(f,e) {
     <div class="factors">${[20,30,15,25,10].map((max,i)=>`<div>${factors[i]}<b>${e?e.points[i]+' / ':''}${max} 分</b></div>`).join('')}</div>
     ${e?`<p>合計 <b>${e.score} 分</b>。依「${esc(e.stage)}」計分。${e.life?'題名有「'+esc(e.life)+'」，符合生活用語。':'題名沒有配到生活用語。'}新聞近兩天 ${e.lastTwo} 篇，前五天 ${e.articles.length-e.lastTwo} 篇。</p>`:''}
     <p>同一部法律的不同版本放在一起。機關照預算決議交來的書面報告，同一年度合成一題，審議進度固定給 5 分。其他案子比對類別和完整案名。部分院會決議另由編輯核對公報、改寫題名。用詞和來源都會影響排名。</p>
-    <p>新聞來源，${f.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（無可用標題）')).join('、') || '暫無資料'}。只比對取得的標題。讀到來源不代表有報導這一題。</p>
+    <p>新聞來源，${f.sources.map(s=>link(s.name,s.url)+(s.ok?'':'（這次沒讀到標題）')).join('、') || '暫無資料'}。只比對七天內讀到的標題，這次沒讀到的來源沿用先前讀到的。讀到來源不代表有報導這一題。</p>
     <p>${link('核對計分公式和限制',formula)}</p>`
 }
 function eventPage(e,f) {

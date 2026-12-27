@@ -2,7 +2,7 @@ import test from 'node:test'
 import {onRequestGet as shareShard} from '../functions/api/share.js'
 import assert from 'node:assert/strict'
 import {onRequestGet as rss} from '../functions/rss.xml.js'
-import {tick,checkChanges,validate,notify,verify} from '../worker/cron.js'
+import {tick,checkChanges,validate,notify,verify,weekNews} from '../worker/cron.js'
 import {committees} from '../scripts/calendar.mjs'
 import {officialReport} from '../scripts/official.mjs'
 import {alerts,serve,nextRun,indexKey,snapshotKey} from '../scripts/publication.mjs'
@@ -228,10 +228,11 @@ test('已有個別提醒時，停止更新仍另外通知；舊版只記 true �
     calls.push(JSON.parse(init.body).content)
     return new Response('ok')
   })
-  const current={at:new Date(start).toISOString(),verified:'ok',news:1,sources:2,missingNews:['測試報'],review:[]}
+  const current={at:new Date(start).toISOString(),verified:'ok',news:1,sources:2,missingNews:['測試報'],review:['個別紀錄']}
   const state={current}
   await send(state)
-  assert.match(calls[0],/留意｜測試報無可用標題/)
+  assert.match(calls[0],/留意｜個別紀錄$/m)
+  assert.doesNotMatch(calls[0],/測試報/)
   state.failure='會議預報 無法讀取，保留上次資料'
   await send(state)
   assert.match(calls[1],/更新異常｜會議預報 無法讀取/)
@@ -535,4 +536,83 @@ test('切換時舊版焦點改用部署備份，已有事件欄位就直接採�
     assert.equal(result.backup,legacy)
     assert.deepEqual(calls,legacy?['/api/brief','brief.json']:['/api/brief'])
   }
+})
+
+const partialData=()=>{
+  const d=data()
+  d.brief.sources.push({name:'測試報',ok:false})
+  return d
+}
+function noticeSandbox() {
+  const box=sandbox()
+  const calls=[],writes=[],sends=[]
+  const {env}=box
+  env.DISCORD_WEBHOOK_URL='https://example.test/mock'
+  const save=env.SUBS.put
+  env.SUBS.put=async(k,v)=>{writes.push(k);return save(k,v)}
+  const read=async(site,v)=>verify(site,v,url=>new URL(url).pathname==='/rss.xml'?rss({env,request:new Request(url)}):new URL(url).pathname==='/api/share'?shareShard({env,request:new Request(url)}):serve(env,new URL(url).pathname.split('/').pop()))
+  const send=(env,state,now)=>{
+    sends.push(now)
+    return notify(env,state,now,async(url,init)=>{
+      calls.push(JSON.parse(init.body).content)
+      return new Response('ok')
+    })
+  }
+  const run=(minutes,load=partialData)=>tick(env,{scheduledTime:start+minutes*60000,cron:'*/2 * * * *'},load,read,send)
+  return {...box,run,calls,writes,sends}
+}
+
+test('只有新聞來源缺漏時不發通知，持續缺漏也不重寫 KV 或重呼叫通知',async()=>{
+  const {run,calls,writes,sends}=noticeSandbox()
+  await run(0)
+  await run(2)
+  writes.length=sends.length=0
+  for (const minute of [4,6,8]) await run(minute)
+  assert.deepEqual([calls,writes,sends],[[],[],[]])
+  assert.deepEqual(alerts(await run(10),start+600000).notices,['測試報無可用標題'])
+})
+
+test('正式站舊狀態記著新聞提醒時，上線後只改記一次，不誤發也不漏掉新的議案提醒',async()=>{
+  const {run,map,calls,writes}=noticeSandbox()
+  await run(0)
+  const old=await run(2)
+  old.current.review=['已通知的紀錄','新的紀錄']
+  old.alerted={stale:false,notices:['測試報無可用標題','已通知的紀錄']}
+  map.set(indexKey,JSON.stringify(old))
+  writes.length=0
+  await run(4)
+  await run(6)
+  assert.equal(calls.length,1)
+  assert.match(calls[0],/留意｜新的紀錄\n/)
+  assert.equal(writes.length,1)
+})
+
+test('新聞缺漏時，停止更新和恢復仍通知，不帶新聞來源文字',async()=>{
+  const {run,calls}=noticeSandbox()
+  await run(0)
+  await run(2)
+  await run(180,()=>{throw Error('來源連線失敗')})
+  await run(196)
+  await run(198)
+  assert.equal(calls.length,2)
+  assert.match(calls[0],/更新異常/)
+  assert.match(calls[1],/更新恢復/)
+  assert.doesNotMatch(calls.join(),/測試報/)
+})
+
+test('抓不到的新聞來源沿用七天內讀過的標題，過期的排除，全部抓不到時仍標為未讀到',async()=>{
+  const {env,map}=sandbox()
+  const item=(name,host,n,date)=>({name,title:'舊標題'+n,date,url:host+n+(name==='中央通訊社'?'.aspx':'')})
+  const ltn=item('自由時報','https://news.ltn.com.tw/news/politics/breakingnews/',1,'2026-12-22')
+  const expired=item('自由時報','https://news.ltn.com.tw/news/politics/breakingnews/',2,'2026-12-21')
+  const cna=item('中央通訊社','https://www.cna.com.tw/news/aipl/',3,'2026-12-28')
+  map.set('news:week',JSON.stringify([ltn,expired]))
+  const sources=ok=>[{name:'中央通訊社',ok},{name:'自由時報',ok:false}]
+  const at='2026-12-28T00:00:00Z'
+  const partial=await weekNews(env.SUBS,{at,sources:sources(true),articles:[cna]})
+  assert.deepEqual(partial.articles,[cna,ltn])
+  assert.deepEqual(partial.sources,sources(true))
+  const none=await weekNews(env.SUBS,{at,sources:sources(false),articles:[]})
+  assert.deepEqual(none.articles,[cna,ltn])
+  assert.ok(none.sources.every(s=>!s.ok))
 })

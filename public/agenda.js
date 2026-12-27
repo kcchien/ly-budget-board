@@ -125,6 +125,33 @@ const signals = [
   ['有逾期紀錄','scale',a => a.late,'含已結束的審查。依來源的「逾審查期限」或已核對的總預算期限，不推定誰造成延誤。'],
 ]
 let issueTopic, agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
+// 手動換詞只屬於議案看板，不放進首頁共用的簡稱擴查。
+let careSearchOrigin = null
+function renderCareSearch() {
+  const query = $('#findIssue').value
+  if (careSearchOrigin && query !== careSearchOrigin.term) careSearchOrigin = null
+  $('#careSearch').hidden = !['看護移工','看護 移工'].includes(query)
+  $('#careSearchBack').hidden = !careSearchOrigin
+  $('#careSearchBack span').textContent = careSearchOrigin ? '「' + careSearchOrigin.query + '」' : ''
+}
+function changeCareSearch(term) {
+  if (term) {
+    if (!['看護移工','看護 移工'].includes($('#findIssue').value) ||
+      !['外籍看護','外籍家庭看護工'].includes(term)) return
+    careSearchOrigin = {query:$('#findIssue').value, term, limit:issueLimit}
+    $('#findIssue').value = term
+    issueLimit = 4
+    renderIssues()
+    $('#careSearchBack').focus()
+  } else if (careSearchOrigin) {
+    const {query, term:previous, limit} = careSearchOrigin
+    $('#findIssue').value = query
+    issueLimit = limit
+    careSearchOrigin = null
+    renderIssues()
+    $(`[data-care-search="${previous}"]`).focus()
+  }
+}
 function issueTime(a) {
   if (a.review) return '院會決議 '+a.date
   if (a.timing) return '公務預算：' + a.timing.label + '（' + (a.timing.vote || a.timing.checked) + '）'
@@ -196,6 +223,7 @@ function issueCard(a) {
   </article>`
 }
 function renderIssues() {
+  renderCareSearch()
   const {terms, note} = searchTerms($('#findIssue').value)
   const type = $('#issueType').value
   const session = $('#issueSession').value
@@ -232,6 +260,7 @@ function renderIssues() {
   $('#lanes').innerHTML = columns.join('') || '<p>這組條件找不到議案。請重設篩選或換個關鍵字。</p>'
 }
 function resetIssues() {
+  careSearchOrigin = null
   issueTopic = null
   for (const id of ['findIssue','issueType','issueSession','issueStage']) $('#'+id).value = ''
   $('#issueOrder').value = 'recent'
@@ -260,6 +289,11 @@ function initIssues(data, warning, backup=false, review) {
   $('#issueReset').onclick = () => { history.replaceState(null,'','#agenda'); resetIssues(); renderIssues() }
   const filter = () => {issueLimit = 4; renderIssues()}
   $('#findIssue').oninput = filter
+  $('#careSearch').onclick = e => {
+    const button = e.target.closest('[data-care-search]')
+    if (button) changeCareSearch(button.dataset.careSearch)
+  }
+  $('#careSearchBack').onclick = () => changeCareSearch()
   for (const select of $$('#desk select')) select.onchange = filter
   $('#lanes').onclick = e => {
     if (e.target.closest('[data-member]')) return

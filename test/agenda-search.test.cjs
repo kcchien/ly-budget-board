@@ -6,10 +6,11 @@ const {runInNewContext} = require('node:vm')
 function searchApp(data) {
   const nodes = new Map()
   const $ = id => {
-    if (!nodes.has(id)) nodes.set(id, {value:'', addEventListener(){},
+    if (!nodes.has(id)) nodes.set(id, {value:'', addEventListener(){}, focus(){ focused=id },
       children:Array.from({length:4},()=>({setAttribute(){},querySelector:()=>({})}))})
     return nodes.get(id)
   }
+  let focused
   return runInNewContext(readFileSync('public/data.js','utf8')+'\n'+readFileSync('public/agenda.js','utf8')+String.raw`
     const B = window.BOARD
     agenda = prepareIssues(data, B)
@@ -29,9 +30,13 @@ function searchApp(data) {
       await showAgenda(part)
       return $('#findIssue').value
     }, topic(terms) { issueTopic={id:'test',label:'test',terms}; renderIssues(); return $('#issueCount').textContent },
+    change:term=>changeCareSearch(term),
+    care:()=>({suggestions:!$('#careSearch').hidden, back:!$('#careSearchBack').hidden}),
+    filter:id=>$('#'+id).value, focused:()=>focused(),
+    results:()=>$('#lanes').innerHTML,
     input:()=>$('#findIssue').value, note:()=>$('#searchNote').textContent, fullNames})
   `, {window:{},document:{addEventListener(){}}, $, data:structuredClone(data),
-    esc:String, stamp:()=>'', URLSearchParams, location:{hash:'#agenda'}})
+    esc:String, stamp:()=>'', URLSearchParams, location:{hash:'#agenda'}, focused:()=>focused})
 }
 
 const fixture = {at:'2026-12-23T00:00:00Z',rows:[
@@ -76,6 +81,47 @@ test('來文機關、提案人、委員會與會議欄位同樣比對異寫，�
 
 const titled=titles=>({...fixture,rows:titles.map((title,i)=>({...fixture.rows[0],id:String(202110000000000+i),title}))})
 const found=(app,q)=>Array.from(app.query(q),id=>Number(id.slice(-2))).sort((a,b)=>a-b)
+
+test('看護完整查詢只提示，手動換詞與返回保留篩選排序原文及焦點',async()=>{
+  const data=titled(['看護移工','看護及移工','外籍看護','外籍家庭看護工'])
+  for (const query of ['看護移工','看護 移工']) for (const term of ['外籍看護','外籍家庭看護工']) {
+    const app=searchApp(data)
+    await app.deep(query)
+    assert.equal(app.care().suggestions,true)
+    app.query(query,{issueType:'法律案',issueSession:'6',issueStage:'1',issueOrder:'old'})
+    const original=app.results()
+    assert.equal(app.input(),query)
+    app.change(term)
+    assert.equal(app.input(),term)
+    assert.equal(app.care().suggestions,false)
+    assert.equal(app.care().back,true)
+    assert.equal(app.focused(),'#careSearchBack')
+    assert.ok(app.results().includes(term==='外籍看護'?'202110000000002':'202110000000003'))
+    app.change()
+    assert.equal(app.input(),query)
+    assert.equal(app.results(),original)
+    assert.equal(app.filter('issueType'),'法律案')
+    assert.equal(app.filter('issueSession'),'6')
+    assert.equal(app.filter('issueStage'),'1')
+    assert.equal(app.filter('issueOrder'),'old')
+    assert.equal(app.focused(),`[data-care-search="${term}"]`)
+    assert.deepEqual(Array.from(app.rows,a=>a.title),data.rows.map(a=>a.title))
+  }
+  const app=searchApp(titled(['外籍看護']))
+  assert.equal(app.query('看護移工').length,0)
+  assert.equal(app.care().suggestions,true)
+  app.change('外籍看護')
+  assert.match(app.results(),/202110000000000/)
+  app.change()
+  assert.match(app.results(),/找不到議案/)
+  for (const q of ['看護','移工','看護  移工',' 看護移工','看護移工 ','看護 移工 長照','外籍看護','']) {
+    app.query(q)
+    assert.equal(app.care().suggestions,false,q)
+    assert.equal(app.care().back,false,q)
+    app.change('外籍看護')
+    assert.equal(app.input(),q)
+  }
+})
 
 test('簡稱連全名一起查，列出查了哪些全名，多個詞仍要同時符合',()=>{
   const app=searchApp(titled(['衛生福利部函送長期照顧十年計畫','衛福部主管基金','衛生福利部中央健康保險署業務費',
@@ -137,6 +183,19 @@ test('首頁搜尋同樣認得簡稱，寫明查了哪個全名，連到看板�
 })
 
 // 同快照回歸可由外部指定檔案，避免測試依賴網路或提交整份官方資料。
+if (process.env.AGENDA_SNAPSHOT) test('看護換詞在真實快照找到指定案號，返回保持原查詢結果',()=>{
+  const app=searchApp(JSON.parse(readFileSync(process.env.AGENDA_SNAPSHOT,'utf8')))
+  for (const query of ['看護移工','看護 移工']) {
+    app.query(query)
+    const original=app.results()
+    for (const [term,id] of [['外籍看護','311110089340000'],['外籍家庭看護工','311110207940000']]) {
+      app.change(term)
+      assert.ok(app.results().includes(id))
+      app.change()
+      assert.equal(app.results(),original)
+    }
+  }
+})
 if (process.env.AGENDA_SNAPSHOT) test('同快照完整案號集合等於原台臺聯集，無關查詢保持一致',()=>{
   const data=JSON.parse(readFileSync(process.env.AGENDA_SNAPSHOT,'utf8'))
   const app=searchApp(data)

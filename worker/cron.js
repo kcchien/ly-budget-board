@@ -80,6 +80,13 @@ function removedSittings(old,meetingKeys,from) {
   return [...fresh,...(old?.removed || []).filter(gone)]
 }
 
+// 這次抓不到的來源沿用七天內讀過的標題，sources[].ok 仍照這次結果。
+export async function weekNews(store,news) {
+  const history=newsWindow(news,await store.get('news:week','json') || [])
+  if (news.articles.length) await store.put('news:week',JSON.stringify(history),{expirationTtl:7*86400})
+  return {...news,articles:history}
+}
+
 async function collect(store,now) {
   // 預留新聞、寫入及通知時間，避免重試拖到下一次兩分鐘排程。
   const deadline = AbortSignal.timeout(95000)
@@ -92,11 +99,7 @@ async function collect(store,now) {
   let calendar
   const status = await officialReport(agenda,now,request,async()=>
     calendar = await verifiedCalendar(fullAgendaRequest(request,now),now))
-  const history=newsWindow(news,await store.get('news:week','json') || [])
-  if (news.articles.length) await store.put('news:week',JSON.stringify(history),{expirationTtl:7*86400})
-  const available=new Set(news.sources.filter(s=>s.ok).map(s=>s.name))
-  news.articles=history.filter(a=>available.has(a.name))
-  const brief = makeBrief(agenda,news,calendar,now,await votes(store,now))
+  const brief = makeBrief(agenda,await weekNews(store,news),calendar,now,await votes(store,now))
   return {agenda,status,brief}
 }
 
@@ -171,9 +174,13 @@ export async function verify(site,version,request=fetch) {
 // 上次通知時的狀況。舊版只存 true 或 false，當成停止更新是否已通知過。
 const notified=({alerted})=>alerted && typeof alerted==='object'?alerted:{stale:!!alerted,notices:[]}
 
-// 停止更新和個別紀錄分開記，先前有新聞來源提醒時，停止更新仍會另外通知。
+// 只通知個別議案的紀錄。新聞來源讀不到標題只列在健康頁。
+const reviewNotices=state=>state.current?.review || []
+
+// 停止更新和個別紀錄分開記，先前通知過個別紀錄時，停止更新仍會另外通知。
 export async function notify(env,state,now,request=fetch) {
-  const {issues,notices}=alerts(state,now.getTime())
+  const {issues}=alerts(state,now.getTime())
+  const notices=reviewNotices(state)
   const told=notified(state)
   const stale=issues.length>0
   if (told.stale && !stale && !state.current?.verified) return
@@ -251,7 +258,8 @@ export async function tick(env,event,collectData=collect,readBack=verify,send=no
       }
     }
   }
-  const {issues,notices}=alerts(state,now.getTime())
+  const {issues}=alerts(state,now.getTime())
+  const notices=reviewNotices(state)
   if (JSON.stringify(state)!==before || state.notificationFailed ||
       JSON.stringify(notified(state))!==JSON.stringify({stale:issues.length>0,notices})) {
     try {

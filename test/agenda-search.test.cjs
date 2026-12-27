@@ -110,6 +110,11 @@ test('看護完整查詢只提示，手動換詞與返回保留篩選排序原�
   const app=searchApp(titled(['外籍看護']))
   assert.equal(app.query('看護移工').length,0)
   assert.equal(app.care().suggestions,true)
+  for (const term of ['其他詞','__proto__','<img src=x onerror=alert(1)>']) {
+    app.change(term)
+    assert.equal(app.input(),'看護移工')
+    assert.equal(app.care().back,false)
+  }
   app.change('外籍看護')
   assert.match(app.results(),/202110000000000/)
   app.change()

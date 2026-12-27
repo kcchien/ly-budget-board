@@ -127,17 +127,20 @@ const signals = [
 let issueTopic, agenda, agendaLoading, issueOrigin, signal = 0, issueLimit = 4
 // 手動換詞只屬於議案看板，不放進首頁共用的簡稱擴查。
 let careSearchOrigin = null
+const careSearchTerms = ['外籍看護','外籍家庭看護工']
+function isCareSearch(query) {
+  return ['看護移工','看護 移工'].includes(query)
+}
 function renderCareSearch() {
   const query = $('#findIssue').value
   if (careSearchOrigin && query !== careSearchOrigin.term) careSearchOrigin = null
-  $('#careSearch').hidden = !['看護移工','看護 移工'].includes(query)
+  $('#careSearch').hidden = !isCareSearch(query)
   $('#careSearchBack').hidden = !careSearchOrigin
   $('#careSearchBack span').textContent = careSearchOrigin ? '「' + careSearchOrigin.query + '」' : ''
 }
 function changeCareSearch(term) {
   if (term) {
-    if (!['看護移工','看護 移工'].includes($('#findIssue').value) ||
-      !['外籍看護','外籍家庭看護工'].includes(term)) return
+    if (!isCareSearch($('#findIssue').value) || !careSearchTerms.includes(term)) return
     careSearchOrigin = {query:$('#findIssue').value, term, limit:issueLimit}
     $('#findIssue').value = term
     issueLimit = 4
@@ -289,6 +292,8 @@ function initIssues(data, warning, backup=false, review) {
   $('#issueReset').onclick = () => { history.replaceState(null,'','#agenda'); resetIssues(); renderIssues() }
   const filter = () => {issueLimit = 4; renderIssues()}
   $('#findIssue').oninput = filter
+  $('#careSearch .actions').innerHTML = careSearchTerms.map(term =>
+    `<button type="button" data-care-search="${esc(term)}"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg> ${esc(term)}</button>`).join('')
   $('#careSearch').onclick = e => {
     const button = e.target.closest('[data-care-search]')
     if (button) changeCareSearch(button.dataset.careSearch)

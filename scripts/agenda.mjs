@@ -1,6 +1,24 @@
 import {readJSON,SourceError,isolatedLimit} from './source.mjs'
 
 const validId = id => typeof id === 'string' && /^\d{15}$/.test(id)
+const validDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d))
+
+// LYAPI 的最新進度日期取各步驟最晚的開會日，一次院會開好幾天時會落在決定之後，連還沒到的日子也算。
+// 已經有結果的步驟，改取最後一個還有可能的開會日：不晚於 LYAPI 抓到這筆紀錄的時候，三讀也不晚於咨請總統公布。
+// 這只排除不可能的日期，來源沒寫是哪一天決定。
+function latestProgress(b) {
+  const steps = b.議案流程 || [], status = b.議案狀態.trim()
+  const date = b.最新進度日期 || null
+  const passed = status === '三讀' && steps.findLast(s => s.狀態 === '三讀' && s.日期?.length)
+  const step = passed || steps.findLast(s => date && s.日期?.includes(date))
+  if (step?.狀態 !== status || status.startsWith('排入')) return {step, date}
+  const days = step.日期.filter(validDate).sort()
+  // 用 UTC 日期比：換日在台灣早上八點，早於院會開會的九點，清晨抓到的結果就不會算成當天。
+  const seen = new Date(Date.parse(b.資料抓取時間) || Date.now()).toISOString().slice(0, 10)
+  const sent = passed ? steps.filter(s => s.狀態 === '咨請公布').flatMap(s => s.日期 || []).filter(d => validDate(d) && d >= days[0]) : []
+  const limit = [seen, ...sent].sort()[0]
+  return {step, date: days.findLast(d => d <= limit) || date}
+}
 
 // 依議案類別分批。直接按會期抓取會漏掉未填會期的議案。
 export async function collectAgenda(request = fetch) {
@@ -9,7 +27,7 @@ export async function collectAgenda(request = fetch) {
     if (group) q.set('agg', group === true ? '議案類別,議案狀態' : group)
     for (const [key, values] of Object.entries(filters))
       for (const value of values) q.append(key, value)
-    for (const key of '議案編號 屆 會期 議案類別 議案名稱 提案單位/提案委員 議案狀態 最新進度日期 提案日期 議案流程 提案人'.split(' '))
+    for (const key of '議案編號 屆 會期 議案類別 議案名稱 提案單位/提案委員 議案狀態 最新進度日期 提案日期 議案流程 提案人 資料抓取時間'.split(' '))
       q.append('output_fields', key)
     return readJSON(request, 'https://v2.ly.govapi.tw/bills?' + q, 'LYAPI 議案')
   }
@@ -56,7 +74,7 @@ export async function collectAgenda(request = fetch) {
     received.push(...data.bills.map(b => ({議案編號:b.議案編號,屆:b.屆,議案類別:b.議案類別,議案狀態:b.議案狀態})))
     for (const b of data.bills) {
       const id = b.議案編號
-      if (![b.提案日期, b.最新進度日期].every(d => !d || (/^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(d)))) ||
+      if (![b.提案日期, b.最新進度日期].every(d => !d || validDate(d)) ||
           (b.會期 != null && !Number.isInteger(b.會期)) || !Array.isArray(b.提案人 || []) ||
           b.屆 !== 11 || !validId(id) || ids.has(id) ||
           ![b.議案名稱,b.議案類別,b.議案狀態,b['提案單位/提案委員']].every(s => typeof s === 'string' && s.trim())) {
@@ -69,11 +87,11 @@ export async function collectAgenda(request = fetch) {
         const unit = step.狀態?.match(/^排入院會\s*[（(]交([^()（）]{1,90}委員會)[）)]$/)?.[1]
         if (unit) units.add(unit)
       }
-      const last = b.議案流程?.findLast(s => b.最新進度日期 && s.日期?.includes(b.最新進度日期))
-      const latest = last?.['院會/委員會']
-      const room = last?.會議代碼 && rooms.get(last.會議代碼 + '/' + b.最新進度日期)
+      const {step, date} = latestProgress(b)
+      const latest = step?.['院會/委員會']
+      const room = step?.會議代碼 && rooms.get(step.會議代碼 + '/' + date)
       rows.push({id, units:[...units], room:room || null, latest:latest || null, proposers:b.提案人 || [], title:b.議案名稱, org:b['提案單位/提案委員'], type:b.議案類別, status:b.議案狀態.trim(),
-        session:b.會期 || null, start:b.提案日期 || null, date:b.最新進度日期 || null})
+        session:b.會期 || null, start:b.提案日期 || null, date})
     }
   }
   let reconciliation

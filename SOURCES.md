@@ -136,6 +136,21 @@
 
 <a id="schedule"></a>
 
+<a id="transcripts"></a>
+
+## 會議逐字稿
+
+[排程](.github/workflows/ivod-transcripts.yml)每天分次抓取近 7 天、議程含 116 年度中央政府總預算案的委員會與院會 AI 逐字稿（來源 LYAPI），放在獨立分支 [`data/ivod-transcripts`](https://github.com/kcchien/ly-budget-board/tree/data/ivod-transcripts)，網站不使用。AI 轉寫可能有錯字，不是官方紀錄，引用前請對照會議影片或公報。
+
+先讀 `index.json`：`錯誤` 不是 null 代表清單沒有讀成功，不能當成沒有會議；每場的 `有逐字稿`、`失敗原因` 和 `檔案` 說明拿得到什麼。
+
+```sh
+gh api -H 'Accept: application/vnd.github.raw+json' 'repos/kcchien/ly-budget-board/contents/index.json?ref=data/ivod-transcripts'
+git fetch origin data/ivod-transcripts && git show FETCH_HEAD:index.json
+```
+
+逐字稿把網址或 `git show` 裡的 `index.json` 換成該場的 `檔案`。
+
 <a id="health"></a>
 
 ## 網站如何檢查更新和還原版本

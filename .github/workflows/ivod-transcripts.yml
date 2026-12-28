@@ -1,0 +1,55 @@
+name: Fetch meeting transcripts
+on:
+  # 雲端查核在台北 19:20。GitHub 排程常延遲，逐字稿也會晚出，所以下午分次抓，晚上再補一次。
+  # 台北時間 13:37、16:07、17:07、18:07、22:37。
+  schedule:
+    - cron: '37 5 * * *'
+    - cron: '7 8,9,10 * * *'
+    - cron: '37 14 * * *'
+  workflow_dispatch:
+  push:
+    branches: [kcchien/ivod-transcripts]
+
+permissions: {}
+
+concurrency:
+  group: ivod-transcripts
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      DATA_BRANCH: data/ivod-transcripts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out data branch
+        run: |
+          found=0
+          git ls-remote --exit-code origin "refs/heads/$DATA_BRANCH" || found=$?
+          if [ "$found" = 0 ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add -b "$DATA_BRANCH" "$RUNNER_TEMP/data" FETCH_HEAD
+          elif [ "$found" = 2 ]; then
+            git worktree add --orphan -b "$DATA_BRANCH" "$RUNNER_TEMP/data"
+          else
+            exit "$found"
+          fi
+      - name: Fetch transcripts
+        run: node scripts/ivod-transcripts.mjs "$RUNNER_TEMP/data"
+      - name: Commit and push data
+        # 抓取失敗時也要把索引裡的失敗原因推上去。
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m '更新會議逐字稿'
+          git -c credential.helper='!gh auth git-credential' push origin "HEAD:$DATA_BRANCH"

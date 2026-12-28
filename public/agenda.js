@@ -141,13 +141,20 @@ function renderCareSearch() {
 function changeCareSearch(term) {
   if (term) {
     if (!isCareSearch($('#findIssue').value) || !careSearchTerms.includes(term)) return
-    careSearchOrigin = {query:$('#findIssue').value, term, limit:issueLimit}
+    const query = $('#findIssue').value
+    // 只同步原本就是這個查詢的搜尋連結，不把手動輸入或篩選寫入網址。
+    const hash = location.hash.startsWith('#agenda/search?') &&
+      new URLSearchParams(location.hash.slice(15)).get('q') === query ? location.hash : null
+    careSearchOrigin = {query, term, limit:issueLimit, hash}
+    if (hash) history.replaceState(null,'','#agenda/search?'+new URLSearchParams({q:term}))
     $('#findIssue').value = term
     issueLimit = 4
     renderIssues()
     $('#careSearchBack').focus()
   } else if (careSearchOrigin) {
-    const {query, term:previous, limit} = careSearchOrigin
+    const {query, term:previous, limit, hash} = careSearchOrigin
+    if (hash && location.hash === '#agenda/search?'+new URLSearchParams({q:previous}))
+      history.replaceState(null,'',hash)
     $('#findIssue').value = query
     issueLimit = limit
     careSearchOrigin = null

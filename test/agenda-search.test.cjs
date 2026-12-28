@@ -11,6 +11,8 @@ function searchApp(data) {
     return nodes.get(id)
   }
   let focused
+  const location = {hash:'#agenda'}, replacements = []
+  const history = {replaceState(state,title,hash) { replacements.push(hash); location.hash=hash }}
   return runInNewContext(readFileSync('public/data.js','utf8')+'\n'+readFileSync('public/agenda.js','utf8')+String.raw`
     const B = window.BOARD
     agenda = prepareIssues(data, B)
@@ -31,12 +33,15 @@ function searchApp(data) {
       return $('#findIssue').value
     }, topic(terms) { issueTopic={id:'test',label:'test',terms}; renderIssues(); return $('#issueCount').textContent },
     change:term=>changeCareSearch(term),
+    hash:()=>location.hash, replacements,
+    manual(q) { $('#findIssue').value=q; renderIssues() },
+    route:hash=>{location.hash=hash},
     care:()=>({suggestions:!$('#careSearch').hidden, back:!$('#careSearchBack').hidden}),
     filter:id=>$('#'+id).value, focused:()=>focused(),
     results:()=>$('#lanes').innerHTML,
     input:()=>$('#findIssue').value, note:()=>$('#searchNote').textContent, fullNames})
   `, {window:{},document:{addEventListener(){}}, $, data:structuredClone(data),
-    esc:String, stamp:()=>'', URLSearchParams, location:{hash:'#agenda'}, focused:()=>focused})
+    esc:String, stamp:()=>'', URLSearchParams, location, history, replacements, focused:()=>focused})
 }
 
 const fixture = {at:'2026-12-23T00:00:00Z',rows:[
@@ -81,6 +86,57 @@ test('來文機關、提案人、委員會與會議欄位同樣比對異寫，�
 
 const titled=titles=>({...fixture,rows:titles.map((title,i)=>({...fixture.rows[0],id:String(202110000000000+i),title}))})
 const found=(app,q)=>Array.from(app.query(q),id=>Number(id.slice(-2))).sort((a,b)=>a-b)
+
+test('只有符合原查詢的搜尋連結換詞及返回會取代網址，重開連結案號一致',async()=>{
+  const data=titled(['看護移工','看護及移工','外籍看護','外籍家庭看護工'])
+  for (const q of ['看護移工','看護 移工']) for (const term of ['外籍看護','外籍家庭看護工']) {
+    const app=searchApp(data)
+    await app.deep(q)
+    const originalHash=app.hash(), original=app.results()
+    app.change(term)
+    assert.equal(new URLSearchParams(app.hash().split('?')[1]).get('q'),term)
+    const reopened=searchApp(data)
+    await reopened.deep(new URLSearchParams(app.hash().split('?')[1]).get('q'))
+    assert.equal(reopened.results(),app.results())
+    app.change()
+    assert.equal(app.hash(),originalHash)
+    assert.equal(app.input(),q)
+    assert.equal(app.results(),original)
+    assert.equal(app.replacements.length,2)
+  }
+})
+
+test('手動輸入、其他搜尋連結與非搜尋入口不寫入網址，改字後不殘留返回',async()=>{
+  for (const hash of ['#agenda','#agenda/planned','#agenda/topic?id=care','#agenda/search?q=長照']) {
+    const app=searchApp(titled(['外籍看護']))
+    app.route(hash)
+    app.manual('看護 移工')
+    app.change('外籍看護')
+    app.change()
+    assert.equal(app.hash(),hash)
+    assert.equal(app.replacements.length,0)
+  }
+  const app=searchApp(titled(['外籍看護']))
+  await app.deep('看護移工')
+  app.manual('私人輸入')
+  assert.equal(app.replacements.length,0)
+  app.manual('看護 移工')
+  app.change('外籍看護')
+  assert.equal(app.replacements.length,0)
+  await app.deep('看護 移工')
+  app.change('外籍看護')
+  const hash=app.hash()
+  app.manual('其他詞')
+  app.change()
+  assert.equal(app.input(),'其他詞')
+  assert.equal(app.hash(),hash)
+  assert.equal(app.care().back,false)
+  await app.deep('看護移工')
+  app.change('外籍看護')
+  app.route('#agenda')
+  app.change()
+  assert.equal(app.hash(),'#agenda')
+})
 
 test('看護完整查詢只提示，手動換詞與返回保留篩選排序原文及焦點',async()=>{
   const data=titled(['看護移工','看護及移工','外籍看護','外籍家庭看護工'])

@@ -134,6 +134,21 @@
 - 公督盟評鑑採第 11 屆**第 5 會期**。先看[評鑑辦法](https://drive.google.com/drive/folders/1ZxQi3fZ8F2UYrwVYb1gIHJhVD0_0Q5PQ)、[成績表](https://docs.google.com/spreadsheets/d/1PtXbWdKCogDTm8hz3v13vRarEB9S4-o_/edit)、[10 月 7 日公布資料及附件五](https://ccw.org.tw/index.php/news/20261007)與[10 月 16 日說明](https://ccw.org.tw/news/20261016)。平均口頭質詢率 85.01%、法案及預算審查率 70.12% 與 4 名待觀察名單均屬公督盟評鑑。獲獎資格另有條件，不能只靠分數還原 30 名獲獎者。已依[公督盟評鑑原圖](https://ccw.org.tw/uploads/2026年/十月/第十一屆第五會期立委評鑑結果.jpg)核對 30 名，包括舊版漏列的財政委員會李坤城、郭國文、賴惠員。
 - [國防爭議段落](public/index.html)的舊圖表列國民黨 510 案、民進黨 86 案、民眾黨 35 案，合計 631 案。這只驗證了加法。對照[批評報導](https://www.cna.com.tw/news/aipl/202612030333.aspx)與[馬文君回應](https://www.cna.com.tw/news/aipl/202612040124.aspx)，266 案、擬減列約 50.2 億、凍結約 458.6 億應按發言者與提案階段閱讀。初審凍結 215.8 億、減列 1.84 億、保留 40 案及政黨歸屬仍缺逐筆對照。要重算需取得提案單編號、科目、主提與連署、撤併案、初審決定及院會結果。新版移除分黨比較圖，整體數字採[12 月 14 日初審報導](https://news.ltn.com.tw/news/politics/breakingnews/5672641)的約數。
 
+<a id="transcripts"></a>
+
+## 會議逐字稿
+
+[排程](.github/workflows/ivod-transcripts.yml)每天分次抓取近 7 天、議程含 116 年度中央政府總預算案的委員會與院會 AI 逐字稿（來源 LYAPI），放在獨立分支 [`data/ivod-transcripts`](https://github.com/kcchien/ly-budget-board/tree/data/ivod-transcripts)，網站不使用。AI 轉寫可能有錯字，不是官方紀錄，引用前請對照會議影片或公報。
+
+先讀 `index.json`：`錯誤` 不是 null 代表清單沒有讀成功，不能當成沒有會議；每場的 `有逐字稿`、`失敗原因` 和 `檔案` 說明拿得到什麼。
+
+```sh
+gh api -H 'Accept: application/vnd.github.raw+json' 'repos/kcchien/ly-budget-board/contents/index.json?ref=data/ivod-transcripts'
+git fetch origin data/ivod-transcripts && git show FETCH_HEAD:index.json
+```
+
+逐字稿把網址或 `git show` 裡的 `index.json` 換成該場的 `檔案`。
+
 <a id="schedule"></a>
 
 <a id="health"></a>

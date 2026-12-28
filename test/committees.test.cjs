@@ -65,11 +65,11 @@ test('只有預報、過去預報與缺資料均不亮階段，預報即使誤�
 test('審完和是否須交黨團協商分開標示，紀錄沒寫的照實說',()=>{
   const all=B.committees.flatMap(c=>c.progress)
   const find=name=>CommitteeReview.record(all.find(r=>r[0]===name),'2026-12-25')
-  for (const name of ['教育部及所屬','運安會','數位發展部、資安署','環境部','中央銀行']) {
+  for (const name of ['教育部及所屬','運安會','數位發展部、資安署','中央銀行']) {
     assert.equal(find(name).label,'初審完')
     assert.equal(find(name).talks,'官方紀錄沒寫')
   }
-  for (const name of ['勞動部','農業部','國發會','陸委會','外交部','立法院','考試院']) {
+  for (const name of ['勞動部','環境部','農業部','國發會','陸委會','外交部','立法院','考試院']) {
     assert.equal(find(name).label,'初審完')
     assert.equal(find(name).talks,'須交')
   }

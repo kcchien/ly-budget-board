@@ -7,8 +7,6 @@ on:
     - cron: '7 8,9,10 * * *'
     - cron: '37 14 * * *'
   workflow_dispatch:
-  push:
-    branches: [kcchien/ivod-transcripts]
 
 permissions: {}
 

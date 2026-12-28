@@ -142,10 +142,10 @@ test('八組分項進度附查證日期與來源，經濟已初審完，財政�
     for (const [agency,stage,date,id] of c.progress) {
       assert.ok(agency && stage)
       assert.match(date,/^\d\d\/\d\d$/)
-      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+|https:\/\/ivod\.ly\.gov\.tw\/Play\/Full\/1M\/\d+)$/)
+      assert.match(id,/^(?:\d{10}|https:\/\/news\.ltn\.com\.tw\/news\/politics\/breakingnews\/\d+|https:\/\/www\.cna\.com\.tw\/news\/aipl\/\d+\.aspx|https:\/\/tw\.news\.yahoo\.com\/[%\w-]+\.html|https:\/\/ivod\.ly\.gov\.tw\/Play\/Full\/1M\/\d+)$/)
     }
     const stages=[...new Set(c.progress.map(row=>row[4].stage))].sort()
     if (c.slug==='economy') assert.deepEqual(stages,[2])
-    if (c.slug==='finance') assert.deepEqual(stages,[0,2])
+    if (c.slug==='finance') assert.deepEqual(stages,[0,1,2])
   }
 })

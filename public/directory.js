@@ -22,7 +22,7 @@ function indexMembers() {
   roster.sort((a,b)=>a.name.localeCompare(b.name,'zh-Hant-TW'))
   for (const [alias, name] of Object.entries({
     '鄭天財Sra Kacaw':'鄭天財SraKacaw','鄭天財 Sra Kacaw':'鄭天財SraKacaw','鄭天財':'鄭天財SraKacaw',
-    '伍麗華Saidhai Tahovecahe':'伍麗華','伍麗華 Saidhai Tahovecahe':'伍麗華',
+    '伍麗華Saidhai Tahovecahe':'伍麗華','伍麗華 Saidhai Tahovecahe':'伍麗華','伍麗華Saidhai‧Tahovecahe':'伍麗華',
     '陳秀寶':'陳秀寳','謝衣鳳':'謝衣鳯','張啟楷':'張啓楷',
   })) if (people.has(name)) people.set(alias,people.get(name))
   const names = [...people.keys()].sort((a,b)=>b.length-a.length)
@@ -75,15 +75,19 @@ function setupDirectory() {
   if (location.hash === '#directory') renderDirectory()
 }
 function normalizeMember(s) {
-  return s.replace(/\s/g,'').replaceAll('台','臺').replaceAll('寳','寶').replaceAll('鳯','鳳').toLowerCase()
+  return s.replace(/[\s‧·]/g,'').replaceAll('台','臺').replaceAll('寳','寶').replaceAll('鳯','鳳').toLowerCase()
+}
+// 名單只登記「伍麗華」，讀者會貼議案上的全名，所以別名也一起比對。
+function memberMatches(m, q, district='') {
+  return [...people].some(([name,person]) => person === m && normalizeMember(name+district).includes(normalizeMember(q)))
 }
 function renderDirectory() {
   if (!roster.length) return
-  const q = normalizeMember($('#dirQuery').value)
+  const q = $('#dirQuery').value
   const team = $('#dirTeam').value, party = $('#dirParty').value, site = $('#dirSite').value
   const rows = roster.filter(m => {
     if (team && m.committee.slug !== team || party && m.party !== party) return false
-    if (!normalizeMember(m.name+' '+m.district).includes(q)) return false
+    if (!memberMatches(m, q, m.district)) return false
     const hasLinks = Object.keys(m.links || {}).length > 0
     return site === 'all' || (site === 'listed' ? hasLinks : site === 'missing' ? !hasLinks : m.links?.[site])
   })

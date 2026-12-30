@@ -31,7 +31,7 @@ function budgetTiming(bill, checked) {
 }
 // 僅統一自由文字搜尋的比對字串，輸入與官方原文仍保留原字。
 function issueSearchText(text) {
-  return text.toLowerCase().replace(/臺/g, '台')
+  return text.toLowerCase().replace(/臺/g, '台').replace(/[‧·]/g, '')
 }
 // 一般人查簡稱，議案原文多半寫全名。左邊是簡稱，右邊照議案原文的用字，對到多個全名時用空格分開。
 const fullNames = {

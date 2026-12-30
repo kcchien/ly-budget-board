@@ -41,7 +41,7 @@
 .issue-flow p { margin: .3em 0 0 }
 .issue-flow p + p { border-top: 1px solid #ddd6ca; padding-top: .3em }
 .flow-items { display: flex; gap: .45em .75em; flex-wrap: wrap; margin: .35em 0 1em }
-.flow-items button { padding: .3em .55em }
+.flow-items button { padding: .3em .55em; text-align: left }
 .flow-items button:hover small { color: inherit }
 .flow-items .member-name { white-space: normal; max-width: 100% }
 .flow-items .dot { flex: none }

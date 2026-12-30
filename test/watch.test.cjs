@@ -3,8 +3,10 @@ const assert = require('node:assert/strict')
 const {readFileSync} = require('node:fs')
 const vm = require('node:vm')
 
-const app = readFileSync('public/app.js','utf8')
+const app = readFileSync('public/app.js','utf8'), front = readFileSync('public/front.js','utf8')
 const code = app.slice(app.indexOf('/* subscriptions via'),app.indexOf('async function loadStatus()'))
+  + front.slice(front.indexOf('async function showChanges()'),front.indexOf('async function showFront()'))
+  + front.slice(front.indexOf('function restoreFront('))
 const finance = '財政委員會', interior = '內政委員會'
 
 // 同一個瀏覽器的分頁共用儲存區，寫入時只通知其他分頁。notify 設為 false 代表通知還沒送到。
@@ -13,13 +15,13 @@ function browser({saved,canRead=true,canWrite=true,notify=true}={}) {
   const state = {canRead,canWrite,notify,sent:[],respond:async()=>({ok:true,items:[]})}
   const tabs = []
   state.saved = () => JSON.parse(data.get('lybb-subs') ?? 'null')
-  state.open = () => {
+  state.open = globals => {
     const nodes = {'#notice':{textContent:''},'#drawerNotice':{textContent:''},'#myWatch':{}}
     const button = {dataset:{watch:finance},classList:{contains:()=>false},setAttribute(){}}
     const listeners = []
     const context = vm.createContext({
       $:id=>nodes[id] ?? null, $$:()=>[button], topics:{}, reminders:{}, B:{bills:[],committees:[]},
-      esc:String, bookmark:'', location:{protocol:'https:'}, AbortSignal:{timeout(){}},
+      esc:String, issueLink:id=>id, bookmark:'', location:{protocol:'https:'}, AbortSignal:{timeout(){}},
       setTimeout:(...args)=>setTimeout(...args), clearTimeout:id=>clearTimeout(id),
       addEventListener:(type,run)=>{ if (type==='storage') listeners.push(run) },
       localStorage:{
@@ -36,11 +38,12 @@ function browser({saved,canRead=true,canWrite=true,notify=true}={}) {
         const result = await state.respond(method)
         return {ok:result.ok,json:async()=>result}
       },
+      ...globals,
     })
     tabs.push(listeners)
     vm.runInContext(code,context)
     const tab = {
-      load:()=>vm.runInContext('loadSubs()',context),
+      nodes, context, load:()=>vm.runInContext('loadSubs()',context),
       toggle:(item,inDialog=false)=>context.toggleWatch(item,{closest:()=>inDialog}),
       items:()=>Array.from(vm.runInContext('mySubs',context)),
       label:()=>button.textContent, notice:()=>nodes['#notice'].textContent, dialogNotice:()=>nodes['#drawerNotice'].textContent,
@@ -90,6 +93,38 @@ test('一個分頁改了關注，另一個分頁的清單和按鈕跟著更新',
   assert.deepEqual(b.items(),[])
   assert.equal(b.label(),'關注')
   assert.equal(b.notice(),'')
+})
+
+test('首頁的「我的關注」只在返回時回到原位，別的分頁改清單時只更新內容', async () => {
+  const id = '202110226610000', bill = `議案 ${id} 公教人員保險法`, moves = [], document = {}
+  const link = {hash:'#agenda/'+id,focus:()=>moves.push('焦點'),scrollIntoView(){}}
+  const box = {isConnected:true,querySelectorAll:()=>[link],contains:el=>el===link}
+  const state = browser({saved:[bill]}), a = state.open(), b = state.open({
+    agenda:{rows:[{id}]}, agendaLoading:Promise.resolve(), briefEntry:row=>row.id, document,
+    history:{state:{focus:link.hash,top:1200,tab:2}}, scrollTo:(x,y)=>moves.push(y),
+  })
+  Object.assign(b.nodes,{'#highlights':{},'#watchChanges':box})
+  b.context.highlights({updates:[]})
+  await new Promise(setImmediate)
+  assert.deepEqual(moves.splice(0),[1200,'焦點'])
+
+  // 讀者已經看到別處：不捲動，也不搶走焦點。
+  box.innerHTML = ''
+  await a.toggle(finance)
+  await new Promise(setImmediate)
+  assert.match(box.innerHTML,new RegExp(id))
+  assert.deepEqual(moves.splice(0),[])
+
+  // 焦點還在清單裡：重畫後放回同一案，仍不捲動。
+  document.activeElement = link
+  await a.toggle(finance)
+  await new Promise(setImmediate)
+  assert.deepEqual(moves.splice(0),['焦點'])
+
+  await a.toggle(bill)
+  await new Promise(setImmediate)
+  assert.match(box.innerHTML,/點開一個案號/)
+  assert.deepEqual(moves,[])
 })
 
 test('還在讀取雲端副本時別的分頁改了清單，晚到的副本不能蓋掉它', async () => {

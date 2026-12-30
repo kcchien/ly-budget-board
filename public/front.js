@@ -95,6 +95,7 @@ function rememberRecord(a) {
 }
 async function showChanges() {
   const box = $('#watchChanges')
+  const focused = box.contains(document.activeElement) && document.activeElement.hash
   const ids = new Set(mySubs.map(s=>s.match(/^議案 (\d{15}) /)?.[1]).filter(Boolean))
   if (!ids.size) {
     box.innerHTML = '點開一個案號，按「關注」。下次來，就能跟上次看的進度比一比。'
@@ -114,7 +115,8 @@ async function showChanges() {
   }
   const missing = ids.size-changed.length-same.length
   box.innerHTML = `<p>截至 ${agenda.asOf}，和這台裝置上次點開時相比，${changed.length} 筆日期或狀態有變。${missing?missing+' 筆查無案號。':''}</p>` + changed.join('') + same.slice(0,3).join('')
-  restoreFront(box)
+  // 重畫會換掉連結，焦點原本在清單裡就放回同一案。
+  if (focused) [...box.querySelectorAll('a')].find(a=>a.hash===focused)?.focus({preventScroll:true})
 }
 function highlights(b) {
   const box = $('#highlights')
@@ -130,7 +132,10 @@ function highlights(b) {
   function select(i) {
     $$('#switches button').forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j))
     box.innerHTML = tabs[i]()
-    if (i===2) showChanges()
+    if (i!==2) return
+    // 只在切到這裡時回到出發位置。之後清單重畫，不移動讀者正在看的地方。
+    const list = $('#watchChanges')
+    showChanges().then(()=>restoreFront(list))
   }
   $$('#switches button').forEach((btn,i)=>btn.onclick=()=>select(i))
   select(history.state?.tab || 0)

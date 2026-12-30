@@ -49,7 +49,7 @@
 | 帶著問題進來 | 試著動手做 |
 | --- | --- |
 | 第一次看立法院新聞，從哪開始？ | [立法院入門四堂課](https://ly-budget-board.pages.dev/#class)從教室漏水開始，分清楚誰提預算、何時審、誰能決定，再練習判讀一則真實報導。[課程依據](SOURCES.md#civics) |
-| 下個月還有夜班津貼嗎？ | [查夜班獎勵](https://ly-budget-board.pages.dev/#nightshift)，先分清楚薪資單上哪筆是院方自訂津貼、哪筆來自政府計畫。 |
+| 116 年還有夜班津貼嗎？ | [查夜班獎勵](https://ly-budget-board.pages.dev/#nightshift)，先分清楚薪資單上哪筆是院方自訂津貼、哪筆來自政府計畫。 |
 | 總預算審完了嗎？ | [打開 116 年度總預算](https://ly-budget-board.pages.dev/#board/116-general)，對照關鍵日期和原始議案。 |
 | 誰安排審查？誰參與？ | [按姓名或黨派找委員](https://ly-budget-board.pages.dev/#committees)，查召集委員和其他委員的分工。 |
 | 兩個人都提案刪同一筆錢，該扣兩次嗎？ | [試算校舍補強經費](https://ly-budget-board.pages.dev/#school)，用虛構金額比較併案前後的差別。 |

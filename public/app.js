@@ -489,10 +489,8 @@ function applyMemberFilter() {
   const q = $('#memberSearch').value.trim()
   let shown = 0
   $$('#committeeList .member').forEach((btn) => {
-    const m = Object.values(MEMBERS)
-      .flat()
-      .find((x) => x.name === btn.dataset.member)
-    const ok = (!q || normalizeMember(btn.dataset.member).includes(normalizeMember(q))) && (!partyFilter || (m && m.party === partyFilter))
+    const m = people.get(btn.dataset.member)
+    const ok = (!q || memberMatches(m, q)) && (!partyFilter || m.party === partyFilter)
     btn.style.display = ok ? '' : 'none'
     if (ok) shown++
   })

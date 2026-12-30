@@ -134,6 +134,40 @@ test('同案的多位委員、姓名異體字及前立委連往正確資料卡',
   assert.ok(!html.includes('<script>'))
 })
 
+test('立委名單和委員會頁用議案上的族名全名也找得到本人，其他查法不變', () => {
+  const read = file => require('node:fs').readFileSync('public/'+file,'utf8')
+  const app = read('app.js'), MEMBERS = require('../public/members.json')
+  const nodes = {'#dirSite':{value:'all'}}
+  const buttons = members.map(m => ({dataset:{member:m.name},style:{}}))
+  const page = require('node:vm').runInNewContext(read('directory.js')
+    + app.slice(app.indexOf("let partyFilter = ''"),app.indexOf('/* classroom */')) + `
+    indexMembers()
+    ;({memberText,
+      directory(q) { $('#dirQuery').value = q; renderDirectory(); return $('#dirCount').textContent },
+      committees(q,party='') { $('#memberSearch').value = q; partyFilter = party; applyMemberFilter(); return $('#memberResult').textContent }})`,
+    {B:window.BOARD, MEMBERS, ICONS:{}, esc:String, memberName:name=>name,
+      $:id=>nodes[id] ??= {value:''}, $$:s=>s==='#committeeList .member' ? buttons : []})
+  const found = () => buttons.filter(b => b.style.display !== 'none').map(b => b.dataset.member)
+  for (const [name,...queries] of [
+    ['伍麗華','伍麗華','伍麗華Saidhai Tahovecahe','伍麗華 Saidhai Tahovecahe','伍麗華Saidhai‧Tahovecahe','伍麗華Saidhai·Tahovecahe','tahovecahe'],
+    ['鄭天財SraKacaw','鄭天財','鄭天財Sra Kacaw','鄭天財SraKacaw'],
+    ['陳秀寳','陳秀寶','陳秀寳'], ['沈伯洋','沈伯洋',' 沈 伯洋 '],
+  ]) for (const q of queries) {
+    assert.equal(page.directory(q),'找到 1 位立委',q)
+    assert.equal(page.committees(q),'找到 1 位委員',q)
+    assert.deepEqual(found(),[name],q)
+  }
+  assert.equal(page.directory('伍麗華山地原住民'),'找到 1 位立委')
+  assert.equal(page.directory('台北市'),`找到 ${members.filter(m => m.district.includes('臺北市')).length} 位立委`)
+  assert.equal(page.directory(''),'找到 113 位立委')
+  assert.equal(page.directory('伍麗華Saidhai不存在'),'找不到符合的立委，試試清除篩選。')
+  assert.equal(page.committees('不存在'),'找到 0 位委員')
+  assert.equal(page.committees('伍麗華Saidhai‧Tahovecahe','國民黨'),'找到 0 位委員')
+  assert.equal(page.committees('','民眾黨'),`找到 ${members.filter(m => m.party === '民眾黨').length} 位委員`)
+  // 議案詳情照原文顯示全名，整個名字連到同一張資料卡。
+  assert.match(page.memberText('委員伍麗華Saidhai‧Tahovecahe等2人'),/^委員<button[^>]+data-member="伍麗華"[^>]*>伍麗華Saidhai‧Tahovecahe<\/button>等2人$/)
+})
+
 test('八組分項進度附查證日期與來源，經濟已初審完，財政分開列初審完與詢答',()=>{
   const {committees}=window.BOARD
   assert.equal(committees.length,8)

@@ -73,6 +73,17 @@ test('議案搜尋台臺雙向、多詞、同筆兩寫與空白復原，保留�
   assert.deepEqual(Array.from(app.rows,a=>a.title),fixture.rows.map(a=>a.title))
 })
 
+test('族名全名的間隔號與空白不影響查到的案號，官方原文不變',()=>{
+  const names=['伍麗華Saidhai‧Tahovecahe','伍麗華Saidhai Tahovecahe','伍麗華Saidhai·Tahovecahe']
+  const row=(i,extra)=>({...fixture.rows[3],id:String(202110000000100+i),...extra})
+  const rows=[row(0,{proposers:[names[0]]}),row(1,{title:'本院委員'+names[1]+'等16人提案'}),row(2,{proposers:['沈伯洋']})]
+  const app=searchApp({...fixture,rows})
+  for (const q of [...names,'伍麗華'])
+    assert.deepEqual([...app.query(q)].sort(),[rows[0].id,rows[1].id],q)
+  assert.equal(app.query('伍麗華Saidhai‧不存在').length,0)
+  assert.deepEqual(Array.from(app.rows,a=>[a.title,...a.proposers]),rows.map(a=>[a.title,...a.proposers]))
+})
+
 test('來文機關、提案人、委員會與會議欄位同樣比對異寫，不擴大成其他字形轉換',()=>{
   for (const field of ['org','proposers','units','latest','room']) {
     const row={...fixture.rows[0],title:'一般測試',[field]:['proposers','units'].includes(field)?['臺灣']: '臺灣'}

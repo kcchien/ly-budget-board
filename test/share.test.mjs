@@ -40,7 +40,7 @@ test('所有預算與委員會都可分享，歷史日期明列，不帶名單',
   }
 })
 test('預算逾期天數固定依整理日與公務三讀日計算，不當作即時數字',()=>{
-  assert.match(shareModel(shareTarget('board','116-general'),catalog,agenda,now).cardNote,/2026-12-28 逾期 28 天/)
+  assert.match(shareModel(shareTarget('board','116-general'),catalog,agenda,now).cardNote,/2026-12-30 逾期 30 天/)
   assert.match(shareModel(shareTarget('board','115-general'),catalog,agenda,now).cardNote,/晚 257 天三讀/)
   assert.ok(!shareModel(shareTarget('board','116-affiliated'),catalog,agenda,now).cardNote.includes('逾期'))
 })

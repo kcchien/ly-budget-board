@@ -614,9 +614,18 @@ const online = location.protocol !== 'file:'
 try { localStorage.removeItem('lybb-id') } catch {}
 let mySubs = [],
   pending = false,
+  saved = true,
   revision = 0
 function parseItems(items) {
   return Array.isArray(items) ? items.filter((x) => typeof x === 'string').slice(0, 100) : []
+}
+// 別的分頁可能剛改過清單，用之前都重讀。瀏覽器存不進資料時，以手上的清單為準。
+function latestSubs() {
+  try {
+    const items = saved && JSON.parse(storage.get('lybb-subs'))
+    if (Array.isArray(items)) return parseItems(items)
+  } catch {}
+  return mySubs
 }
 function renderSubs() {
   if ($('#watchChanges')) showChanges()
@@ -654,9 +663,7 @@ function renderSubs() {
   })
 }
 async function loadSubs() {
-  try {
-    mySubs = parseItems(JSON.parse(storage.get('lybb-subs')))
-  } catch {}
+  mySubs = latestSubs()
   renderSubs()
   // 以這台裝置已存的清單為準，避免舊版升級或快取延遲時被空清單覆蓋。
   if (!online || storage.get('lybb-subs') !== null || storage.get('lybb-unsynced') === '1') return
@@ -670,24 +677,42 @@ async function loadSubs() {
     }
   } catch {}
 }
+addEventListener('storage', (e) => {
+  if (e.key !== 'lybb-subs') return
+  // 還在路上的雲端副本已經過時，不再採用。
+  revision++
+  mySubs = latestSubs()
+  renderSubs()
+})
+// 先取消前一則提示的計時，新提示才不會被提早清掉。
+function showNotice(box, text, ms) {
+  clearTimeout(box.timer)
+  box.textContent = text
+  if (ms) box.timer = setTimeout(() => {
+    box.textContent = ''
+  }, ms)
+}
 async function toggleWatch(item, btn) {
   if (pending) return
   const feedback = btn.closest('dialog') ? $('#drawerNotice') : $('#notice')
-  if (mySubs.length >= 100 && !mySubs.includes(item)) {
-    feedback.textContent = '最多可關注 100 項，請先取消一項。'
+  // 照讀者看到的按鈕決定加入或取消，只把這一項套用到最新清單。
+  const adding = !mySubs.includes(item)
+  const others = latestSubs().filter((x) => x !== item)
+  if (adding && others.length >= 100) {
+    showNotice(feedback, '最多可關注 100 項，請先取消一項。')
     return
   }
   revision++
-  mySubs = mySubs.includes(item) ? mySubs.filter((x) => x !== item) : [...mySubs, item]
-  if (item.startsWith('議案 ') && mySubs.includes(item)) {
+  mySubs = adding ? [...others, item] : others
+  if (item.startsWith('議案 ') && adding) {
     const a = agenda?.rows.find(r=>r.id===item.split(' ')[1])
     if (a) rememberRecord(a)
   }
-  const persisted = storage.set('lybb-subs', JSON.stringify(mySubs))
+  saved = storage.set('lybb-subs', JSON.stringify(mySubs))
   storage.set('lybb-unsynced', '1')
   pending = true
   renderSubs()
-  let message = persisted ? '關注清單已存在本機。' : '清單只在本次瀏覽期間保留。'
+  let message = saved ? '關注清單已存在本機。' : '清單只在本次瀏覽期間保留。'
   try {
     if (online) {
       const r = await fetch('/api/subscribe', {
@@ -705,10 +730,7 @@ async function toggleWatch(item, btn) {
   } finally {
     pending = false
     renderSubs()
-    feedback.textContent = message
-    setTimeout(() => {
-      feedback.textContent = ''
-    }, 3000)
+    showNotice(feedback, message, 3000)
   }
 }
 async function loadStatus() {

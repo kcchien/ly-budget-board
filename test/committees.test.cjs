@@ -35,6 +35,12 @@ test('八卡的每筆紀錄保留原日期與來源，階段另附適用範圍�
     }
   }
 })
+test('紀錄日期解析後不早於總預算付委日，2027 年的紀錄要寫完整日期',()=>{
+  for (const row of B.committees.flatMap(c=>c.progress)) {
+    const {day}=CommitteeReview.record(row,B.committeeReviewedAt)
+    assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(day) && day>='2026-10-02',row[0]+' '+row[2]+' 解析成 '+day+'，2027 年請寫 YYYY-MM-DD')
+  }
+})
 test('有會後紀錄的都標出階段，主管機關不是有紀錄就是被點名還沒列出',()=>{
   for (const c of B.committees) {
     const listed=c.progress.map(([agency,,,,r])=>agency+r.scope).join('\n')
